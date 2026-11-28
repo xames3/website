@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 28 October 2026
-.. Last updated on: 27 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Advanced Kaamiki
 :km-page-description: What a Sphinx author who wants more control needs to
@@ -25,7 +25,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: graphite
 
 This page is for people who already know how Sphinx finds a theme, loads a
 stylesheet and looks up a template. Everything here is something you can lean
@@ -123,9 +122,9 @@ with other values. ``color-scheme`` follows ``kaamiki.conf.mode``, so it's
             the theme is one of them, so a change to a step changes the rhythm
             of the whole site and scales with the reader's text size.
         * - ``--km-banner-``
-          - The banner of a related card: ``--km-banner-shade``, the hue
-            that each ``km-banner--*`` shade sets, and ``--km-banner-swirl``,
-            the mask that each ``km-banner--swirl-*`` sets.
+          - The banner of a related card: ``--km-banner-colour``, the grey
+            of the swirl, and ``--km-banner-swirl``, the mask that each
+            ``km-banner--swirl-*`` sets.
         * - ``--km-backdrop-``
           - The blur and tint behind the phone's menu.
         * - ``--km-radius-``

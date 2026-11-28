@@ -6,8 +6,8 @@ Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 November 2026
 Last updated on: 28 November 2026
 
-The banner of a page: a picture, or a swirl in a shade with the icon
-of the page. The byline sets it, and the cards of the related pages
+The banner of a page: a picture, or a grey swirl with the icon of the
+page. The byline sets it, and the cards of the related pages
 show it.
 """
 
@@ -33,18 +33,6 @@ if t.TYPE_CHECKING:
     from sphinx.config import Config
     from sphinx.environment import BuildEnvironment
 
-SHADES: t.Final[tuple[str, ...]] = (
-    "blue",
-    "indigo",
-    "purple",
-    "red",
-    "orange",
-    "yellow",
-    "green",
-    "teal",
-    "graphite",
-)
-SHADE: t.Final[str] = "blue"
 SWIRLS: t.Final[tuple[str, ...]] = ("1", "2", "3", "4")
 PICKS: t.Final[int] = len(SWIRLS) + 1
 FOLDER: t.Final[str] = "_images/km-banners"
@@ -54,7 +42,6 @@ SWAP: t.Final[str] = "fa-swap-opacity"
 class Banner(t.NamedTuple):
     """The banner of a page, as its byline sets it."""
 
-    shade: str = SHADE
     icon: str = ""
     picture: str = ""
     swirl: str = SWIRLS[0]
@@ -166,8 +153,8 @@ def banner(env: BuildEnvironment, docname: str, glyph: str = "") -> Banner:
     :param env: The build environment.
     :param docname: The page.
     :param glyph: The classes of the first icon of its title.
-    :return: The banner of its byline, else a banner in `SHADE` with
-        the `swirl` of the page. The icon of the title, in
+    :return: The banner of its byline, else a banner with the `swirl`
+        of the page. The icon of the title, in
         `title_style`, fills a banner without an icon.
     """
     found = banners(env).get(docname) or Banner(swirl=swirl(docname))

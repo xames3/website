@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 30 October 2025
-.. Last updated on: 13 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Questions I get asked
 :km-page-description: Frequently asked questions about me and this website...
@@ -19,7 +19,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: green
 
 .. seealso::
 

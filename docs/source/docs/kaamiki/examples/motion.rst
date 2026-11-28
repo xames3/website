@@ -28,7 +28,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: teal
     :backdrop: https://i.imgur.com/JOBRcgT.jpg,
         https://i.imgur.com/hUhxigb.jpeg,
         https://i.imgur.com/gcGHqxi.jpg,

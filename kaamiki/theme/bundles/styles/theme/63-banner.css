@@ -1,9 +1,9 @@
 .km-banner {
-    --km-banner-shade: var(--km-colour-blue);
+    --km-banner-colour: 0 0% 57%;
     --km-banner-swirl: url("../images/swirl-1.svg");
     --km-banner-ink: color-mix(
         in oklch,
-        hsl(var(--km-banner-shade)),
+        hsl(var(--km-banner-colour)),
         hsl(var(--km-colour-white)) 92%
     );
     position: relative;
@@ -13,7 +13,7 @@
     border-radius: var(--km-radius-normal);
     background: color-mix(
         in oklch,
-        hsl(var(--km-banner-shade)),
+        hsl(var(--km-banner-colour)),
         hsl(var(--km-colour-black)) 72%
     );
 }
@@ -23,10 +23,10 @@
     inset: 0;
     background: linear-gradient(
         135deg,
-        hsl(var(--km-banner-shade)),
+        hsl(var(--km-banner-colour)),
         color-mix(
             in oklch,
-            hsl(var(--km-banner-shade)),
+            hsl(var(--km-banner-colour)),
             hsl(var(--km-colour-white)) 12%
         )
     );
@@ -60,38 +60,7 @@
     height: 100%;
     margin: 0;
     object-fit: cover;
-}
-
-.km-banner--indigo {
-    --km-banner-shade: var(--km-colour-indigo);
-}
-
-.km-banner--purple {
-    --km-banner-shade: var(--km-colour-purple);
-}
-
-.km-banner--red {
-    --km-banner-shade: var(--km-colour-red);
-}
-
-.km-banner--orange {
-    --km-banner-shade: var(--km-colour-orange);
-}
-
-.km-banner--yellow {
-    --km-banner-shade: var(--km-colour-yellow);
-}
-
-.km-banner--green {
-    --km-banner-shade: var(--km-colour-green);
-}
-
-.km-banner--teal {
-    --km-banner-shade: var(--km-colour-teal);
-}
-
-.km-banner--graphite {
-    --km-banner-shade: var(--km-colour-graphite);
+    filter: grayscale(1);
 }
 
 .km-banner--swirl-2 {

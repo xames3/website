@@ -33,7 +33,6 @@ live and the rest of the combinations are written out with what each changes.
     :target: https://github.com/xames3
     :avatar-size: 32
     :align: center
-    :shade: purple
 
 The byline above is live. It was written with ``:avatar-size: 32`` and
 ``:align: center``, which are the two options that change what you see most.
@@ -80,8 +79,6 @@ The options, one at a time.
         it, the site's ``language``.
     * - All three ``:hide-*:``
       - Leaves only the name and the picture.
-    * - ``:shade:``
-      - The colour of the banner on the cards. Blue without it.
     * - ``:swirl:``
       - The shape of the swirl, ``1`` to ``4``. Without it, the name of the
         page picks one.
@@ -185,13 +182,6 @@ All three ``:hide-*:``
         :hide-reading-time:
         :hide-copy-url:
         :hide-source:
-
-``:shade:``
-
-.. code-block:: rst
-
-    .. byline:: @xames3
-        :shade: green
 
 ``:swirl:``
 

@@ -26,7 +26,6 @@
 .. byline:: @xames3
     :avatar: https://i.imgur.com/hUhxigb.jpeg
     :target: https://github.com/xames3
-    :shade: teal
     :backdrop: https://i.imgur.com/83ZcICa.jpg
 
 In April of :ticker:`2025`, I walked into the 4024 classroom on our Chicago

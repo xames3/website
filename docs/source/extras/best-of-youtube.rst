@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 05 September 2025
-.. Last updated on: 19 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Best of YouTube
 :km-page-description: A curated list of my favourite YouTube videos that I've
@@ -25,7 +25,6 @@
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
     :fa-icon: fa-brands fa-youtube
-    :shade: red
 
 Recently, out of nowhere, I was looking at my phone's screen time stats and I
 realised that I spend shitload of my time on YouTube. I got into tech in 2017.

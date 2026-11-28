@@ -25,7 +25,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: purple
 
 The byline under this title is the directive itself. It shows who wrote the
 page, a picture, how long the page takes to read, a button that copies the
@@ -88,11 +87,11 @@ A banner for its cards.
 -------------------------------------------------------------------------------
 
 The byline gives the page a banner, and every card that links to the page
-shows it. Without options it's a blue swirl on a dark blue field,
+shows it. Without options it's a grey swirl on a dark grey field,
 with the first icon of the page's title in the middle. A title without an icon
 gets a banner without one.
 
-``:shade:`` picks its colour, ``:swirl:`` its shape and ``:fa-icon:`` its icon.
+``:swirl:`` picks its shape and ``:fa-icon:`` its icon.
 The title's icon is drawn in ``kaamiki.conf.byline.icon_style``, ``regular``
 unless you change it, when the site has a kit. A duotone style, as
 ``"duotone regular"``, draws it in two layers, the second one faded:
@@ -110,12 +109,7 @@ role, to show its second layer and fade its first.
 .. code-block:: rst
 
     .. byline:: @xames3
-        :shade: orange
         :fa-icon: fa-regular fa-compass
-
-The shades are ``blue``, ``indigo``, ``purple``, ``red``, ``orange``,
-``yellow``, ``green``, ``teal`` and ``graphite``. Pages in one part of the site
-can share a shade, and any page can pick its own.
 
 There are four swirls, ``1`` to ``4``. Without ``:swirl:``, the name of the
 page picks one, so a page keeps its swirl from one build to the next:
@@ -123,7 +117,6 @@ page picks one, so a page keeps its swirl from one build to the next:
 .. code-block:: rst
 
     .. byline:: @xames3
-        :shade: teal
         :swirl: 2
 
 ``:banner:`` shows a picture of yours in place of the swirl. It's a full
@@ -136,7 +129,7 @@ file that's missing or outside the source folder stops the build:
     .. byline:: @xames3
         :banner: /images/cover.png
 
-``:shade:``, ``:swirl:`` or ``:fa-icon:`` with ``:banner:`` stop the build.
+``:swirl:`` or ``:fa-icon:`` with ``:banner:`` stops the build.
 
 .. _kaamiki-byline-languages:
 
@@ -239,10 +232,6 @@ Every option.
             ``.svg``. It's a full address or a file in your docs, which counts
             from the page, or from the source folder when it starts with
             ``/``.
-        * - ``:shade:``
-          - The colour of the swirl: ``blue``, ``indigo``, ``purple``,
-            ``red``, ``orange``, ``yellow``, ``green``, ``teal`` or
-            ``graphite``. Defaults to ``blue``.
         * - ``:swirl:``
           - The shape of the swirl, from ``1`` to ``4``. Defaults to one that
             the name of the page picks, the same in each build.

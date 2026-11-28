@@ -26,7 +26,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: yellow
     :backdrop: https://i.imgur.com/aIQD5Bx.jpeg,
         https://i.imgur.com/CRsFJlJ.jpg
 

@@ -4,7 +4,7 @@ Context Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 27 November 2026
+Last updated on: 28 November 2026
 
 The utilities that fill the context of a page for the templates. The
 templates read one read-only value, `kaamiki`, with the paths of
@@ -1083,7 +1083,7 @@ def related(
         "More to read." in the language of the site) and a card for
         each page, with its `link`, `title`, `section`, `date` and
         `banner`. The banner is the banner of the byline of the page,
-        else a banner in the default shade with the icon of its
+        else a grey swirl banner with the icon of its
         title. The date is the `created` date of the page, or
         empty. A page with `:km-related-skip-page:` is not a card and
         gets none. A page with cards does not show the previous and

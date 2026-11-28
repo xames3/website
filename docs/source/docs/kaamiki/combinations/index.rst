@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 30 October 2026
-.. Last updated on: 23 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Combinations
 :km-page-description: Every Kaamiki directive written with every option on and
@@ -26,7 +26,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: purple
 
 The icons page showed every place an icon can go. These pages do the same for
 every directive: each option on and off, icons and roles in it and every other

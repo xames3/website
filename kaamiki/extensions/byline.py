@@ -12,7 +12,6 @@ A `byline` directive that draws the byline below the title of a page::
        :avatar: https://example.com/avatar.png
        :target: https://github.com/xames3
        :avatar-size: 24
-       :shade: orange
        :swirl: 2
        :backdrop: https://example.com/one.jpg, https://example.com/two.jpg
 
@@ -47,8 +46,6 @@ from kaamiki.extensions.utils import trail
 from kaamiki.extensions.utils import unlinked
 from kaamiki.extensions.utils import values
 from kaamiki.extensions.utils import worded
-from kaamiki.extensions.utils.banner import SHADE
-from kaamiki.extensions.utils.banner import SHADES
 from kaamiki.extensions.utils.banner import SWIRLS
 from kaamiki.extensions.utils.banner import Banner
 from kaamiki.extensions.utils.banner import banners
@@ -142,10 +139,7 @@ class Byline(KaamikiDirective, motion=True):
         - `banner`: A picture for the cards that link to the page:
           a URL, or a file relative to the page, or to the source
           directory when it starts with a `/`. Without it, the
-          banner is a swirl in `shade` with the icon.
-        - `shade`: The colour of the swirl, one of `blue`,
-          `indigo`, `purple`, `red`, `orange`, `yellow`, `green`,
-          `teal` or `graphite`. The default is `blue`.
+          banner is a grey swirl with the icon.
         - `swirl`: The shape of the swirl, from `1` to `4`. The
           default comes from the name of the page, the same in each
           build.
@@ -181,7 +175,6 @@ class Byline(KaamikiDirective, motion=True):
     interval = Option(checks.number(*BOUNDS["interval"]))
     avatar_size = Option(checks.integer(*map(int, BOUNDS["avatar_size"])))
     banner = Option(checks.picture)
-    shade = Option(checks.word(*SHADES), default=SHADE)
     swirl = Option(checks.word(*SWIRLS))
     fa_icon = Option(checks.icon)
     align = Option(checks.word(*ALIGNMENTS), default="left")
@@ -206,9 +199,7 @@ class Byline(KaamikiDirective, motion=True):
         ):
             self.fail(":avatar-size: needs an avatar")
         given = [
-            _
-            for _ in ("banner", "shade", "swirl", "fa-icon")
-            if _ in self.options
+            _ for _ in ("banner", "swirl", "fa-icon") if _ in self.options
         ]
         if self.banner and len(given) > 1:
             self.fail(f":{given[1]}: not allowed with :banner:")
@@ -250,7 +241,6 @@ class Byline(KaamikiDirective, motion=True):
                 self.fail(f":banner: {error}")
         docname = self.env.docname
         banners(self.env)[docname] = Banner(
-            self.shade,
             icon,
             picture,
             self.swirl or swirl(docname),
