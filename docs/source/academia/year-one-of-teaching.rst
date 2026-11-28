@@ -12,6 +12,7 @@
     teaching, please share.
 :km-feedback-button: Do tell
 :km-feedback-split:
+:km-related-docs: ../index, /extras/guiding-stars
 
 .. _academia-year-one-of-teaching:
 

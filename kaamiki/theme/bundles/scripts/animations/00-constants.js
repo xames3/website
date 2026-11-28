@@ -42,16 +42,8 @@ Last updated on: 28 November 2026
     const PLACE_SETTLE_MS = 500;
     const PLACE_SAVE_MS = 150;
     const HIGHLIGHT_WAIT_MS = 2000;
-    const BACKDROP_INTERVAL_MS = 7000;
-    const BACKDROP_FADE_MS = 1000;
-    const BACKDROP_RISE_MS = 400;
-    const BACKDROP_BACK_MS = 5240;
-    const BACKDROP_PAST = 1.1;
-    const BACKDROP_EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
-    const BACKDROP_ZOOM = [
-        { transform: 'scale(0.9)' },
-        { transform: 'scale(1)' },
-    ];
+    const BACKDROP_RISE_MS = 800;
+    const BACKDROP_BLEND = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
     const BACKDROP_FADE = [{ opacity: 0 }, { opacity: 1 }];
     const HIDDEN_PARTS = '.km-tabs__panel:not(.km-tabs__panel--current), '
         + 'details.km-accordion:not([open])';

@@ -172,7 +172,7 @@
     margin-left: calc(var(--km-backdrop-width) / -2);
     pointer-events: none;
     overflow: clip;
-    opacity: 0.3;
+    opacity: 0.7;
     filter: grayscale(1);
 }
 
@@ -187,10 +187,17 @@
     position: absolute;
     inset: 0;
     isolation: isolate;
+    mix-blend-mode: plus-lighter;
     mask-image: var(--km-backdrop-edge);
     mask-composite: intersect;
     -webkit-mask-image: var(--km-backdrop-edge);
     -webkit-mask-composite: destination-in;
+}
+
+.km-backdrop__edge--sharp {
+    overflow: hidden;
+    mask-image: none;
+    -webkit-mask-image: none;
 }
 
 .km-backdrop__picture {
@@ -199,13 +206,13 @@
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
-    transform: scale(0.9);
+    scale: 0.9;
     opacity: 0;
     mix-blend-mode: plus-lighter;
 }
 
 .km-backdrop__picture--still {
-    transform: none;
+    scale: none;
     opacity: 1;
 }
 

@@ -30,9 +30,9 @@
     const TRAIL = '.km-breadcrumbs:not(.km-breadcrumbs--empty)';
     const TRAIL_SHARE = 0.3;
     const EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
-    const ZOOM_PAST = 1.1;
-    const ZOOM_BACK_MS = 5240;
     const COVER_STEPS = 16;
+    const BLEND_SHARE = 0.3;
+    const BLEND = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
     let started = false;
     document.addEventListener('DOMContentLoaded', () => {
         started = true;
@@ -79,6 +79,7 @@
     function handover() {
         const bounce = document.getAnimations().find(
             (animation) => animation.animationName === 'km-body-full'
+                || animation.id === 'km-morph-clock'
         );
         if (bounce) body.handover(bounce).then(release, () => {});
     }
@@ -103,16 +104,13 @@
         return window.Kaamiki.backdrop.build(byline, main);
     }
 
-    function grow(box, from, glide) {
+    function grow(box, from, glide, byline) {
         const { backdrop } = window.Kaamiki;
         const end = rect(box);
         const card = from.banner;
         const [across, down] = from.natural;
         const ms = body.ms(box, '--km-motion-morph');
-        const speed = parseFloat(
-            getComputedStyle(root).getPropertyValue('--km-motion-speed'),
-        ) || 1;
-        const back = ZOOM_BACK_MS / speed;
+        const { shown, fade } = backdrop.timing(byline);
         const cover = (w, h) => Math.max(w / across, h / down);
         const rest = cover(end.width, end.height);
         const shape = (share) => {
@@ -135,29 +133,44 @@
             { length: COVER_STEPS + 1 },
             (_, step) => shape(step / COVER_STEPS),
         );
-        const zoom = [
-            { scale: '1', easing: glide },
-            { scale: `${ZOOM_PAST}`, offset: ms / (ms + back), easing: EASE },
-            { scale: '1' },
+        const blend = (from, to) => [
+            { opacity: from, easing: BLEND },
+            { opacity: to, offset: BLEND_SHARE },
+            { opacity: to },
         ];
-        const timing = { duration: ms, easing: glide, fill: 'backwards' };
-        const picture = backdrop.layer(backdrop.soft(box), from.picture);
-        picture.classList.add('km-backdrop__picture--still');
+        const timing = { duration: ms, fill: 'backwards' };
+        const soft = backdrop.soft(box);
+        const sharp = backdrop.edge(box);
+        sharp.style.borderRadius = `${
+            from.radius * end.width / card.width}px / ${
+            from.radius * end.height / card.height}px`;
+        const pictures = [soft, sharp].map((edge) => {
+            const picture = backdrop.layer(edge, from.picture);
+            picture.classList.add('km-backdrop__picture--still');
+            return picture;
+        });
+        const gone = sharp.animate(blend(1, 0), { ...timing, fill: 'both' });
+        gone.finished.then(() => sharp.remove(), () => {});
         return {
             frames: `from { transform: translate(${card.left}px, ${
                 card.top}px) scale(${card.width / end.width}, ${
                 card.height / end.height}) } to { transform: translate(${
                 end.left}px, ${end.top}px) }`,
             animations: [
-                box.animate({
-                    opacity: [1, getComputedStyle(box).opacity],
-                }, timing),
-                picture.animate(steps, timing),
-                picture.animate(zoom, {
-                    duration: ms + back,
-                    fill: 'backwards',
-                    id: 'km-backdrop-zoom',
+                box.animate(blend(1, getComputedStyle(box).opacity), {
+                    ...timing,
+                    id: 'km-morph-clock',
                 }),
+                soft.animate(blend(0, 1), timing),
+                gone,
+                ...pictures.flatMap((picture, index) => [
+                    picture.animate(steps, { ...timing, easing: glide }),
+                    backdrop.zoom(
+                        picture,
+                        ms + shown + fade,
+                        index ? '' : 'km-backdrop-zoom',
+                    ),
+                ]),
             ],
         };
     }
@@ -237,7 +250,12 @@
         }
         const target = to.stamp ?? to.title;
         if (to.banner) {
-            const grown = grow(to.banner, morph, glide);
+            const grown = grow(
+                to.banner,
+                morph,
+                glide,
+                document.querySelector('.km-byline[data-km-backdrop]'),
+            );
             const group = `::view-transition-group(${MORPH}-banner)`;
             frames['km-morph-fly-banner'] = grown.frames;
             tokens['banner-fly'] = 'km-morph-fly-banner';
@@ -250,6 +268,10 @@
                     + 'opacity: 0; }',
                 `::view-transition-new(${MORPH}-banner) { animation: none; `
                     + 'mix-blend-mode: normal; }',
+                `::view-transition-image-pair(${MORPH}-title) { `
+                    + 'animation: none; }',
+                `::view-transition-group(${MORPH}-stamp) { animation-name: `
+                    + 'var(--km-morph-stamp-fly, none); }',
             );
         } else if (target && morph.banner) {
             const { left, top } = morph.banner;
@@ -369,6 +391,9 @@
                 picture: picture?.currentSrc ?? '',
                 natural: picture
                     && [picture.naturalWidth, picture.naturalHeight],
+                radius: parseFloat(
+                    getComputedStyle(from.banner).borderTopLeftRadius,
+                ) || 0,
                 stamp: from.stamp && corner(from.stamp),
                 ...letters(from.title),
             });

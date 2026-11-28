@@ -34,11 +34,7 @@
             main,
             urls: [first, ...shuffle(rest)],
             still: prefersStill(byline),
-            every: engine.paced(
-                Number(byline.dataset.kmInterval) || BACKDROP_INTERVAL_MS,
-                byline,
-            ),
-            fade: engine.paced(BACKDROP_FADE_MS, byline),
+            ...window.Kaamiki.backdrop.timing(byline),
             begun: false,
         };
         return backdropPlan;
@@ -49,23 +45,30 @@
         return plan ? decodeBackdrop(plan.urls[0]) : Promise.resolve();
     }
 
-    function showBackdrop(plan, box, url) {
+    function showBackdrop(plan, box, url, at) {
         const { backdrop } = window.Kaamiki;
         const layer = backdrop.layer(backdrop.soft(box), url);
         const last = layer.previousElementSibling;
         const crossing = {
             duration: plan.fade,
-            easing: BACKDROP_EASE,
-            fill: 'forwards',
+            easing: backdrop.EASE,
+            fill: 'both',
         };
-        layer.animate(BACKDROP_ZOOM, {
-            duration: plan.every + plan.fade,
-            easing: BACKDROP_EASE,
-            fill: 'forwards',
+        const changing = [
+            backdrop.zoom(layer, plan.fade + plan.shown + plan.fade),
+            layer.animate(BACKDROP_FADE, crossing),
+        ];
+        if (last) {
+            const leaving = last.animate(
+                [...BACKDROP_FADE].reverse(),
+                crossing,
+            );
+            leaving.finished.then(() => last.remove(), () => {});
+            changing.push(leaving);
+        }
+        changing.forEach((animation) => {
+            animation.startTime = at;
         });
-        layer.animate(BACKDROP_FADE, crossing);
-        last?.animate([...BACKDROP_FADE].reverse(), crossing)
-            .finished.then(() => last.remove(), () => {});
     }
 
     function cycleBackdrop(plan, box) {
@@ -73,20 +76,26 @@
         new ResizeObserver(rafThrottle(
             () => backdrop.measure(box, plan.byline, plan.main),
         )).observe(plan.main);
+        const zoom = box.querySelector('.km-backdrop__picture')
+            ?.getAnimations().find(({ id }) => id === 'km-backdrop-zoom');
         const { urls } = plan;
-        if (plan.still || urls.length < 2) return;
-        let index = 0;
-        let busy = false;
-        decodeBackdrop(urls[1]);
-        setInterval(async () => {
-            if (busy) return;
-            busy = true;
-            index = (index + 1) % urls.length;
-            await decodeBackdrop(urls[index]);
-            showBackdrop(plan, box, urls[index]);
-            decodeBackdrop(urls[(index + 1) % urls.length]);
-            busy = false;
-        }, plan.every);
+        if (plan.still || !zoom || urls.length < 2) return;
+        zoom.ready.then(() => {
+            let at = zoom.startTime + zoom.effect.getComputedTiming().endTime
+                - plan.fade;
+            let index = 0;
+            const next = () => {
+                index = (index + 1) % urls.length;
+                const url = urls[index];
+                const wait = at - document.timeline.currentTime - plan.fade;
+                window.setTimeout(() => decodeBackdrop(url).then(() => {
+                    showBackdrop(plan, box, url, at);
+                    at += plan.fade + plan.shown;
+                    next();
+                }), Math.max(0, wait));
+            };
+            next();
+        }, () => {});
     }
 
     function settleBackdrop(plan) {
@@ -94,23 +103,26 @@
         const box = backdrop.build(plan.byline, plan.main);
         const picture = backdrop.layer(backdrop.soft(box), plan.urls[0]);
         picture.classList.add('km-backdrop__picture--still');
-        cycleBackdrop(plan, box);
-        if (plan.still) return [];
-        return [
+        if (plan.still) {
+            cycleBackdrop(plan, box);
+            return [];
+        }
+        const entering = [
             box.animate({
                 opacity: [0, getComputedStyle(box).opacity],
             }, {
                 duration: engine.paced(BACKDROP_RISE_MS, plan.byline),
-                easing: BACKDROP_EASE,
+                easing: BACKDROP_BLEND,
                 fill: 'backwards',
             }),
-            picture.animate({ scale: [`${BACKDROP_PAST}`, '1'] }, {
-                duration: engine.paced(BACKDROP_BACK_MS, plan.byline),
-                easing: BACKDROP_EASE,
-                fill: 'backwards',
-                id: 'km-backdrop-zoom',
-            }),
+            backdrop.zoom(
+                picture,
+                plan.shown + plan.fade,
+                'km-backdrop-zoom',
+            ),
         ];
+        cycleBackdrop(plan, box);
+        return entering;
     }
 
     function enterBackdrop() {
