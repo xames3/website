@@ -22,7 +22,6 @@
     };
     start([
         initHeaderHeight,
-        initHeaderLine,
         initKeyboardModality,
         initColourModes,
         initLogoInvert,
