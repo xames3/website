@@ -71,7 +71,7 @@
 .km-layout__content {
     container-type: inline-size;
     position: relative;
-    margin-top: var(--km-space-32);
+    margin-top: calc(var(--km-space-32) * 1.5);
 }
 
 .km-page {
