@@ -215,7 +215,7 @@
         rgb(0 0 0 / 0.0000) 100.00%
     );
     --km-backdrop-reach: 48% 47%;
-    --km-backdrop-width: 90vw;
+    --km-backdrop-width: min(90vw, 81rem);
     position: absolute;
     top: calc(var(--km-backdrop-gap) - var(--km-backdrop-drop));
     left: 50%;
@@ -232,8 +232,14 @@
 @media (width < 768px) {
     .km-backdrop {
         --km-backdrop-reach: 65% 56.5%;
-        --km-backdrop-width: 100vw;
+        --km-backdrop-width: min(100vw, 24.375rem);
         aspect-ratio: 16 / 9;
+    }
+}
+
+@media (24.375rem < width < 768px) {
+    .km-backdrop {
+        --km-backdrop-reach: 50% 56.5%;
     }
 }
 
