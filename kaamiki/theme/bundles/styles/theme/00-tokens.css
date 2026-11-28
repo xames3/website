@@ -132,6 +132,7 @@
     --km-space-18: 4.5rem;
     --km-space-20: 5rem;
     --km-space-24: 6rem;
+    --km-space-32: 8rem;
     --km-glyph-gap: var(--km-space-2-5);
     --km-layout-header-height: 4rem;
     --km-header-height: var(--km-layout-header-height);
