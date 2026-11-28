@@ -27,13 +27,16 @@
     const STEADY_MS = 20;
     const STEADY_FRAMES = 3;
     const PEAK_IN_GLIDE = 22 / 38;
+    const TRAIL = '.km-breadcrumbs:not(.km-breadcrumbs--empty)';
+    const TRAIL_SHARE = 0.3;
+    const TRAIL_EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
     let started = false;
     document.addEventListener('DOMContentLoaded', () => {
         started = true;
     }, { once: true });
     const PARTS = {
         banner: ['.km-related__banner', null],
-        stamp: ['.km-related__meta', '.km-page__stamp'],
+        stamp: ['.km-related__meta', `${TRAIL}, .km-page__stamp`],
         title: ['.km-related__title', '#km-content > section > h1'],
     };
     let picked = null;
@@ -109,6 +112,7 @@
         const tokens = {};
         const shape = {};
         const frames = {};
+        const rules = [];
         named(to, true);
         if (to.title) {
             const end = letters(to.title);
@@ -136,6 +140,21 @@
                 left}px, ${top}px) }`;
             tokens['stamp-fly'] = 'km-morph-fly-stamp';
         }
+        if (to.stamp?.matches(TRAIL) && morph.stamp) {
+            const fade = (from, end) => `${from}(${MORPH}-stamp) { `
+                + `mix-blend-mode: plus-lighter; animation: km-morph-trail-${
+                    end} calc(var(--km-motion-morph) * ${TRAIL_SHARE}) ${
+                    TRAIL_EASE} both; }`;
+            const shown = (a, b) => (
+                `from { opacity: ${a} } to { opacity: ${b} }`
+            );
+            frames['km-morph-trail-out'] = shown(1, 0);
+            frames['km-morph-trail-in'] = shown(0, 1);
+            rules.push(
+                fade('::view-transition-old', 'out'),
+                fade('::view-transition-new', 'in'),
+            );
+        }
         const target = to.stamp ?? to.title;
         if (target && morph.banner) {
             const { left, top } = morph.banner;
@@ -158,6 +177,7 @@
                     Object.entries(shape).map(([token, value]) => (
                         `--km-body-${token}: ${value};`
                     )).join(' ')} }`,
+            ...rules,
         ].join('\n');
         document.head.append(sheet);
         const fly = () => {

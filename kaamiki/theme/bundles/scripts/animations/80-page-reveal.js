@@ -11,9 +11,9 @@
     const morphed = root.hasAttribute('data-km-morph');
 
     function kept(node) {
-        if (morphed && node.matches(
-            `.km-page__stamp, ${TITLE_HEADING}`,
-        )) return true;
+        if (morphed && node.matches(`${TITLE_LINE}, ${TITLE_HEADING}`)) {
+            return true;
+        }
         return arrival() === 'link' && node.matches('.km-header, .km-footer');
     }
 
@@ -125,10 +125,7 @@
         const rank = morphed
             ? (part) => title.indexOf(part)
             : (part) => titleStep(part) - lead;
-        const frames = (part) => (morphed && part.matches('.km-breadcrumbs')
-            ? ENTRANCE_FRAMES.rise
-            : ENTRANCE_FRAMES.title);
-        title.forEach((part) => enter(part, frames(part))
+        title.forEach((part) => enter(part, ENTRANCE_FRAMES.title)
             .effect.updateTiming({ delay: step * rank(part) - skip }));
         const blocks = new Map(bodyBlocks(title).map((block) => [block, [
             enter(block, ENTRANCE_FRAMES.block),
