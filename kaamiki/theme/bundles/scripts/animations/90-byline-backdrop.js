@@ -61,20 +61,20 @@
                 layer.classList.add('km-backdrop__picture--still');
                 return;
             }
+            const last = layer.previousElementSibling;
+            const crossing = {
+                duration: fade,
+                easing: BACKDROP_EASE,
+                fill: 'forwards',
+            };
             layer.animate(BACKDROP_ZOOM, {
                 duration: every + fade,
                 easing: BACKDROP_EASE,
                 fill: 'forwards',
             });
-            layer.animate(BACKDROP_FADE, {
-                duration: fade,
-                easing: BACKDROP_EASE,
-                fill: 'forwards',
-            }).finished.then(() => {
-                if (layer.previousElementSibling) {
-                    layer.previousElementSibling.remove();
-                }
-            }, () => {});
+            layer.animate(BACKDROP_FADE, crossing);
+            last?.animate([...BACKDROP_FADE].reverse(), crossing)
+                .finished.then(() => last.remove(), () => {});
         };
 
         engine.calm(() => decodeBackdrop(urls[0]).then(() => {
