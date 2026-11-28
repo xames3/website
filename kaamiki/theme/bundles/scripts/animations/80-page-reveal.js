@@ -91,7 +91,10 @@
     }
 
     function whenReady(fn) {
-        const fonts = arrival() ? Promise.resolve() : document.fonts.ready;
+        const fonts = Promise.all([
+            arrival() ? null : document.fonts.ready,
+            backdropReady(),
+        ]);
         const cap = new Promise((resolve) => window.setTimeout(
             resolve,
             Math.max(0, ENTRANCE_CAP_MS - performance.now()),
@@ -168,7 +171,8 @@
             (animation) => animation.effect.updateTiming({ delay }),
         ));
         return {
-            live: all.filter((animation) => animation.playState !== 'idle'),
+            live: all.filter((animation) => animation.playState !== 'idle')
+                .concat(enterBackdrop()),
             delays,
         };
     }

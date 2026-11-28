@@ -29,7 +29,10 @@
     const PEAK_IN_GLIDE = 22 / 38;
     const TRAIL = '.km-breadcrumbs:not(.km-breadcrumbs--empty)';
     const TRAIL_SHARE = 0.3;
-    const TRAIL_EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
+    const EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
+    const ZOOM_PAST = 1.1;
+    const ZOOM_BACK_MS = 5240;
+    const COVER_STEPS = 16;
     let started = false;
     document.addEventListener('DOMContentLoaded', () => {
         started = true;
@@ -85,6 +88,80 @@
         return { left, top };
     }
 
+    function rect(node) {
+        const { left, top, width, height } = node.getBoundingClientRect();
+        return { left, top, width, height };
+    }
+
+    function landing(box) {
+        const byline = document.querySelector('.km-byline[data-km-backdrop]');
+        const main = document.querySelector('.km-layout__content');
+        const first = byline?.dataset.kmBackdrop.trim().split(/\s+/)[0];
+        if (!main || !first || !box?.picture || !box.natural?.[0]
+            || byline.closest('.km-motion--off')
+            || new URL(first, location.href).href !== box.picture) return null;
+        return window.Kaamiki.backdrop.build(byline, main);
+    }
+
+    function grow(box, from, glide) {
+        const { backdrop } = window.Kaamiki;
+        const end = rect(box);
+        const card = from.banner;
+        const [across, down] = from.natural;
+        const ms = body.ms(box, '--km-motion-morph');
+        const speed = parseFloat(
+            getComputedStyle(root).getPropertyValue('--km-motion-speed'),
+        ) || 1;
+        const back = ZOOM_BACK_MS / speed;
+        const cover = (w, h) => Math.max(w / across, h / down);
+        const rest = cover(end.width, end.height);
+        const shape = (share) => {
+            const w = card.width + (end.width - card.width) * share;
+            const h = card.height + (end.height - card.height) * share;
+            const wide = w / end.width;
+            const high = h / end.height;
+            const size = cover(w, h);
+            const x = size / (wide * rest);
+            const y = size / (high * rest);
+            const left = (w - across * size) / 2 / wide
+                - end.width / 2 + x * across * rest / 2;
+            const top = (h - down * size) / 2 / high
+                - end.height / 2 + y * down * rest / 2;
+            return {
+                transform: `translate(${left}px, ${top}px) scale(${x}, ${y})`,
+            };
+        };
+        const steps = Array.from(
+            { length: COVER_STEPS + 1 },
+            (_, step) => shape(step / COVER_STEPS),
+        );
+        const zoom = [
+            { scale: '1', easing: glide },
+            { scale: `${ZOOM_PAST}`, offset: ms / (ms + back), easing: EASE },
+            { scale: '1' },
+        ];
+        const timing = { duration: ms, easing: glide, fill: 'backwards' };
+        const picture = backdrop.layer(backdrop.soft(box), from.picture);
+        picture.classList.add('km-backdrop__picture--still');
+        return {
+            frames: `from { transform: translate(${card.left}px, ${
+                card.top}px) scale(${card.width / end.width}, ${
+                card.height / end.height}) } to { transform: translate(${
+                end.left}px, ${end.top}px) }`,
+            animations: [
+                box.animate({
+                    opacity: [1, getComputedStyle(box).opacity],
+                }, timing),
+                picture.animate(steps, timing),
+                picture.animate(zoom, {
+                    duration: ms + back,
+                    fill: 'backwards',
+                    id: 'km-backdrop-zoom',
+                }),
+            ],
+        };
+    }
+
     function named(nodes, on) {
         Object.entries(nodes).forEach(([part, node]) => {
             if (!node) return;
@@ -113,6 +190,10 @@
         const shape = {};
         const frames = {};
         const rules = [];
+        const flight = [];
+        const glide = getComputedStyle(root)
+            .getPropertyValue('--km-ease-morph-glide').trim();
+        to.banner = landing(morph);
         named(to, true);
         if (to.title) {
             const end = letters(to.title);
@@ -128,8 +209,7 @@
             tokens.to = `${end.width}px`;
             shape.height = `${end.height}px`;
             shape.peak = `${body.peak(start, body.glided(
-                getComputedStyle(root)
-                    .getPropertyValue('--km-ease-morph-glide').trim(),
+                glide,
                 PEAK_IN_GLIDE,
             ))}`;
             tokens['title-fly'] = 'km-morph-fly-title';
@@ -144,7 +224,7 @@
             const fade = (from, end) => `${from}(${MORPH}-stamp) { `
                 + `mix-blend-mode: plus-lighter; animation: km-morph-trail-${
                     end} calc(var(--km-motion-morph) * ${TRAIL_SHARE}) ${
-                    TRAIL_EASE} both; }`;
+                    EASE} both; }`;
             const shown = (a, b) => (
                 `from { opacity: ${a} } to { opacity: ${b} }`
             );
@@ -156,7 +236,22 @@
             );
         }
         const target = to.stamp ?? to.title;
-        if (target && morph.banner) {
+        if (to.banner) {
+            const grown = grow(to.banner, morph, glide);
+            const group = `::view-transition-group(${MORPH}-banner)`;
+            frames['km-morph-fly-banner'] = grown.frames;
+            tokens['banner-fly'] = 'km-morph-fly-banner';
+            flight.push(...grown.animations);
+            rules.push(
+                `${group} { animation-duration: var(--km-motion-morph); }`,
+                `::view-transition-image-pair(${MORPH}-banner) { `
+                    + 'animation: none; }',
+                `::view-transition-old(${MORPH}-banner) { animation: none; `
+                    + 'opacity: 0; }',
+                `::view-transition-new(${MORPH}-banner) { animation: none; `
+                    + 'mix-blend-mode: normal; }',
+            );
+        } else if (target && morph.banner) {
             const { left, top } = morph.banner;
             const end = corner(target);
             frames['km-morph-fly-banner'] = `from { transform: translate(${
@@ -180,15 +275,24 @@
             ...rules,
         ].join('\n');
         document.head.append(sheet);
-        const fly = () => {
-            if (root.getAttribute('data-km-morph') !== 'arrive') return;
-            root.setAttribute('data-km-morph', 'fly');
+        flight.forEach((animation) => animation.pause());
+        let flying = false;
+        const fly = () => change.ready.then(() => {
+            if (flying) return;
+            flying = true;
+            const now = document.timeline.currentTime;
+            document.getAnimations().filter((animation) => (
+                animation.effect?.pseudoElement?.startsWith('::view-transition')
+            )).concat(flight).forEach((animation) => {
+                animation.play();
+                animation.startTime = now;
+            });
             requestAnimationFrame(handover);
-        };
+        }, () => flight.forEach((animation) => animation.finish()));
         let last = 0;
         let steady = 0;
         const watch = (now) => {
-            if (root.getAttribute('data-km-morph') !== 'arrive') return;
+            if (flying) return;
             steady = last && now - last < STEADY_MS ? steady + 1 : 0;
             last = now;
             if (started && steady >= STEADY_FRAMES) fly();
@@ -258,9 +362,13 @@
             card.classList.add('km-related__card--picked');
             named(from, true);
             root.setAttribute('data-km-morph', 'leave');
+            const picture = from.banner.querySelector('img');
             save({
                 url: card.href,
-                banner: corner(from.banner),
+                banner: rect(from.banner),
+                picture: picture?.currentSrc ?? '',
+                natural: picture
+                    && [picture.naturalWidth, picture.naturalHeight],
                 stamp: from.stamp && corner(from.stamp),
                 ...letters(from.title),
             });

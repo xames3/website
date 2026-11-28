@@ -171,13 +171,9 @@
     width: var(--km-backdrop-width);
     margin-left: calc(var(--km-backdrop-width) / -2);
     pointer-events: none;
+    overflow: clip;
     opacity: 0.3;
     filter: grayscale(1);
-    clip-path: inset(0);
-    mask-image: var(--km-backdrop-edge);
-    mask-composite: intersect;
-    -webkit-mask-image: var(--km-backdrop-edge);
-    -webkit-mask-composite: destination-in;
 }
 
 @media (width < 768px) {
@@ -187,10 +183,20 @@
     }
 }
 
+.km-backdrop__edge {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    mask-image: var(--km-backdrop-edge);
+    mask-composite: intersect;
+    -webkit-mask-image: var(--km-backdrop-edge);
+    -webkit-mask-composite: destination-in;
+}
+
 .km-backdrop__picture {
     position: absolute;
     inset: 0;
-    background-position: top;
+    background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
     transform: scale(0.9);
