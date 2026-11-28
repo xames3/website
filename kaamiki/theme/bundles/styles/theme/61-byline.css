@@ -1,12 +1,19 @@
 .km-byline {
     display: flex;
     flex-direction: column;
+    margin-bottom: var(--km-space-8);
     color: hsl(var(--km-colour-meta));
     font-size: var(--km-font-size-down-3);
     line-height: 1.25rem;
     --km-tracking: 0.01em;
     text-align: center;
     text-transform: uppercase;
+}
+
+@media (width >= 768px) {
+    .km-byline {
+        margin-bottom: var(--km-space-12);
+    }
 }
 
 .km-byline__profile,
