@@ -137,6 +137,64 @@
     display: none;
 }
 
+.km-layout__content--backdrop {
+    isolation: isolate;
+}
+
+.km-backdrop {
+    --km-backdrop-rise: 8.8125rem;
+    --km-backdrop-width: 80vw;
+    position: absolute;
+    top: calc(var(--km-backdrop-rise) * -1);
+    left: 50%;
+    z-index: -1;
+    width: var(--km-backdrop-width);
+    margin-left: calc(var(--km-backdrop-width) / -2);
+    pointer-events: none;
+    opacity: 0.3;
+    filter: grayscale(1);
+    clip-path: inset(0);
+}
+
+@media (width < 768px) {
+    .km-backdrop {
+        --km-backdrop-rise: 4.5625rem;
+        --km-backdrop-width: 100vw;
+    }
+}
+
+.km-backdrop__picture {
+    --km-backdrop-edge:
+        linear-gradient(
+            to right,
+            transparent,
+            hsl(var(--km-colour-surface-baseline)) 50%,
+            transparent
+        ),
+        linear-gradient(
+            to bottom,
+            transparent,
+            hsl(var(--km-colour-surface-baseline)) 50%,
+            transparent
+        );
+    position: absolute;
+    inset: 0;
+    background-position: top;
+    background-repeat: no-repeat;
+    background-size: cover;
+    transform: scale(0.9);
+    opacity: 0;
+    mask-image: var(--km-backdrop-edge);
+    mask-composite: intersect;
+    -webkit-mask-image: var(--km-backdrop-edge);
+    -webkit-mask-composite: destination-in;
+}
+
+.km-backdrop__picture--still {
+    transform: none;
+    opacity: 1;
+}
+
 .km-pagination__link,
 .km-carousel__step {
     display: inline-flex;
