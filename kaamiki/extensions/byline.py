@@ -301,20 +301,24 @@ def html_page_context(
     context: dict[str, t.Any],
     doctree: nodes.document | None,
 ) -> None:
-    """Name the author of the page.
+    """Name the author of the page, and say if it has a backdrop.
 
     :param app: The Sphinx application instance. The `.. Author:`
         comment or the byline comes first, then the author of the
-        project.
+        project. `kaamiki.page.backdrop` is true when the byline of
+        the page has `:backdrop:`.
     :param pagename: The page that is written.
     :param templatename: The template that writes it.
     :param context: The context of the page, changed in place.
     :param doctree: The resolved doctree, or `None` for a generated
         page.
     """
-    del app, pagename, templatename, doctree
+    del app, pagename, templatename
     meta: dict[str, str] = context.get("meta") or {}
     found = context[NAME]
+    found["page.backdrop"] = doctree is not None and any(
+        node.get("backdrop") for node in doctree.findall(Byline.Node)
+    )
     found["page.author"] = meta.get("author") or found.site.project.get(
         "author"
     )

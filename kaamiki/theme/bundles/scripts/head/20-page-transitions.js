@@ -101,7 +101,7 @@
         if (!main || !first || !box?.picture || !box.natural?.[0]
             || byline.closest('.km-motion--off')
             || new URL(first, location.href).href !== box.picture) return null;
-        return window.Kaamiki.backdrop.build(byline, main);
+        return window.Kaamiki.backdrop.build(main);
     }
 
     function grow(box, from, glide, byline) {

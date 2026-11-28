@@ -148,38 +148,92 @@
     isolation: isolate;
 }
 
+.km-document--scripted .km-layout__content--backdrop {
+    --km-backdrop-drop: calc(var(--km-space-4) * 19.5);
+    --km-backdrop-gap: 0px;
+    margin-top: var(--km-backdrop-drop);
+}
+
+@media (width < 768px) {
+    .km-document--scripted .km-layout__content--backdrop {
+        --km-backdrop-drop: calc(var(--km-space-4) * 6.5);
+        --km-backdrop-gap: var(--km-space-4);
+    }
+}
+
 .km-backdrop {
-    --km-backdrop-edge:
-        linear-gradient(
-            to right,
-            transparent,
-            hsl(var(--km-colour-surface-baseline)) 50%,
-            transparent
-        ),
-        linear-gradient(
-            to bottom,
-            transparent,
-            hsl(var(--km-colour-surface-baseline)) 50%,
-            transparent
-        );
-    --km-backdrop-rise: 8.8125rem;
-    --km-backdrop-width: 80vw;
+    --km-backdrop-edge: radial-gradient(
+        var(--km-backdrop-reach) at 50% 50%,
+        #000 20%,
+        rgb(0 0 0 / 1.0000) 21.67%,
+        rgb(0 0 0 / 1.0000) 23.33%,
+        rgb(0 0 0 / 1.0000) 25.00%,
+        rgb(0 0 0 / 1.0000) 26.67%,
+        rgb(0 0 0 / 0.9999) 28.33%,
+        rgb(0 0 0 / 0.9997) 30.00%,
+        rgb(0 0 0 / 0.9994) 31.67%,
+        rgb(0 0 0 / 0.9987) 33.33%,
+        rgb(0 0 0 / 0.9976) 35.00%,
+        rgb(0 0 0 / 0.9958) 36.67%,
+        rgb(0 0 0 / 0.9931) 38.33%,
+        rgb(0 0 0 / 0.9893) 40.00%,
+        rgb(0 0 0 / 0.9839) 41.67%,
+        rgb(0 0 0 / 0.9768) 43.33%,
+        rgb(0 0 0 / 0.9676) 45.00%,
+        rgb(0 0 0 / 0.9560) 46.67%,
+        rgb(0 0 0 / 0.9416) 48.33%,
+        rgb(0 0 0 / 0.9243) 50.00%,
+        rgb(0 0 0 / 0.9037) 51.67%,
+        rgb(0 0 0 / 0.8799) 53.33%,
+        rgb(0 0 0 / 0.8525) 55.00%,
+        rgb(0 0 0 / 0.8217) 56.67%,
+        rgb(0 0 0 / 0.7875) 58.33%,
+        rgb(0 0 0 / 0.7500) 60.00%,
+        rgb(0 0 0 / 0.7095) 61.67%,
+        rgb(0 0 0 / 0.6662) 63.33%,
+        rgb(0 0 0 / 0.6206) 65.00%,
+        rgb(0 0 0 / 0.5731) 66.67%,
+        rgb(0 0 0 / 0.5243) 68.33%,
+        rgb(0 0 0 / 0.4747) 70.00%,
+        rgb(0 0 0 / 0.4249) 71.67%,
+        rgb(0 0 0 / 0.3757) 73.33%,
+        rgb(0 0 0 / 0.3276) 75.00%,
+        rgb(0 0 0 / 0.2813) 76.67%,
+        rgb(0 0 0 / 0.2373) 78.33%,
+        rgb(0 0 0 / 0.1963) 80.00%,
+        rgb(0 0 0 / 0.1587) 81.67%,
+        rgb(0 0 0 / 0.1249) 83.33%,
+        rgb(0 0 0 / 0.0952) 85.00%,
+        rgb(0 0 0 / 0.0697) 86.67%,
+        rgb(0 0 0 / 0.0486) 88.33%,
+        rgb(0 0 0 / 0.0318) 90.00%,
+        rgb(0 0 0 / 0.0191) 91.67%,
+        rgb(0 0 0 / 0.0101) 93.33%,
+        rgb(0 0 0 / 0.0044) 95.00%,
+        rgb(0 0 0 / 0.0014) 96.67%,
+        rgb(0 0 0 / 0.0002) 98.33%,
+        rgb(0 0 0 / 0.0000) 100.00%
+    );
+    --km-backdrop-reach: 48% 47%;
+    --km-backdrop-width: 90vw;
     position: absolute;
-    top: calc(var(--km-backdrop-rise) * -1);
+    top: calc(var(--km-backdrop-gap) - var(--km-backdrop-drop));
     left: 50%;
     z-index: -1;
     width: var(--km-backdrop-width);
+    aspect-ratio: 21 / 9;
     margin-left: calc(var(--km-backdrop-width) / -2);
     pointer-events: none;
     overflow: clip;
-    opacity: 0.7;
+    opacity: 0.35;
     filter: grayscale(1);
 }
 
 @media (width < 768px) {
     .km-backdrop {
-        --km-backdrop-rise: 4.5625rem;
+        --km-backdrop-reach: 65% 56.5%;
         --km-backdrop-width: 100vw;
+        aspect-ratio: 16 / 9;
     }
 }
 
@@ -189,9 +243,7 @@
     isolation: isolate;
     mix-blend-mode: plus-lighter;
     mask-image: var(--km-backdrop-edge);
-    mask-composite: intersect;
     -webkit-mask-image: var(--km-backdrop-edge);
-    -webkit-mask-composite: destination-in;
 }
 
 .km-backdrop__edge--sharp {
@@ -206,7 +258,6 @@
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
-    scale: 0.9;
     opacity: 0;
     mix-blend-mode: plus-lighter;
 }

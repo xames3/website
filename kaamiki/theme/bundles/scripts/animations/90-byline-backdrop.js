@@ -72,10 +72,6 @@
     }
 
     function cycleBackdrop(plan, box) {
-        const { backdrop } = window.Kaamiki;
-        new ResizeObserver(rafThrottle(
-            () => backdrop.measure(box, plan.byline, plan.main),
-        )).observe(plan.main);
         const zoom = box.querySelector('.km-backdrop__picture')
             ?.getAnimations().find(({ id }) => id === 'km-backdrop-zoom');
         const { urls } = plan;
@@ -100,7 +96,7 @@
 
     function settleBackdrop(plan) {
         const { backdrop } = window.Kaamiki;
-        const box = backdrop.build(plan.byline, plan.main);
+        const box = backdrop.build(plan.main);
         const picture = backdrop.layer(backdrop.soft(box), plan.urls[0]);
         picture.classList.add('km-backdrop__picture--still');
         if (plan.still) {

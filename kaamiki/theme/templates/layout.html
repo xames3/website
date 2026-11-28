@@ -484,7 +484,7 @@ Last updated on: 28 November 2026
                         {%- endfor %}
                     {%- endblock km_sidebar %}
                     {%- block km_main %}
-                        <div class="km-layout__content">
+                        <div class="km-layout__content{{ ' km-layout__content--backdrop' if kaamiki.page.backdrop }}">
                             {%- block body %}
                             {%- endblock body %}
                         </div>

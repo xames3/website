@@ -224,7 +224,12 @@ def made(config: Config) -> Kaamiki:
         for name, text in parts("scripts/head.js").items()
     }
     groups["fa_free"] = {"css": FA_FREE, "integrity": FA_FREE_INTEGRITY}
-    groups["page"] = {"author": "", "related": None, "updated_on": ""}
+    groups["page"] = {
+        "author": "",
+        "backdrop": False,
+        "related": None,
+        "updated_on": "",
+    }
     return Kaamiki(
         NAME,
         {

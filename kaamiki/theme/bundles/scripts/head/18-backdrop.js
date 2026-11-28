@@ -3,7 +3,7 @@
     const FADE_MS = 1200;
     const ENTER_MS = 700;
     const EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
-    const ZOOM = [{ scale: '0.9' }, { scale: '1' }];
+    const ZOOM = [{ scale: '1' }, { scale: '1.1' }];
 
     function timing(byline) {
         const { ms } = window.Kaamiki.body;
@@ -30,20 +30,6 @@
         return found;
     }
 
-    function measure(box, byline, main) {
-        const group = byline.querySelector('.km-byline__meta-group');
-        const tops = [...(group?.children || [])]
-            .filter((item) => !item.matches('.km-byline__separator'))
-            .map((item) => item.getBoundingClientRect())
-            .filter((found) => found.height)
-            .map((found) => found.top);
-        const top = tops.length
-            ? Math.min(...tops)
-            : byline.getBoundingClientRect().top;
-        const height = top - main.getBoundingClientRect().top - box.offsetTop;
-        box.style.height = `${Math.max(0, height)}px`;
-    }
-
     function layer(into, url) {
         const found = into.querySelectorAll('.km-backdrop__picture');
         [...found].slice(0, -1).forEach((each) => each.remove());
@@ -54,16 +40,14 @@
         return picture;
     }
 
-    function build(byline, main) {
+    function build(main) {
         const box = document.createElement('div');
         box.className = 'km-backdrop';
         box.setAttribute('aria-hidden', 'true');
         const edge = document.createElement('div');
         edge.className = 'km-backdrop__edge';
         box.append(edge);
-        main.classList.add('km-layout__content--backdrop');
         main.append(box);
-        measure(box, byline, main);
         return box;
     }
 
@@ -78,7 +62,6 @@
         backdrop: {
             EASE,
             build,
-            measure,
             layer,
             soft,
             edge,
