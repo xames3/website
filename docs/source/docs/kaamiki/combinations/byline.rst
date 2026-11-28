@@ -90,6 +90,12 @@ The options, one at a time.
     * - ``:banner:``
       - A picture of yours in place of the swirl, an address or a file in
         your docs.
+    * - ``:backdrop:``
+      - One to eight pictures that zoom in and fade through behind the
+        title.
+    * - ``:backdrop:`` and ``:interval:``
+      - Two pictures, each for 4 seconds. ``:interval:`` needs two or
+        more.
     * - ``:class:``
       - Extra classes.
 
@@ -207,6 +213,22 @@ All three ``:hide-*:``
 
     .. byline:: @xames3
         :banner: https://i.imgur.com/RLsdjyG.jpeg
+
+``:backdrop:``
+
+.. code-block:: rst
+
+    .. byline:: @xames3
+        :backdrop: https://i.imgur.com/RLsdjyG.jpeg
+
+``:backdrop:`` and ``:interval:``
+
+.. code-block:: rst
+
+    .. byline:: @xames3
+        :backdrop: https://i.imgur.com/RLsdjyG.jpeg,
+            https://i.imgur.com/BPxkNzC.jpeg
+        :interval: 4
 
 ``:class:``
 

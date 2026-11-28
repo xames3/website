@@ -4,7 +4,8 @@
 
 :km-page-title: The byline directive
 :km-page-description: Show who wrote a page, how long it takes to read, a
-    button that copies its link and the banner of its cards.
+    button that copies its link, pictures behind its title and the banner of
+    its cards.
 :km-page-type: article
 :km-header-subheader: Who wrote it, and how long it takes
 :km-feedback-title: Is a byline missing something?
@@ -160,6 +161,29 @@ Without ``:show-language:`` the byline says nothing about it. With it, the
 byline leaves the language out when it would make the row wrap, on a narrow
 phone or beside a long name, and shows it again once there's room.
 
+.. _kaamiki-byline-backdrops:
+
+-------------------------------------------------------------------------------
+Pictures behind the title.
+-------------------------------------------------------------------------------
+
+Give ``:backdrop:`` one or more pictures and they show behind the page's title,
+the way a home page can. Each one zooms in slowly and fades into the next.
+``:interval:`` is how many seconds each stays:
+
+.. code-block:: rst
+
+    .. byline:: @xames3
+        :backdrop: https://example.com/one.jpg,
+            https://example.com/two.jpg
+        :interval: 10
+
+The pictures start in a random order on each visit and show only after the
+page has come in. A reader who asked for less motion, or a byline with
+``:no-motion:``, gets one still picture. Paths that aren't full addresses
+count from the top of your site, so ``_static/cover.png`` is the same picture
+from every page.
+
 .. _kaamiki-hide-what-you-dont-need:
 
 -------------------------------------------------------------------------------
@@ -194,13 +218,21 @@ Every option.
             in your ``kaamiki.conf.site.project`` setting.
         * - ``:target:``
           - Where the name links to, a profile or a ``mailto:`` link. A path
-            counts from the top of the site, like ``:avatar:``. Falls back to
-            ``source`` in
+            counts from the top of the site, like ``:avatar:`` and
+            ``:backdrop:``. Falls back to ``source`` in
             ``kaamiki.conf.site.project``.
         * - ``:avatar-size:``
           - The picture's width and height in pixels, from 16 to 64. Defaults
             to 20. It needs an avatar, from ``:avatar:`` or
             ``kaamiki.conf.site.project``.
+        * - ``:backdrop:``
+          - One to eight picture addresses, all different and each a
+            ``.jpg``, ``.jpeg``, ``.png``, ``.webp``, ``.avif``, ``.gif`` or
+            ``.svg``, separated by commas, that zoom in and fade through
+            behind the title.
+        * - ``:interval:``
+          - How many seconds each backdrop stays, from 2 to 15. Defaults to
+            7. It needs two or more backdrops, since one never changes.
         * - ``:banner:``
           - A picture to show on the cards in place of the swirl, a
             ``.jpg``, ``.jpeg``, ``.png``, ``.webp``, ``.avif``, ``.gif`` or
