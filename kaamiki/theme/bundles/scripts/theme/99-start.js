@@ -8,6 +8,7 @@
         initInkReveal,
         initTranscripts,
         initPageReveal,
+        initBylineBackdrop,
     } = window.Kaamiki;
     Object.freeze(window.Kaamiki);
     const start = (inits) => {
@@ -60,6 +61,7 @@
         initInkReveal,
         initTranscripts,
         initSearchHighlights,
+        initBylineBackdrop,
     ]);
     engine.calm(() => start([initScrollable]));
     start([initPageReveal]);
