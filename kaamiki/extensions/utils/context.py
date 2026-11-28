@@ -1083,10 +1083,10 @@ def related(
         "More to read." in the language of the site) and a card for
         each page, with its `link`, `title`, `section`, `date` and
         `banner`. The banner is the banner of the byline of the page,
-        else a grey swirl banner with the icon of its
-        title. The date is the `created` date of the page, or
-        empty. A page with `:km-related-skip-page:` is not a card and
-        gets none. A page with cards does not show the previous and
+        else its first backdrop picture, else a grey swirl with the
+        icon of its title. The date is the `created` date of the page,
+        or empty. A page with `:km-related-skip-page:` is not a card
+        and gets none. A page with cards does not show the previous and
         next buttons. `kaamiki.page.stamp` is the `stamp` of the
         page.
     :param pagename: The page that is written.

@@ -139,7 +139,8 @@ class Byline(KaamikiDirective, motion=True):
         - `banner`: A picture for the cards that link to the page:
           a URL, or a file relative to the page, or to the source
           directory when it starts with a `/`. Without it, the
-          banner is a grey swirl with the icon.
+          banner is the first `backdrop` picture, else a grey
+          swirl with the icon.
         - `swirl`: The shape of the swirl, from `1` to `4`. The
           default comes from the name of the page, the same in each
           build.
@@ -239,11 +240,13 @@ class Byline(KaamikiDirective, motion=True):
                 picture = source(self.env, picture)
             except ValueError as error:
                 self.fail(f":banner: {error}")
+        first = self.backdrop.split()[:1]
         docname = self.env.docname
         banners(self.env)[docname] = Banner(
             icon,
-            picture,
+            picture or "".join(first),
             self.swirl or swirl(docname),
+            not picture and bool(first),
         )
         node = self.locate(self.Node("", words, **options))
         self.add_name(node)

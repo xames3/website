@@ -44,9 +44,9 @@
         const byline = document.querySelector('.km-byline[data-km-backdrop]');
         const main = document.querySelector('.km-layout__content');
         if (!byline || !main) return;
-        const urls = shuffle(
-            byline.dataset.kmBackdrop.trim().split(/\s+/).filter(Boolean),
-        );
+        const [first, ...rest] = byline.dataset.kmBackdrop.trim().split(/\s+/)
+            .filter(Boolean);
+        const urls = first ? [first, ...shuffle(rest)] : [];
         if (!urls.length) return;
         const still = prefersStill(byline);
         const every = engine.paced(

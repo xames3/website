@@ -8,7 +8,8 @@ Last updated on: 28 November 2026
 
 The banner of a page: a picture, or a grey swirl with the icon of the
 page. The byline sets it, and the cards of the related pages
-show it.
+show it. Without a banner picture, the first backdrop picture is the
+banner.
 """
 
 from __future__ import annotations
@@ -45,11 +46,17 @@ class Banner(t.NamedTuple):
     icon: str = ""
     picture: str = ""
     swirl: str = SWIRLS[0]
+    backdrop: bool = False
+
+    @property
+    def remote(self) -> bool:
+        """Whether the picture is a full address."""
+        return "://" in self.picture
 
     @property
     def local(self) -> bool:
         """Whether the picture is a file of the source of the site."""
-        return bool(self.picture) and "://" not in self.picture
+        return bool(self.picture) and not (self.backdrop or self.remote)
 
     def titled(self, glyph: str, style: str | None = None) -> Banner:
         """Use the icon of the title when the byline gives none.
@@ -86,10 +93,16 @@ class Banner(t.NamedTuple):
 
         :param pathto: The `pathto` of the context of the page.
         :return: The banner, with a path from the page to the picture.
+            A backdrop picture is a path from the top of the site.
         """
-        if not self.local:
+        if not self.picture or self.remote:
             return self
-        return self._replace(picture=pathto(f"{FOLDER}/{self.picture}", 1))
+        path = (
+            self.picture.lstrip("/")
+            if self.backdrop
+            else f"{FOLDER}/{self.picture}"
+        )
+        return self._replace(picture=pathto(path, 1))
 
 
 def swirl(docname: str) -> str:
