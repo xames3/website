@@ -14,6 +14,7 @@ A `byline` directive that draws the byline below the title of a page::
        :avatar-size: 24
        :shade: orange
        :swirl: 2
+       :backdrop: https://example.com/one.jpg, https://example.com/two.jpg
 
 Put it on the page itself, one time. An `only` is part of the page. A
 container and the content of a different directive are not.
@@ -63,6 +64,31 @@ if t.TYPE_CHECKING:
     from sphinx.writers.html import HTMLTranslator
 
 template: t.Final[str] = "directives/byline.html.jinja"
+BACKDROPS: t.Final[int] = 8
+
+
+def backdrops(argument: str | None) -> str:
+    """Check the pictures to fade through, one address each.
+
+    :param argument: The addresses as written, with a comma between
+        each.
+    :return: The addresses, with a space between each.
+    :raises ValueError: For a value that is not an address, an address
+        two times, or more than `BACKDROPS` addresses.
+    """
+    found = [_.strip() for _ in (argument or "").split(",")]
+    if not all(found) or len(found) > BACKDROPS:
+        raise ValueError(
+            f"expected one to {BACKDROPS} addresses split by commas, got"
+            f" {argument!r}"
+        )
+    for each in found:
+        checks.picture(each)
+    if len(set(found)) != len(found):
+        raise ValueError(
+            f"expected addresses that are all different, got {argument!r}"
+        )
+    return " ".join(found)
 
 
 def source_url(self: HTMLTranslator) -> str:
@@ -103,7 +129,14 @@ class Byline(KaamikiDirective, motion=True):
 
         - `avatar`: The URL of the picture of the author.
         - `target`: The link of the name, as a profile or a mailto.
-          A path starts at the top of the site, as for `avatar`.
+          A path starts at the top of the site, as for `avatar` and
+          `backdrop`.
+        - `backdrop`: One to eight picture URLs, with a comma
+          between each. Each one zooms in slowly behind the title
+          and fades into the next.
+        - `interval`: The seconds that each backdrop shows, from 2
+          to 15. It needs two or more `backdrop` pictures. The
+          default is 7.
         - `avatar-size`: The width and height of the picture in
           pixels, from 16 to 64. The default is 20.
         - `banner`: A picture for the cards that link to the page:
@@ -144,6 +177,8 @@ class Byline(KaamikiDirective, motion=True):
     final_argument_whitespace = True
     avatar = Option(checks.link)
     target = Option(checks.link)
+    backdrop = Option(backdrops, default="")
+    interval = Option(checks.number(*BOUNDS["interval"]))
     avatar_size = Option(checks.integer(*map(int, BOUNDS["avatar_size"])))
     banner = Option(checks.picture)
     shade = Option(checks.word(*SHADES), default=SHADE)
@@ -163,6 +198,8 @@ class Byline(KaamikiDirective, motion=True):
         if self.env.temp_data.get("km_byline"):
             self.fail("expected once on a page, got it twice")
         self.env.temp_data["km_byline"] = True
+        if self.interval is not None and len(self.backdrop.split()) < 2:
+            self.fail(":interval: needs two or more :backdrop: pictures")
         project = values(self.config).site.project
         if self.avatar_size is not None and not (
             self.avatar or project.get("avatar")
@@ -252,6 +289,13 @@ def visit(self: HTMLTranslator, node: Byline.Node) -> None:
     )
     avatar = attributes.get("avatar") or project["avatar"]
     attributes["avatar"] = relative_to_page(self, avatar)
+    backdrop = attributes.get("backdrop", "").split()
+    pictures = [relative_to_page(self, _) for _ in backdrop]
+    attributes["data"] = {"data-km-backdrop": " ".join(pictures) or None}
+    if pictures and "interval" in attributes:
+        attributes["data"]["data-km-interval"] = round(
+            attributes["interval"] * 1000
+        )
     self.body.append(render(template, optional=optional(node), **attributes))
     raise nodes.SkipNode
 
