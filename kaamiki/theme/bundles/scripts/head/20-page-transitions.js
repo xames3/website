@@ -154,6 +154,8 @@
         const pictures = [soft, sharp].map((edge) => {
             const picture = backdrop.layer(edge, from.picture);
             picture.classList.add('km-backdrop__picture--still');
+            picture.style.inset = `${(end.height - down * rest) / 2}px ${
+                (end.width - across * rest) / 2}px`;
             return picture;
         });
         const gone = sharp.animate(blend(1, 0), { ...timing, fill: 'both' });
@@ -170,14 +172,20 @@
                 }),
                 soft.animate(blend(0, 1), timing),
                 gone,
-                ...pictures.flatMap((picture, index) => [
-                    picture.animate(steps, { ...timing, easing: glide }),
-                    backdrop.zoom(
+                ...pictures.flatMap((picture, index) => {
+                    const flown = picture.animate(steps, {
+                        ...timing,
+                        easing: glide,
+                    });
+                    flown.finished.then(() => (
+                        picture.style.removeProperty('inset')
+                    ), () => {});
+                    return [flown, backdrop.zoom(
                         picture,
                         ms + shown + fade,
                         index ? '' : 'km-backdrop-zoom',
-                    ),
-                ]),
+                    )];
+                }),
             ],
         };
     }
