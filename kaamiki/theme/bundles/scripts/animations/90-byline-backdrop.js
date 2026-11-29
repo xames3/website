@@ -83,12 +83,22 @@
             const next = () => {
                 index = (index + 1) % urls.length;
                 const url = urls[index];
+                const change = () => {
+                    if (document.hidden) {
+                        document.addEventListener('visibilitychange', change, {
+                            once: true,
+                        });
+                        return;
+                    }
+                    decodeBackdrop(url).then(() => {
+                        at = Math.max(at, document.timeline.currentTime);
+                        showBackdrop(plan, box, url, at);
+                        at += plan.fade + plan.shown;
+                        next();
+                    });
+                };
                 const wait = at - document.timeline.currentTime - plan.fade;
-                window.setTimeout(() => decodeBackdrop(url).then(() => {
-                    showBackdrop(plan, box, url, at);
-                    at += plan.fade + plan.shown;
-                    next();
-                }), Math.max(0, wait));
+                window.setTimeout(change, Math.max(0, wait));
             };
             next();
         }, () => {});
