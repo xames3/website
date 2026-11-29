@@ -247,6 +247,8 @@
             const old = pick(LEFT);
             const held = lent.length ? lent : old;
             held.forEach((animation) => animation.pause());
+            Promise.allSettled(held.map((animation) => animation.finished))
+                .then(release);
             window.setTimeout(() => held.forEach((animation) => (
                 animation.finish()
             )), CARRY_CAP_MS);

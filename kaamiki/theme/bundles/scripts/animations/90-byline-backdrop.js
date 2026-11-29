@@ -223,13 +223,10 @@
         picture.classList.add('km-backdrop__picture--still');
         if (scale && scale !== 'none') picture.style.scale = scale;
         const shown = Promise.all([decodeBackdrop(url), carry.held])
-            .then(([, held]) => new Promise((resolve) => {
-                requestAnimationFrame(() => {
-                    box.style.removeProperty('visibility');
-                    drop(held);
-                    resolve();
-                });
-            }));
+            .then(([, held]) => {
+                box.style.removeProperty('visibility');
+                drop(held);
+            });
         if (own) {
             plan.carried = { box, shown };
             shown.then(() => {
