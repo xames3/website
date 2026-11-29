@@ -162,7 +162,7 @@
 
     function reveal(later) {
         if (!later.size) return;
-        const step = engine.paced(ENTRANCE_REVEAL_STEP_MS);
+        const step = TIMING.titleStep();
         const seen = new IntersectionObserver((entries) => {
             const now = document.timeline.currentTime;
             entries.filter((entry) => entry.isIntersecting)
@@ -170,10 +170,7 @@
                     - b.boundingClientRect.top)
                 .forEach(({ target }, index) => {
                     later.get(target)?.forEach((animation) => {
-                        animation.effect.updateTiming({
-                            delay: index * step,
-                            duration: engine.paced(ENTRANCE_REVEAL_MS, target),
-                        });
+                        animation.effect.updateTiming({ delay: index * step });
                         animation.startTime = now;
                     });
                     later.delete(target);
