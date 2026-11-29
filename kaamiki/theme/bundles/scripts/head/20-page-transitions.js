@@ -22,6 +22,12 @@
     }
 
     const MORPH = 'km-morph';
+    const CARRY = 'km-backdrop-carry';
+    const CARRY_FRESH_MS = 10000;
+    const CARRY_CAP_MS = 2000;
+    const BACKDROP = '.km-layout__content > .km-backdrop';
+    const LENT = '::view-transition-old(km-backdrop)';
+    const LEFT = '::view-transition-old(root)';
     const { body } = window.Kaamiki;
     const HOLD_MS = 600;
     const STEADY_MS = 20;
@@ -44,16 +50,16 @@
     };
     let picked = null;
 
-    function save(value) {
+    function save(key, value) {
         try {
-            sessionStorage.setItem(MORPH, JSON.stringify(value));
+            sessionStorage.setItem(key, JSON.stringify(value));
         } catch {}
     }
 
-    function take() {
+    function take(key) {
         try {
-            const found = JSON.parse(sessionStorage.getItem(MORPH));
-            sessionStorage.removeItem(MORPH);
+            const found = JSON.parse(sessionStorage.getItem(key));
+            sessionStorage.removeItem(key);
             return found;
         } catch {
             return null;
@@ -192,10 +198,63 @@
         ));
     }
 
-    const arrived = performance.getEntriesByType('navigation')[0]
-        ?.type === 'navigate' ? take() : null;
+    const navigated = performance.getEntriesByType('navigation')[0]
+        ?.type === 'navigate';
+    const arrived = navigated ? take(MORPH) : null;
     const morph = arrived?.url === location.href ? arrived : null;
     if (morph) root.setAttribute('data-km-morph', 'arrive');
+    const lent = take(CARRY);
+    const carried = navigated && !morph && lent?.url === location.href
+        && Date.now() - lent.at < CARRY_FRESH_MS ? lent : null;
+    let hand = () => {};
+    if (carried) {
+        window.Kaamiki.backdrop.carry = {
+            ...carried,
+            held: new Promise((resolve) => {
+                hand = resolve;
+            }),
+        };
+    }
+
+    function lend(url, named) {
+        const box = document.querySelector(BACKDROP);
+        const picture = box?.querySelector('.km-backdrop__picture:last-child');
+        const source = /url\("?(.*?)"?\)/.exec(
+            picture?.style.backgroundImage ?? '',
+        )?.[1];
+        if (!url || !source) return;
+        const { top, bottom } = box.getBoundingClientRect();
+        if (bottom <= 0 || top >= window.innerHeight) return;
+        if (named) box.style.viewTransitionName = 'km-backdrop';
+        save(CARRY, {
+            url,
+            at: Date.now(),
+            picture: source,
+            scale: getComputedStyle(picture).scale,
+            rect: rect(box),
+        });
+    }
+
+    function keep(change) {
+        const give = hand;
+        hand = () => {};
+        change.ready.then(() => {
+            const found = document.getAnimations();
+            const held = found.filter((animation) => (
+                animation.effect?.pseudoElement === LENT
+            ));
+            const old = found.filter((animation) => (
+                animation.effect?.pseudoElement === LEFT
+            ));
+            held.forEach((animation) => animation.pause());
+            window.setTimeout(() => held.forEach((animation) => (
+                animation.finish()
+            )), CARRY_CAP_MS);
+            if (!held.length) give(held);
+            else Promise.allSettled(old.map((animation) => animation.finished))
+                .then(() => give(held));
+        }, () => give([]));
+    }
 
     function arrive(change) {
         const to = parts(document, 1);
@@ -376,16 +435,21 @@
             return;
         }
         teardown?.();
-        if (document.querySelector('.km-sidebar--visible')) return;
+        const to = event.activation?.entry?.url;
+        if (document.querySelector('.km-sidebar--visible')) {
+            lend(to, false);
+            return;
+        }
         const card = picked;
         picked = null;
-        if (card && card.href === event.activation?.entry?.url) {
+        if (!card || card.href !== to) lend(to, true);
+        if (card && card.href === to) {
             const from = parts(card, 0);
             card.classList.add('km-related__card--picked');
             named(from, true);
             root.setAttribute('data-km-morph', 'leave');
             const picture = from.banner.querySelector('img');
-            save({
+            save(MORPH, {
                 url: card.href,
                 banner: rect(from.banner),
                 picture: picture?.currentSrc ?? '',
@@ -434,6 +498,8 @@
             card.parentElement.style.removeProperty('scroll-snap-type');
         });
         root.removeAttribute('data-km-morph');
+        document.querySelector(BACKDROP)
+            ?.style.removeProperty('view-transition-name');
     });
 
     // Fires before the first frame, often before deferred
@@ -450,12 +516,14 @@
         ) === 'history';
         if (history && change) change.skipTransition();
         if (history || !change) {
+            hand([]);
             root.removeAttribute('data-km-morph');
             return release();
         }
         revealed = true;
         hold();
         if (morph) arrive(change);
+        if (carried) keep(change);
         change.finished.catch(() => {}).then(release);
     });
 })();

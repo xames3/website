@@ -144,7 +144,8 @@
     display: none;
 }
 
-.km-layout__content--backdrop {
+.km-layout__content--backdrop,
+.km-layout__content--carrying {
     isolation: isolate;
 }
 

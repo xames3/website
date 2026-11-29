@@ -282,6 +282,19 @@ its content can be pictured. A page reached from the history
         mix-blend-mode: normal;
     }
 
+    ::view-transition-group(km-content) {
+        z-index: 1;
+    }
+
+    ::view-transition-group(km-dropdown) {
+        z-index: 2;
+    }
+
+    ::view-transition-old(km-backdrop) {
+        animation: km-nav-fade var(--km-nav-out) var(--km-ease-smooth) both;
+        mix-blend-mode: normal;
+    }
+
     :root[data-km-morph]::view-transition-old(root) {
         animation:
             km-nav-fade var(--km-motion-content) var(--km-ease-smooth) both,

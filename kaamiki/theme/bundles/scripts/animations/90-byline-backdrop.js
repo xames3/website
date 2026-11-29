@@ -134,7 +134,9 @@
     function enterBackdrop() {
         const plan = planBackdrop();
         if (!plan || plan.begun) return [];
-        const flown = plan.main.querySelector(':scope > .km-backdrop');
+        const flown = plan.main.querySelector(
+            ':scope > .km-backdrop:not(.km-backdrop--carried)',
+        );
         if (flown) {
             plan.begun = true;
             cycleBackdrop(plan, flown);
@@ -155,7 +157,58 @@
         return settleBackdrop(plan);
     }
 
+    function borrowBackdrop() {
+        const { backdrop } = window.Kaamiki;
+        const { carry } = backdrop;
+        if (!carry) return;
+        const main = document.querySelector('.km-layout__content');
+        const drop = (held) => held.forEach((animation) => animation.finish());
+        if (!main || location.hash || prefersStill(main)) {
+            carry.held.then(drop);
+            return;
+        }
+        const { rect, picture: url, scale } = carry;
+        const box = backdrop.build(main);
+        const home = main.getBoundingClientRect();
+        box.classList.add('km-backdrop--carried');
+        main.classList.add('km-layout__content--carrying');
+        Object.assign(box.style, {
+            top: `${rect.top - home.top}px`,
+            left: `${rect.left - home.left}px`,
+            width: `${rect.width}px`,
+            height: `${rect.height}px`,
+            marginLeft: '0',
+            aspectRatio: 'auto',
+            visibility: 'hidden',
+        });
+        const picture = backdrop.layer(backdrop.soft(box), url);
+        picture.classList.add('km-backdrop__picture--still');
+        if (scale && scale !== 'none') picture.style.scale = scale;
+        const shown = Promise.all([decodeBackdrop(url), carry.held])
+            .then(([, held]) => new Promise((resolve) => {
+                requestAnimationFrame(() => {
+                    box.style.removeProperty('visibility');
+                    drop(held);
+                    resolve();
+                });
+            }));
+        Promise.all([shown, entrance.started]).then(() => {
+            const fade = box.animate({
+                opacity: [getComputedStyle(box).opacity, 0],
+            }, {
+                duration: engine.paced(BACKDROP_LEND_MS, box),
+                easing: backdrop.EASE,
+                fill: 'forwards',
+            });
+            fade.finished.then(() => {
+                box.remove();
+                main.classList.remove('km-layout__content--carrying');
+            }, () => {});
+        });
+    }
+
     function initBylineBackdrop() {
+        borrowBackdrop();
         if (!planBackdrop()) return;
         backdropReady();
         entrance.done.then(() => enterBackdrop().forEach((animation) => {
