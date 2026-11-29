@@ -81,7 +81,9 @@ Last updated on: 28 November 2026
         : null;
     const ENTRANCE_AHEAD_MS = 1e9;
     const ENTRANCE_CAP_MS = 2000;
-    const ENTRANCE_REVEAL_MARGIN = '0px 0px -10% 0px';
+    const ENTRANCE_REVEAL_MARGIN = '0px 0px 10% 0px';
+    const ENTRANCE_REVEAL_MS = 800;
+    const ENTRANCE_REVEAL_STEP_MS = 80;
     const ENTRANCE_GATE = [
         'km-document--loading',
         'km-document--no-transitions',
