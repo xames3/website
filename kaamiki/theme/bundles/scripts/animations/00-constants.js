@@ -81,6 +81,7 @@ Last updated on: 28 November 2026
         : null;
     const ENTRANCE_AHEAD_MS = 1e9;
     const ENTRANCE_CAP_MS = 2000;
+    const ENTRANCE_REVEAL_MARGIN = '0px 0px -10% 0px';
     const ENTRANCE_GATE = [
         'km-document--loading',
         'km-document--no-transitions',
@@ -88,14 +89,6 @@ Last updated on: 28 November 2026
     const TITLE_HEADING = '#km-content > section > h1';
     const TITLE_LINE = '.km-breadcrumbs:not(.km-breadcrumbs--empty), '
         + '.km-page__stamp';
-    const TITLE_ORDER = [
-        '.km-header',
-        '.km-breadcrumbs',
-        '.km-page__stamp',
-        'h1',
-        '.km-text--lead',
-        '.km-byline',
-    ];
     const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.42, 0.62, 1)';
     const ENTRANCE_FOCUS = [{
         opacity: 0,

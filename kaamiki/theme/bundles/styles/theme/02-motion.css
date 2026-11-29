@@ -188,7 +188,7 @@ speed, so none of it applies to them.
         --km-motion-ticker: calc(2000ms / var(--km-motion-speed));
         --km-motion-typewrite-key: calc(120ms / var(--km-motion-speed));
         --km-motion-typewrite-delete: calc(80ms / var(--km-motion-speed));
-        --km-title-step: calc(450ms / var(--km-motion-speed));
+        --km-title-step: calc(200ms / var(--km-motion-speed));
     }
 }
 
