@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 28 October 2026
-.. Last updated on: 27 November 2026
+.. Last updated on: 29 November 2026
 
 :km-page-title: Advanced Kaamiki
 :km-page-description: What a Sphinx author who wants more control needs to
@@ -25,7 +25,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: graphite
 
 This page is for people who already know how Sphinx finds a theme, loads a
 stylesheet and looks up a template. Everything here is something you can lean
@@ -123,9 +122,9 @@ with other values. ``color-scheme`` follows ``kaamiki.conf.mode``, so it's
             the theme is one of them, so a change to a step changes the rhythm
             of the whole site and scales with the reader's text size.
         * - ``--km-banner-``
-          - The banner of a related card: ``--km-banner-shade``, the hue
-            that each ``km-banner--*`` shade sets, and ``--km-banner-swirl``,
-            the mask that each ``km-banner--swirl-*`` sets.
+          - The banner of a related card: ``--km-banner-colour``, the grey
+            of the swirl, and ``--km-banner-swirl``, the mask that each
+            ``km-banner--swirl-*`` sets.
         * - ``--km-backdrop-``
           - The blur and tint behind the phone's menu.
         * - ``--km-radius-``
@@ -137,24 +136,27 @@ with other values. ``color-scheme`` follows ``kaamiki.conf.mode``, so it's
             ``1`` by default and ``2`` for twice as quick. Each motion takes
             its time from a role: ``press`` (200ms), ``fade`` (250ms),
             ``surface`` (340ms), ``state`` and ``content`` (450ms), ``page``
-            (500ms), ``enter`` (700ms) and ``stagger`` (60ms). The theme turns
-            motion down for a reader who asks for less.
-        * - ``--km-reveal-``
-          - How far a page's blocks rise and blur as they fade in, block by
-            block (``--km-motion-enter`` each, ``--km-motion-stagger``
-            apart).
-        * - ``--km-nav-``, ``--km-title-skip``
+            (500ms), ``enter`` (700ms), ``focus`` (800ms) and ``stagger``
+            (60ms). The theme turns motion down for a reader who asks for
+            less.
+        * - ``--km-focus-blur``, ``--km-title-step``
+          - How a page's text comes in: each block pulls into focus from
+            ``--km-focus-blur`` (20px) as it fades in, over
+            ``--km-motion-focus``, top to bottom and ``--km-title-step``
+            (80ms) apart. A block below the screen waits until it scrolls
+            into view.
+        * - ``--km-nav-``
           - How a page hands over to the next, with
             ``kaamiki.conf.motion.page_transitions`` on. ``--km-nav-out`` is
             how long the old content takes to leave (0.6 of
-            ``--km-motion-fade``), the old page's header, sidebar and footer
-            stay until it has gone, and ``--km-title-skip`` how far into its
-            fade the new page's first thing starts (0.35 of
-            ``--km-motion-enter``), so there's something to see as the old
-            content goes. A related card that flies into the page skips
-            nothing: its title grows into the page's title, the part of the
-            site and the date fly with it, its banner shrinks and fades to
-            its top-left corner, and the breadcrumbs rise in as they land.
+            ``--km-motion-fade``), and the old page's header, sidebar and
+            footer stay until it has gone. The new page's text starts to come
+            in as the old content leaves. A backdrop stays through the change:
+            it cross-fades into the next page's backdrop, or fades out behind
+            the new text. A related card that flies into
+            the page grows its title into the page's title, with the part of
+            the site and the date flying with it. Its picture grows into the
+            page's backdrop, or its swirl shrinks to its top-left corner.
             ``data-km-arrival`` on the root says how the reader came:
             ``link`` from another page of the site keeps the header and the
             footer still, and ``history`` (Back or Forward) shows the page as

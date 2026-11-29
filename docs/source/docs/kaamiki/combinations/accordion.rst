@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 30 October 2026
-.. Last updated on: 23 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Accordions, everywhere
 :km-page-description: Every option of the accordion directive on and off, with
@@ -26,7 +26,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: teal
 
 An accordion folds content under a title. This page writes it with each option
 on and off, with icons and roles in its title, with every other Kaamiki

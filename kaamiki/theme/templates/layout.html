@@ -247,6 +247,9 @@ Last updated on: 28 November 2026
         <script>
             {{ kaamiki.embed.head["body"]|safe }}
         </script>
+        <script>
+            {{ kaamiki.embed.head["backdrop"]|safe }}
+        </script>
         {%- if kaamiki.motion.page_transitions|tobool %}
             <style>
                     @media (prefers-reduced-motion: no-preference) {
@@ -481,7 +484,7 @@ Last updated on: 28 November 2026
                         {%- endfor %}
                     {%- endblock km_sidebar %}
                     {%- block km_main %}
-                        <div class="km-layout__content">
+                        <div class="km-layout__content{{ ' km-layout__content--backdrop' if kaamiki.page.backdrop }}">
                             {%- block body %}
                             {%- endblock body %}
                         </div>

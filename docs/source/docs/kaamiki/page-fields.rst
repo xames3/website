@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 19 October 2026
-.. Last updated on: 27 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Kaamiki page fields
 :km-page-description: The fields you can put at the top of a page to change its
@@ -26,7 +26,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: teal
 
 Page fields are ordinary reStructuredText fields, so there's nothing to install
 or switch on. Write them before the title:

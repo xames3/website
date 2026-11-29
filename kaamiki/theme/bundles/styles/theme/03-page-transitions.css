@@ -46,6 +46,18 @@ its content can be pictured. A page reached from the history
     }
 }
 
+@keyframes km-morph-hand-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes km-morph-hand-in {
+    from {
+        opacity: 0;
+    }
+}
+
 @keyframes km-morph-recede {
     to {
         scale: 0.96;
@@ -62,7 +74,8 @@ its content can be pictured. A page reached from the history
         visibility: hidden;
     }
 
-    :root[data-km-morph] :is(.km-page__stamp, #km-content > section > h1) {
+    :root[data-km-morph] :is(.km-breadcrumbs:not(.km-breadcrumbs--empty),
+        .km-page__stamp, #km-content > section > h1) {
         opacity: 1;
         visibility: visible;
     }
@@ -126,7 +139,11 @@ its content can be pictured. A page reached from the history
         inline-size: auto;
         block-size: auto;
         mix-blend-mode: normal;
-        animation: none;
+        animation: km-morph-hand-in 1ms steps(1, end) both;
+    }
+
+    ::view-transition-old(km-morph-stamp) {
+        animation-name: km-morph-hand-out;
     }
 
     ::view-transition-old(km-morph-title),
@@ -138,20 +155,15 @@ its content can be pictured. A page reached from the history
 
     ::view-transition-old(km-morph-title) {
         inline-size: var(--km-morph-from);
-        animation: none;
+        animation: km-morph-hand-out 1ms steps(1, end) both;
     }
 
     ::view-transition-new(km-morph-title) {
         inline-size: var(--km-morph-to);
-        animation: km-morph-shrink var(--km-motion-morph-glide)
-            var(--km-ease-morph-glide) both;
-    }
-
-    :root[data-km-morph="arrive"]::view-transition-new(km-morph-title),
-    :root[data-km-morph="fly"]::view-transition-old(km-morph-title),
-    :root[data-km-morph="arrive"]::view-transition-new(km-morph-stamp),
-    :root[data-km-morph="fly"]::view-transition-old(km-morph-stamp) {
-        opacity: 0;
+        animation:
+            km-morph-shrink var(--km-motion-morph-glide)
+                var(--km-ease-morph-glide) both,
+            km-morph-hand-in 1ms steps(1, end) both;
     }
 
     .km-document--leaving .km-layout__content {
@@ -267,6 +279,19 @@ its content can be pictured. A page reached from the history
         animation:
             km-nav-fade var(--km-nav-out) var(--km-ease-smooth) both,
             km-nav-sink var(--km-nav-out) var(--km-ease-smooth) both;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-group(km-content) {
+        z-index: 1;
+    }
+
+    ::view-transition-group(km-dropdown) {
+        z-index: 2;
+    }
+
+    ::view-transition-old(km-backdrop) {
+        animation: km-nav-fade var(--km-nav-out) var(--km-ease-smooth) both;
         mix-blend-mode: normal;
     }
 

@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 11 November 2026
-.. Last updated on: 27 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: How Kaamiki moves
 :km-page-description: Every animation in Kaamiki, shown working in one
@@ -28,7 +28,10 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: teal
+    :backdrop: https://i.imgur.com/JOBRcgT.jpg,
+        https://i.imgur.com/hUhxigb.jpeg,
+        https://i.imgur.com/gcGHqxi.jpg,
+        https://i.imgur.com/weM4qDW.jpg
 
 This page is a tour of how Kaamiki moves. Nothing on it is a demo in a box:
 each animation turns up where you'd really use it, inside a paragraph, a list

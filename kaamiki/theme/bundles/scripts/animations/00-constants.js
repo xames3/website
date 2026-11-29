@@ -4,7 +4,7 @@ Animations Script
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 17 October 2026
-Last updated on: 27 November 2026
+Last updated on: 28 November 2026
 */
 
 (() => {
@@ -42,6 +42,10 @@ Last updated on: 27 November 2026
     const PLACE_SETTLE_MS = 500;
     const PLACE_SAVE_MS = 150;
     const HIGHLIGHT_WAIT_MS = 2000;
+    const BACKDROP_RISE_MS = 800;
+    const BACKDROP_LEND_MS = 600;
+    const BACKDROP_BLEND = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
+    const BACKDROP_FADE = [{ opacity: 0 }, { opacity: 1 }];
     const HIDDEN_PARTS = '.km-tabs__panel:not(.km-tabs__panel--current), '
         + 'details.km-accordion:not([open])';
     const CLAMP_ACCORDION_MIN_PX = 80;
@@ -76,51 +80,27 @@ Last updated on: 27 November 2026
     const ROLL_PARTS = typeof Intl.Segmenter === 'function'
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
-    const REVEAL_BUDGET_MS = 1600;
-    const REVEAL_MIN_STEP_MS = 30;
     const ENTRANCE_AHEAD_MS = 1e9;
     const ENTRANCE_CAP_MS = 2000;
+    const ENTRANCE_REVEAL_MARGIN = '0px 0px 10% 0px';
     const ENTRANCE_GATE = [
         'km-document--loading',
         'km-document--no-transitions',
     ];
     const TITLE_HEADING = '#km-content > section > h1';
-    const TITLE_ORDER = [
-        '.km-header',
-        '.km-breadcrumbs',
-        '.km-page__stamp',
-        'h1',
-        '.km-text--lead',
-        '.km-byline',
-    ];
+    const TITLE_CRUMBS = '.km-breadcrumbs:not(.km-breadcrumbs--empty)';
+    const TITLE_LINE = `${TITLE_CRUMBS}, .km-page__stamp`;
+    const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.42, 0.62, 1)';
+    const ENTRANCE_FOCUS = [{
+        opacity: 0,
+        filter: 'blur(var(--km-focus-blur))',
+    }, {
+        opacity: 1,
+        filter: 'blur(0)',
+    }];
     const ENTRANCE_FRAMES = {
-        title: [{
-            opacity: 0,
-            filter: 'blur(var(--km-title-blur))',
-            transform:
-                'translateY(min(var(--km-title-rise), var(--km-title-reach)))',
-        }, {
-            opacity: 1,
-            filter: 'blur(0)',
-            transform: 'translateY(0)',
-        }],
-        rise: [{
-            opacity: 0,
-            transform:
-                'translateY(min(var(--km-title-rise), var(--km-title-reach)))',
-        }, {
-            opacity: 1,
-            transform: 'translateY(0)',
-        }],
-        block: [{
-            opacity: 0,
-            filter: 'blur(var(--km-reveal-blur))',
-            transform: 'translateY(var(--km-reveal-rise))',
-        }, {
-            opacity: 1,
-            filter: 'blur(0)',
-            transform: 'translateY(0)',
-        }],
+        title: ENTRANCE_FOCUS,
+        block: ENTRANCE_FOCUS,
         rail: [{
             transform: 'scaleY(0)',
             transformOrigin: 'top',

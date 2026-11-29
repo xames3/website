@@ -12,8 +12,8 @@ A `byline` directive that draws the byline below the title of a page::
        :avatar: https://example.com/avatar.png
        :target: https://github.com/xames3
        :avatar-size: 24
-       :shade: orange
        :swirl: 2
+       :backdrop: https://example.com/one.jpg, https://example.com/two.jpg
 
 Put it on the page itself, one time. An `only` is part of the page. A
 container and the content of a different directive are not.
@@ -46,8 +46,6 @@ from kaamiki.extensions.utils import trail
 from kaamiki.extensions.utils import unlinked
 from kaamiki.extensions.utils import values
 from kaamiki.extensions.utils import worded
-from kaamiki.extensions.utils.banner import SHADE
-from kaamiki.extensions.utils.banner import SHADES
 from kaamiki.extensions.utils.banner import SWIRLS
 from kaamiki.extensions.utils.banner import Banner
 from kaamiki.extensions.utils.banner import banners
@@ -63,6 +61,31 @@ if t.TYPE_CHECKING:
     from sphinx.writers.html import HTMLTranslator
 
 template: t.Final[str] = "directives/byline.html.jinja"
+BACKDROPS: t.Final[int] = 8
+
+
+def backdrops(argument: str | None) -> str:
+    """Check the pictures to fade through, one address each.
+
+    :param argument: The addresses as written, with a comma between
+        each.
+    :return: The addresses, with a space between each.
+    :raises ValueError: For a value that is not an address, an address
+        two times, or more than `BACKDROPS` addresses.
+    """
+    found = [_.strip() for _ in (argument or "").split(",")]
+    if not all(found) or len(found) > BACKDROPS:
+        raise ValueError(
+            f"expected one to {BACKDROPS} addresses split by commas, got"
+            f" {argument!r}"
+        )
+    for each in found:
+        checks.picture(each)
+    if len(set(found)) != len(found):
+        raise ValueError(
+            f"expected addresses that are all different, got {argument!r}"
+        )
+    return " ".join(found)
 
 
 def source_url(self: HTMLTranslator) -> str:
@@ -103,16 +126,21 @@ class Byline(KaamikiDirective, motion=True):
 
         - `avatar`: The URL of the picture of the author.
         - `target`: The link of the name, as a profile or a mailto.
-          A path starts at the top of the site, as for `avatar`.
+          A path starts at the top of the site, as for `avatar` and
+          `backdrop`.
+        - `backdrop`: One to eight picture URLs, with a comma
+          between each. Each one zooms in slowly behind the title
+          and fades into the next.
+        - `interval`: The seconds that each backdrop shows, from 2
+          to 15. It needs two or more `backdrop` pictures. The
+          default is 7.
         - `avatar-size`: The width and height of the picture in
           pixels, from 16 to 64. The default is 20.
         - `banner`: A picture for the cards that link to the page:
           a URL, or a file relative to the page, or to the source
           directory when it starts with a `/`. Without it, the
-          banner is a swirl in `shade` with the icon.
-        - `shade`: The colour of the swirl, one of `blue`,
-          `indigo`, `purple`, `red`, `orange`, `yellow`, `green`,
-          `teal` or `graphite`. The default is `blue`.
+          banner is the first `backdrop` picture, else a grey
+          swirl with the icon.
         - `swirl`: The shape of the swirl, from `1` to `4`. The
           default comes from the name of the page, the same in each
           build.
@@ -144,9 +172,10 @@ class Byline(KaamikiDirective, motion=True):
     final_argument_whitespace = True
     avatar = Option(checks.link)
     target = Option(checks.link)
+    backdrop = Option(backdrops, default="")
+    interval = Option(checks.number(*BOUNDS["interval"]))
     avatar_size = Option(checks.integer(*map(int, BOUNDS["avatar_size"])))
     banner = Option(checks.picture)
-    shade = Option(checks.word(*SHADES), default=SHADE)
     swirl = Option(checks.word(*SWIRLS))
     fa_icon = Option(checks.icon)
     align = Option(checks.word(*ALIGNMENTS), default="left")
@@ -163,15 +192,15 @@ class Byline(KaamikiDirective, motion=True):
         if self.env.temp_data.get("km_byline"):
             self.fail("expected once on a page, got it twice")
         self.env.temp_data["km_byline"] = True
+        if self.interval is not None and len(self.backdrop.split()) < 2:
+            self.fail(":interval: needs two or more :backdrop: pictures")
         project = values(self.config).site.project
         if self.avatar_size is not None and not (
             self.avatar or project.get("avatar")
         ):
             self.fail(":avatar-size: needs an avatar")
         given = [
-            _
-            for _ in ("banner", "shade", "swirl", "fa-icon")
-            if _ in self.options
+            _ for _ in ("banner", "swirl", "fa-icon") if _ in self.options
         ]
         if self.banner and len(given) > 1:
             self.fail(f":{given[1]}: not allowed with :banner:")
@@ -211,12 +240,13 @@ class Byline(KaamikiDirective, motion=True):
                 picture = source(self.env, picture)
             except ValueError as error:
                 self.fail(f":banner: {error}")
+        first = self.backdrop.split()[:1]
         docname = self.env.docname
         banners(self.env)[docname] = Banner(
-            self.shade,
             icon,
-            picture,
+            picture or "".join(first),
             self.swirl or swirl(docname),
+            not picture and bool(first),
         )
         node = self.locate(self.Node("", words, **options))
         self.add_name(node)
@@ -252,6 +282,13 @@ def visit(self: HTMLTranslator, node: Byline.Node) -> None:
     )
     avatar = attributes.get("avatar") or project["avatar"]
     attributes["avatar"] = relative_to_page(self, avatar)
+    backdrop = attributes.get("backdrop", "").split()
+    pictures = [relative_to_page(self, _) for _ in backdrop]
+    attributes["data"] = {"data-km-backdrop": " ".join(pictures) or None}
+    if pictures and "interval" in attributes:
+        attributes["data"]["data-km-interval"] = round(
+            attributes["interval"] * 1000
+        )
     self.body.append(render(template, optional=optional(node), **attributes))
     raise nodes.SkipNode
 
@@ -264,20 +301,24 @@ def html_page_context(
     context: dict[str, t.Any],
     doctree: nodes.document | None,
 ) -> None:
-    """Name the author of the page.
+    """Name the author of the page, and say if it has a backdrop.
 
     :param app: The Sphinx application instance. The `.. Author:`
         comment or the byline comes first, then the author of the
-        project.
+        project. `kaamiki.page.backdrop` is true when the byline of
+        the page has `:backdrop:`.
     :param pagename: The page that is written.
     :param templatename: The template that writes it.
     :param context: The context of the page, changed in place.
     :param doctree: The resolved doctree, or `None` for a generated
         page.
     """
-    del app, pagename, templatename, doctree
+    del app, pagename, templatename
     meta: dict[str, str] = context.get("meta") or {}
     found = context[NAME]
+    found["page.backdrop"] = doctree is not None and any(
+        node.get("backdrop") for node in doctree.findall(Byline.Node)
+    )
     found["page.author"] = meta.get("author") or found.site.project.get(
         "author"
     )

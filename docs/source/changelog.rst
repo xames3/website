@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 02 October 2026
-.. Last updated on: 19 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Changelog
 :km-page-description: Every Kaamiki release, newest first.
@@ -23,7 +23,6 @@
 .. byline:: @xames3
     :avatar: https://i.imgur.com/hUhxigb.jpeg
     :target: https://github.com/xames3
-    :shade: graphite
 
 .. release:: Kaamiki stops borrowing now!
     :version: v2026.11.8

@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 07 April 2026
-.. Last updated on: 24 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Year one of teaching
 :km-page-description: Lessons I didn't plan on teaching, but I re-learnt them
@@ -12,6 +12,7 @@
     teaching, please share.
 :km-feedback-button: Do tell
 :km-feedback-split:
+:km-related-docs: ../index, /extras/guiding-stars
 
 .. _academia-year-one-of-teaching:
 
@@ -26,7 +27,7 @@
 .. byline:: @xames3
     :avatar: https://i.imgur.com/hUhxigb.jpeg
     :target: https://github.com/xames3
-    :shade: teal
+    :backdrop: https://i.imgur.com/83ZcICa.jpg
 
 In April of :ticker:`2025`, I walked into the 4024 classroom on our Chicago
 campus at NLU. I wasn't sure what kind of teacher I'd be, but I knew I wanted

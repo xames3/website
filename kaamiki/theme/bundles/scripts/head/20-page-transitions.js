@@ -22,32 +22,45 @@
     }
 
     const MORPH = 'km-morph';
+    const CARRY = 'km-backdrop-carry';
+    const CARRY_FRESH_MS = 10000;
+    const CARRY_CAP_MS = 2000;
+    const BACKDROP = '.km-layout__content > .km-backdrop';
+    const LENT = '::view-transition-old(km-backdrop)';
+    const LEFT = '::view-transition-old(root)';
+    const CONTENT = '::view-transition-old(km-content)';
     const { body } = window.Kaamiki;
     const HOLD_MS = 600;
     const STEADY_MS = 20;
     const STEADY_FRAMES = 3;
     const PEAK_IN_GLIDE = 22 / 38;
+    const TRAIL = '.km-breadcrumbs:not(.km-breadcrumbs--empty)';
+    const TRAIL_SHARE = 0.3;
+    const EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
+    const COVER_STEPS = 16;
+    const BLEND_SHARE = 0.3;
+    const BLEND = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
     let started = false;
     document.addEventListener('DOMContentLoaded', () => {
         started = true;
     }, { once: true });
     const PARTS = {
         banner: ['.km-related__banner', null],
-        stamp: ['.km-related__meta', '.km-page__stamp'],
+        stamp: ['.km-related__meta', `${TRAIL}, .km-page__stamp`],
         title: ['.km-related__title', '#km-content > section > h1'],
     };
     let picked = null;
 
-    function save(value) {
+    function save(key, value) {
         try {
-            sessionStorage.setItem(MORPH, JSON.stringify(value));
+            sessionStorage.setItem(key, JSON.stringify(value));
         } catch {}
     }
 
-    function take() {
+    function take(key) {
         try {
-            const found = JSON.parse(sessionStorage.getItem(MORPH));
-            sessionStorage.removeItem(MORPH);
+            const found = JSON.parse(sessionStorage.getItem(key));
+            sessionStorage.removeItem(key);
             return found;
         } catch {
             return null;
@@ -73,6 +86,7 @@
     function handover() {
         const bounce = document.getAnimations().find(
             (animation) => animation.animationName === 'km-body-full'
+                || animation.id === 'km-morph-clock'
         );
         if (bounce) body.handover(bounce).then(release, () => {});
     }
@@ -80,6 +94,92 @@
     function corner(node) {
         const { left, top } = node.getBoundingClientRect();
         return { left, top };
+    }
+
+    function rect(node) {
+        const { left, top, width, height } = node.getBoundingClientRect();
+        return { left, top, width, height };
+    }
+
+    function landing(box) {
+        const byline = document.querySelector('.km-byline[data-km-backdrop]');
+        const main = document.querySelector('.km-layout__content');
+        const first = byline?.dataset.kmBackdrop.trim().split(/\s+/)[0];
+        if (!main || !first || !box?.picture || !box.natural?.[0]
+            || byline.closest('.km-motion--off')
+            || new URL(first, location.href).href !== box.picture) return null;
+        return window.Kaamiki.backdrop.build(main);
+    }
+
+    function grow(box, from, glide, byline) {
+        const { backdrop } = window.Kaamiki;
+        const end = rect(box);
+        const card = from.banner;
+        const [across, down] = from.natural;
+        const ms = body.ms(box, '--km-motion-morph');
+        const { shown, fade } = backdrop.timing(byline);
+        const cover = (w, h) => Math.max(w / across, h / down);
+        const rest = cover(end.width, end.height);
+        const shape = (share) => {
+            const w = card.width + (end.width - card.width) * share;
+            const h = card.height + (end.height - card.height) * share;
+            const wide = w / end.width;
+            const high = h / end.height;
+            const size = cover(w, h);
+            const x = size / (wide * rest);
+            const y = size / (high * rest);
+            const left = (w - across * size) / 2 / wide
+                - end.width / 2 + x * across * rest / 2;
+            const top = (h - down * size) / 2 / high
+                - end.height / 2 + y * down * rest / 2;
+            return {
+                transform: `translate(${left}px, ${top}px) scale(${x}, ${y})`,
+            };
+        };
+        const steps = Array.from(
+            { length: COVER_STEPS + 1 },
+            (_, step) => shape(step / COVER_STEPS),
+        );
+        const blend = (from, to) => [
+            { opacity: from, easing: BLEND },
+            { opacity: to, offset: BLEND_SHARE },
+            { opacity: to },
+        ];
+        const timing = { duration: ms, fill: 'backwards' };
+        const soft = backdrop.soft(box);
+        const sharp = backdrop.edge(box);
+        sharp.style.borderRadius = `${
+            from.radius * end.width / card.width}px / ${
+            from.radius * end.height / card.height}px`;
+        const pictures = [soft, sharp].map((edge) => {
+            const picture = backdrop.layer(edge, from.picture);
+            picture.classList.add('km-backdrop__picture--still');
+            return picture;
+        });
+        const gone = sharp.animate(blend(1, 0), { ...timing, fill: 'both' });
+        gone.finished.then(() => sharp.remove(), () => {});
+        return {
+            frames: `from { transform: translate(${card.left}px, ${
+                card.top}px) scale(${card.width / end.width}, ${
+                card.height / end.height}) } to { transform: translate(${
+                end.left}px, ${end.top}px) }`,
+            animations: [
+                box.animate(blend(1, getComputedStyle(box).opacity), {
+                    ...timing,
+                    id: 'km-morph-clock',
+                }),
+                soft.animate(blend(0, 1), timing),
+                gone,
+                ...pictures.flatMap((picture, index) => [
+                    picture.animate(steps, { ...timing, easing: glide }),
+                    backdrop.zoom(
+                        picture,
+                        ms + shown + fade,
+                        index ? '' : 'km-backdrop-zoom',
+                    ),
+                ]),
+            ],
+        };
     }
 
     function named(nodes, on) {
@@ -99,16 +199,90 @@
         ));
     }
 
-    const arrived = performance.getEntriesByType('navigation')[0]
-        ?.type === 'navigate' ? take() : null;
+    const navigated = performance.getEntriesByType('navigation')[0]
+        ?.type === 'navigate';
+    const arrived = navigated ? take(MORPH) : null;
     const morph = arrived?.url === location.href ? arrived : null;
     if (morph) root.setAttribute('data-km-morph', 'arrive');
+    const lent = take(CARRY);
+    const carried = navigated && !morph && lent?.url === location.href
+        && Date.now() - lent.at < CARRY_FRESH_MS ? lent : null;
+    let hand = () => {};
+    if (carried) {
+        window.Kaamiki.backdrop.carry = {
+            ...carried,
+            held: new Promise((resolve) => {
+                hand = resolve;
+            }),
+        };
+    }
+
+    function lend(url, named) {
+        const box = document.querySelector(BACKDROP);
+        const picture = box?.querySelector('.km-backdrop__picture:last-child');
+        const source = /url\("?(.*?)"?\)/.exec(
+            picture?.style.backgroundImage ?? '',
+        )?.[1];
+        if (!url || !source) return;
+        const { top, bottom } = box.getBoundingClientRect();
+        if (bottom <= 0 || top >= window.innerHeight) return;
+        if (named) box.style.viewTransitionName = 'km-backdrop';
+        save(CARRY, {
+            url,
+            at: Date.now(),
+            picture: source,
+            scale: getComputedStyle(picture).scale,
+            rect: rect(box),
+        });
+    }
+
+    function lift() {
+        const found = document.getAnimations();
+        const on = (pseudo) => found.filter((animation) => (
+            animation.effect?.pseudoElement === pseudo
+        ));
+        if (!on(CONTENT).length) return;
+        const easing = getComputedStyle(root)
+            .getPropertyValue('--km-ease-smooth').trim();
+        on(LEFT).forEach((animation) => animation.effect.updateTiming({
+            easing,
+        }));
+        release();
+    }
+
+    function keep(change) {
+        const give = hand;
+        hand = () => {};
+        change.ready.then(() => {
+            const found = document.getAnimations();
+            const pick = (pseudo) => found.filter((animation) => (
+                animation.effect?.pseudoElement === pseudo
+            ));
+            const lent = pick(LENT);
+            const old = pick(LEFT);
+            const held = lent.length ? lent : old;
+            held.forEach((animation) => animation.pause());
+            Promise.allSettled(held.map((animation) => animation.finished))
+                .then(release);
+            window.setTimeout(() => held.forEach((animation) => (
+                animation.finish()
+            )), CARRY_CAP_MS);
+            if (!lent.length) give(held);
+            else Promise.allSettled(old.map((animation) => animation.finished))
+                .then(() => give(held));
+        }, () => give([]));
+    }
 
     function arrive(change) {
         const to = parts(document, 1);
         const tokens = {};
         const shape = {};
         const frames = {};
+        const rules = [];
+        const flight = [];
+        const glide = getComputedStyle(root)
+            .getPropertyValue('--km-ease-morph-glide').trim();
+        to.banner = landing(morph);
         named(to, true);
         if (to.title) {
             const end = letters(to.title);
@@ -124,8 +298,7 @@
             tokens.to = `${end.width}px`;
             shape.height = `${end.height}px`;
             shape.peak = `${body.peak(start, body.glided(
-                getComputedStyle(root)
-                    .getPropertyValue('--km-ease-morph-glide').trim(),
+                glide,
                 PEAK_IN_GLIDE,
             ))}`;
             tokens['title-fly'] = 'km-morph-fly-title';
@@ -136,8 +309,47 @@
                 left}px, ${top}px) }`;
             tokens['stamp-fly'] = 'km-morph-fly-stamp';
         }
+        if (to.stamp?.matches(TRAIL) && morph.stamp) {
+            const fade = (from, end) => `${from}(${MORPH}-stamp) { `
+                + `mix-blend-mode: plus-lighter; animation: km-morph-trail-${
+                    end} calc(var(--km-motion-morph) * ${TRAIL_SHARE}) ${
+                    EASE} both; }`;
+            const shown = (a, b) => (
+                `from { opacity: ${a} } to { opacity: ${b} }`
+            );
+            frames['km-morph-trail-out'] = shown(1, 0);
+            frames['km-morph-trail-in'] = shown(0, 1);
+            rules.push(
+                fade('::view-transition-old', 'out'),
+                fade('::view-transition-new', 'in'),
+            );
+        }
         const target = to.stamp ?? to.title;
-        if (target && morph.banner) {
+        if (to.banner) {
+            const grown = grow(
+                to.banner,
+                morph,
+                glide,
+                document.querySelector('.km-byline[data-km-backdrop]'),
+            );
+            const group = `::view-transition-group(${MORPH}-banner)`;
+            frames['km-morph-fly-banner'] = grown.frames;
+            tokens['banner-fly'] = 'km-morph-fly-banner';
+            flight.push(...grown.animations);
+            rules.push(
+                `${group} { animation-duration: var(--km-motion-morph); }`,
+                `::view-transition-image-pair(${MORPH}-banner) { `
+                    + 'animation: none; }',
+                `::view-transition-old(${MORPH}-banner) { animation: none; `
+                    + 'opacity: 0; }',
+                `::view-transition-new(${MORPH}-banner) { animation: none; `
+                    + 'mix-blend-mode: normal; }',
+                `::view-transition-image-pair(${MORPH}-title) { `
+                    + 'animation: none; }',
+                `::view-transition-group(${MORPH}-stamp) { animation-name: `
+                    + 'var(--km-morph-stamp-fly, none); }',
+            );
+        } else if (target && morph.banner) {
             const { left, top } = morph.banner;
             const end = corner(target);
             frames['km-morph-fly-banner'] = `from { transform: translate(${
@@ -158,17 +370,27 @@
                     Object.entries(shape).map(([token, value]) => (
                         `--km-body-${token}: ${value};`
                     )).join(' ')} }`,
+            ...rules,
         ].join('\n');
         document.head.append(sheet);
-        const fly = () => {
-            if (root.getAttribute('data-km-morph') !== 'arrive') return;
-            root.setAttribute('data-km-morph', 'fly');
+        flight.forEach((animation) => animation.pause());
+        let flying = false;
+        const fly = () => change.ready.then(() => {
+            if (flying) return;
+            flying = true;
+            const now = document.timeline.currentTime;
+            document.getAnimations().filter((animation) => (
+                animation.effect?.pseudoElement?.startsWith('::view-transition')
+            )).concat(flight).forEach((animation) => {
+                animation.play();
+                animation.startTime = now;
+            });
             requestAnimationFrame(handover);
-        };
+        }, () => flight.forEach((animation) => animation.finish()));
         let last = 0;
         let steady = 0;
         const watch = (now) => {
-            if (root.getAttribute('data-km-morph') !== 'arrive') return;
+            if (flying) return;
             steady = last && now - last < STEADY_MS ? steady + 1 : 0;
             last = now;
             if (started && steady >= STEADY_FRAMES) fly();
@@ -230,17 +452,29 @@
             return;
         }
         teardown?.();
-        if (document.querySelector('.km-sidebar--visible')) return;
+        const to = event.activation?.entry?.url;
+        if (document.querySelector('.km-sidebar--visible')) {
+            lend(to, false);
+            return;
+        }
         const card = picked;
         picked = null;
-        if (card && card.href === event.activation?.entry?.url) {
+        if (!card || card.href !== to) lend(to, true);
+        if (card && card.href === to) {
             const from = parts(card, 0);
             card.classList.add('km-related__card--picked');
             named(from, true);
             root.setAttribute('data-km-morph', 'leave');
-            save({
+            const picture = from.banner.querySelector('img');
+            save(MORPH, {
                 url: card.href,
-                banner: corner(from.banner),
+                banner: rect(from.banner),
+                picture: picture?.currentSrc ?? '',
+                natural: picture
+                    && [picture.naturalWidth, picture.naturalHeight],
+                radius: parseFloat(
+                    getComputedStyle(from.banner).borderTopLeftRadius,
+                ) || 0,
                 stamp: from.stamp && corner(from.stamp),
                 ...letters(from.title),
             });
@@ -281,6 +515,8 @@
             card.parentElement.style.removeProperty('scroll-snap-type');
         });
         root.removeAttribute('data-km-morph');
+        document.querySelector(BACKDROP)
+            ?.style.removeProperty('view-transition-name');
     });
 
     // Fires before the first frame, often before deferred
@@ -297,12 +533,15 @@
         ) === 'history';
         if (history && change) change.skipTransition();
         if (history || !change) {
+            hand([]);
             root.removeAttribute('data-km-morph');
             return release();
         }
         revealed = true;
         hold();
         if (morph) arrive(change);
+        if (carried) keep(change);
+        if (!morph) change.ready.then(lift, () => {});
         change.finished.catch(() => {}).then(release);
     });
 })();

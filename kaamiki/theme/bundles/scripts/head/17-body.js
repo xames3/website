@@ -26,8 +26,15 @@
         return mark.finished;
     }
 
+    function ms(node, token) {
+        node.style.transitionDuration = `var(${token})`;
+        const found = getComputedStyle(node).transitionDuration;
+        node.style.removeProperty('transition-duration');
+        return parseFloat(found) * 1000;
+    }
+
     window.Kaamiki = {
         ...window.Kaamiki,
-        body: { glided, peak, handover },
+        body: { glided, peak, handover, ms },
     };
 })();

@@ -1,12 +1,19 @@
 .km-byline {
     display: flex;
     flex-direction: column;
+    margin-bottom: var(--km-space-8);
     color: hsl(var(--km-colour-meta));
     font-size: var(--km-font-size-down-3);
     line-height: 1.25rem;
     --km-tracking: 0.01em;
     text-align: center;
     text-transform: uppercase;
+}
+
+@media (width >= 768px) {
+    .km-byline {
+        margin-bottom: var(--km-space-12);
+    }
 }
 
 .km-byline__profile,
@@ -135,6 +142,131 @@
 
 .km-byline:not(.km-byline--align-left) .km-byline__separator:first-child {
     display: none;
+}
+
+.km-layout__content--backdrop,
+.km-layout__content--carrying {
+    isolation: isolate;
+}
+
+.km-document--scripted .km-layout__content--backdrop {
+    --km-backdrop-drop: calc(var(--km-space-4) * 19.5);
+    --km-backdrop-gap: 0px;
+    margin-top: var(--km-backdrop-drop);
+}
+
+@media (width < 768px), (height <= 520px) {
+    .km-document--scripted .km-layout__content--backdrop {
+        --km-backdrop-drop: calc(var(--km-space-4) * 6.5);
+        --km-backdrop-gap: var(--km-space-4);
+    }
+}
+
+.km-backdrop {
+    --km-backdrop-edge: radial-gradient(
+        var(--km-backdrop-reach) at 50% 50%,
+        #000 15%,
+        rgb(0 0 0 / 0.9906) 16.77%,
+        rgb(0 0 0 / 0.9739) 18.54%,
+        rgb(0 0 0 / 0.9529) 20.31%,
+        rgb(0 0 0 / 0.9287) 22.08%,
+        rgb(0 0 0 / 0.9020) 23.85%,
+        rgb(0 0 0 / 0.8733) 25.62%,
+        rgb(0 0 0 / 0.8431) 27.40%,
+        rgb(0 0 0 / 0.8116) 29.17%,
+        rgb(0 0 0 / 0.7792) 30.94%,
+        rgb(0 0 0 / 0.7460) 32.71%,
+        rgb(0 0 0 / 0.7123) 34.48%,
+        rgb(0 0 0 / 0.6783) 36.25%,
+        rgb(0 0 0 / 0.6441) 38.02%,
+        rgb(0 0 0 / 0.6098) 39.79%,
+        rgb(0 0 0 / 0.5757) 41.56%,
+        rgb(0 0 0 / 0.5419) 43.33%,
+        rgb(0 0 0 / 0.5084) 45.10%,
+        rgb(0 0 0 / 0.4754) 46.88%,
+        rgb(0 0 0 / 0.4430) 48.65%,
+        rgb(0 0 0 / 0.4113) 50.42%,
+        rgb(0 0 0 / 0.3803) 52.19%,
+        rgb(0 0 0 / 0.3502) 53.96%,
+        rgb(0 0 0 / 0.3210) 55.73%,
+        rgb(0 0 0 / 0.2929) 57.50%,
+        rgb(0 0 0 / 0.2658) 59.27%,
+        rgb(0 0 0 / 0.2399) 61.04%,
+        rgb(0 0 0 / 0.2152) 62.81%,
+        rgb(0 0 0 / 0.1917) 64.58%,
+        rgb(0 0 0 / 0.1695) 66.35%,
+        rgb(0 0 0 / 0.1487) 68.12%,
+        rgb(0 0 0 / 0.1292) 69.90%,
+        rgb(0 0 0 / 0.1111) 71.67%,
+        rgb(0 0 0 / 0.0945) 73.44%,
+        rgb(0 0 0 / 0.0793) 75.21%,
+        rgb(0 0 0 / 0.0655) 76.98%,
+        rgb(0 0 0 / 0.0532) 78.75%,
+        rgb(0 0 0 / 0.0423) 80.52%,
+        rgb(0 0 0 / 0.0328) 82.29%,
+        rgb(0 0 0 / 0.0247) 84.06%,
+        rgb(0 0 0 / 0.0179) 85.83%,
+        rgb(0 0 0 / 0.0124) 87.60%,
+        rgb(0 0 0 / 0.0081) 89.38%,
+        rgb(0 0 0 / 0.0048) 91.15%,
+        rgb(0 0 0 / 0.0025) 92.92%,
+        rgb(0 0 0 / 0.0011) 94.69%,
+        rgb(0 0 0 / 0.0003) 96.46%,
+        rgb(0 0 0 / 0.0000) 98.23%,
+        rgb(0 0 0 / 0.0000) 100.00%
+    );
+    --km-backdrop-reach: 50% 50%;
+    --km-backdrop-width: 81rem;
+    position: absolute;
+    top: calc(var(--km-backdrop-gap) - var(--km-backdrop-drop));
+    left: 50%;
+    z-index: -1;
+    width: var(--km-backdrop-width);
+    aspect-ratio: 21 / 9;
+    margin-left: calc(var(--km-backdrop-width) / -2);
+    pointer-events: none;
+    overflow: clip;
+    opacity: 0.45;
+    filter: grayscale(1);
+}
+
+@media (width < 768px), (height <= 520px) {
+    .km-backdrop {
+        --km-backdrop-reach: 65% 56.5%;
+        --km-backdrop-width: 100vw;
+        height: 13.6875rem;
+        aspect-ratio: auto;
+    }
+}
+
+.km-backdrop__edge {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    mix-blend-mode: plus-lighter;
+    mask-image: var(--km-backdrop-edge);
+    -webkit-mask-image: var(--km-backdrop-edge);
+}
+
+.km-backdrop__edge--sharp {
+    overflow: hidden;
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+
+.km-backdrop__picture {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    opacity: 0;
+    mix-blend-mode: plus-lighter;
+}
+
+.km-backdrop__picture--still {
+    scale: none;
+    opacity: 1;
 }
 
 .km-pagination__link,

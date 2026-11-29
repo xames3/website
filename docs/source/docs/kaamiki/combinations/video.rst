@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 30 October 2026
-.. Last updated on: 23 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Videos, everywhere
 :km-page-description: Every option of the video directive on and off, with a
@@ -26,7 +26,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: red
 
 A video plays a file from your own site with the controls on. This page writes
 it with every option on and off, with a real three-second clip that ships with

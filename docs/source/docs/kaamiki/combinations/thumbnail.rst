@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 30 October 2026
-.. Last updated on: 23 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Thumbnails, everywhere
 :km-page-description: Every option of the thumbnail directive on and off, with
@@ -26,7 +26,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: orange
 
 A thumbnail is a card for a video that links to it on YouTube and embeds
 nothing. This page writes it with every option on and off, with icons and

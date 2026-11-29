@@ -4,7 +4,8 @@
 
 :km-page-title: The byline directive
 :km-page-description: Show who wrote a page, how long it takes to read, a
-    button that copies its link and the banner of its cards.
+    button that copies its link, pictures behind its title and the banner of
+    its cards.
 :km-page-type: article
 :km-header-subheader: Who wrote it, and how long it takes
 :km-feedback-title: Is a byline missing something?
@@ -24,7 +25,6 @@
 .. byline:: @xames3
     :avatar: https://avatars.githubusercontent.com/u/90549089?v=4
     :target: https://github.com/xames3
-    :shade: purple
 
 The byline under this title is the directive itself. It shows who wrote the
 page, a picture, how long the page takes to read, a button that copies the
@@ -87,11 +87,11 @@ A banner for its cards.
 -------------------------------------------------------------------------------
 
 The byline gives the page a banner, and every card that links to the page
-shows it. Without options it's a blue swirl on a dark blue field,
+shows it. Without options it's a grey swirl on a dark grey field,
 with the first icon of the page's title in the middle. A title without an icon
 gets a banner without one.
 
-``:shade:`` picks its colour, ``:swirl:`` its shape and ``:fa-icon:`` its icon.
+``:swirl:`` picks its shape and ``:fa-icon:`` its icon.
 The title's icon is drawn in ``kaamiki.conf.byline.icon_style``, ``regular``
 unless you change it, when the site has a kit. A duotone style, as
 ``"duotone regular"``, draws it in two layers, the second one faded:
@@ -109,12 +109,7 @@ role, to show its second layer and fade its first.
 .. code-block:: rst
 
     .. byline:: @xames3
-        :shade: orange
         :fa-icon: fa-regular fa-compass
-
-The shades are ``blue``, ``indigo``, ``purple``, ``red``, ``orange``,
-``yellow``, ``green``, ``teal`` and ``graphite``. Pages in one part of the site
-can share a shade, and any page can pick its own.
 
 There are four swirls, ``1`` to ``4``. Without ``:swirl:``, the name of the
 page picks one, so a page keeps its swirl from one build to the next:
@@ -122,7 +117,6 @@ page picks one, so a page keeps its swirl from one build to the next:
 .. code-block:: rst
 
     .. byline:: @xames3
-        :shade: teal
         :swirl: 2
 
 ``:banner:`` shows a picture of yours in place of the swirl. It's a full
@@ -135,7 +129,7 @@ file that's missing or outside the source folder stops the build:
     .. byline:: @xames3
         :banner: /images/cover.png
 
-``:shade:``, ``:swirl:`` or ``:fa-icon:`` with ``:banner:`` stop the build.
+``:swirl:`` or ``:fa-icon:`` with ``:banner:`` stops the build.
 
 .. _kaamiki-byline-languages:
 
@@ -159,6 +153,29 @@ A page can say its own with the page field ``:km-page-language:``, like
 Without ``:show-language:`` the byline says nothing about it. With it, the
 byline leaves the language out when it would make the row wrap, on a narrow
 phone or beside a long name, and shows it again once there's room.
+
+.. _kaamiki-byline-backdrops:
+
+-------------------------------------------------------------------------------
+Pictures behind the title.
+-------------------------------------------------------------------------------
+
+Give ``:backdrop:`` one or more pictures and they show behind the page's title,
+the way a home page can. Each one zooms in slowly and fades into the next.
+``:interval:`` is how many seconds each stays:
+
+.. code-block:: rst
+
+    .. byline:: @xames3
+        :backdrop: https://example.com/one.jpg,
+            https://example.com/two.jpg
+        :interval: 10
+
+The pictures start in a random order on each visit and show only after the
+page has come in. A reader who asked for less motion, or a byline with
+``:no-motion:``, gets one still picture. Paths that aren't full addresses
+count from the top of your site, so ``_static/cover.png`` is the same picture
+from every page.
 
 .. _kaamiki-hide-what-you-dont-need:
 
@@ -194,23 +211,27 @@ Every option.
             in your ``kaamiki.conf.site.project`` setting.
         * - ``:target:``
           - Where the name links to, a profile or a ``mailto:`` link. A path
-            counts from the top of the site, like ``:avatar:``. Falls back to
-            ``source`` in
+            counts from the top of the site, like ``:avatar:`` and
+            ``:backdrop:``. Falls back to ``source`` in
             ``kaamiki.conf.site.project``.
         * - ``:avatar-size:``
           - The picture's width and height in pixels, from 16 to 64. Defaults
             to 20. It needs an avatar, from ``:avatar:`` or
             ``kaamiki.conf.site.project``.
+        * - ``:backdrop:``
+          - One to eight picture addresses, all different and each a
+            ``.jpg``, ``.jpeg``, ``.png``, ``.webp``, ``.avif``, ``.gif`` or
+            ``.svg``, separated by commas, that zoom in and fade through
+            behind the title.
+        * - ``:interval:``
+          - How many seconds each backdrop stays, from 2 to 15. Defaults to
+            7. It needs two or more backdrops, since one never changes.
         * - ``:banner:``
           - A picture to show on the cards in place of the swirl, a
             ``.jpg``, ``.jpeg``, ``.png``, ``.webp``, ``.avif``, ``.gif`` or
             ``.svg``. It's a full address or a file in your docs, which counts
             from the page, or from the source folder when it starts with
             ``/``.
-        * - ``:shade:``
-          - The colour of the swirl: ``blue``, ``indigo``, ``purple``,
-            ``red``, ``orange``, ``yellow``, ``green``, ``teal`` or
-            ``graphite``. Defaults to ``blue``.
         * - ``:swirl:``
           - The shape of the swirl, from ``1`` to ``4``. Defaults to one that
             the name of the page picks, the same in each build.

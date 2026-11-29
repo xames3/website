@@ -174,7 +174,7 @@ check: ## Lint the rST with sphinx-lint.
 html: ## Build HTML files from the source directory.
 	@$(if $(CHECK),$(MAKE) $(CHECK) --no-print-directory)
 	$(call spin,[  BUILD],Building HTML pages,\
-		$(if $(PANEL),KAAMIKI_DEVTOOLS=1 python3 $(PANEL),\
+		$(if $(PANEL),KAAMIKI_DEVTOOLS=0 python3 $(PANEL),\
 			rm -rf $(OUTPUT_DIR)/_static/devtools; $(SPHINX_BUILD)) \
 		$(SPHINX_BUILD_FLAGS) $(if $(LOCAL),--tag local) \
 		$(SOURCE_DIR) $(OUTPUT_DIR))

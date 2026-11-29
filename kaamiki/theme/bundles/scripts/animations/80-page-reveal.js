@@ -11,9 +11,9 @@
     const morphed = root.hasAttribute('data-km-morph');
 
     function kept(node) {
-        if (morphed && node.matches(
-            `.km-page__stamp, ${TITLE_HEADING}`,
-        )) return true;
+        if (morphed && node.matches(`${TITLE_LINE}, ${TITLE_HEADING}`)) {
+            return true;
+        }
         return arrival() === 'link' && node.matches('.km-header, .km-footer');
     }
 
@@ -22,7 +22,7 @@
         if (!heading) return [];
         return [
             document.querySelector('.km-header'),
-            document.querySelector('.km-breadcrumbs'),
+            document.querySelector(TITLE_CRUMBS),
             document.querySelector('.km-page__stamp'),
             heading,
             ...Array.from(heading.parentElement.children).filter((child) => (
@@ -31,14 +31,10 @@
         ].filter((part) => part && !kept(part));
     }
 
-    function titleStep(part) {
-        return TITLE_ORDER.findIndex((selector) => part.matches(selector));
-    }
-
     function bodyBlocks(title) {
         return [
             document.querySelector('.km-header'),
-            document.querySelector('.km-breadcrumbs'),
+            document.querySelector(TITLE_CRUMBS),
             document.querySelector('.km-page__stamp'),
             ...revealBlocks(document.getElementById('km-content')),
             document.querySelector('.km-feedback-section'),
@@ -91,7 +87,10 @@
     }
 
     function whenReady(fn) {
-        const fonts = arrival() ? Promise.resolve() : document.fonts.ready;
+        const fonts = Promise.all([
+            arrival() ? null : document.fonts.ready,
+            backdropReady(),
+        ]);
         const cap = new Promise((resolve) => window.setTimeout(
             resolve,
             Math.max(0, ENTRANCE_CAP_MS - performance.now()),
@@ -102,11 +101,11 @@
     }
 
     function stage(all) {
-        const easing = getCssVar('--km-ease-smooth');
+        const easing = ENTRANCE_EASE;
         const ahead = (document.timeline.currentTime ?? 0) + ENTRANCE_AHEAD_MS;
         const enter = (node, frames, pseudoElement) => {
             const animation = node.animate(frames, {
-                duration: prefersStill(node) ? 0 : engine.ms('enter', node),
+                duration: prefersStill(node) ? 0 : engine.ms('focus', node),
                 easing,
                 fill: 'backwards',
                 pseudoElement,
@@ -116,20 +115,9 @@
             return animation;
         };
         const title = titleParts();
-        const linked = arrival() === 'link';
-        const lead = linked && title.length
-            ? Math.min(...title.map(titleStep))
-            : 0;
-        const skip = linked && !morphed ? TIMING.titleSkip() : 0;
         const step = TIMING.titleStep();
-        const rank = morphed
-            ? (part) => title.indexOf(part)
-            : (part) => titleStep(part) - lead;
-        const frames = (part) => (morphed && part.matches('.km-breadcrumbs')
-            ? ENTRANCE_FRAMES.rise
-            : ENTRANCE_FRAMES.title);
-        title.forEach((part) => enter(part, frames(part))
-            .effect.updateTiming({ delay: step * rank(part) - skip }));
+        title.forEach((part, rank) => enter(part, ENTRANCE_FRAMES.title)
+            .effect.updateTiming({ delay: step * rank }));
         const blocks = new Map(bodyBlocks(title).map((block) => [block, [
             enter(block, ENTRANCE_FRAMES.block),
             ...rails(block).map((rail) => enter(...rail)),
@@ -141,11 +129,7 @@
             all,
             blocks,
             fold: Math.max(window.innerHeight, screenHeight()),
-            hold: title.length
-                ? Math.max(0, step * (morphed
-                    ? title.length
-                    : TITLE_ORDER.length - lead) - skip)
-                : 0,
+            hold: step * title.length,
         };
     }
 
@@ -153,17 +137,14 @@
         const clip = edges(fold);
         const shown = Array.from(blocks.keys())
             .filter((block) => inView(block, clip));
+        const later = new Map();
         blocks.forEach((parts, block) => {
             if (shown.includes(block)) return;
-            parts.forEach((animation) => animation.cancel());
+            later.set(block, parts);
             entrance.blocks.get(block).pass();
         });
-        const step = clamp(
-            (REVEAL_BUDGET_MS / engine.speed() - engine.ms('enter'))
-                / Math.max(1, shown.length - 1),
-            REVEAL_MIN_STEP_MS,
-            engine.ms('stagger'),
-        );
+        const waiting = new Set([...later.values()].flat());
+        const step = TIMING.titleStep();
         const delays = new Map(shown.map((block, index) => (
             [block, hold + index * step]
         )));
@@ -171,12 +152,41 @@
             (animation) => animation.effect.updateTiming({ delay }),
         ));
         return {
-            live: all.filter((animation) => animation.playState !== 'idle'),
+            live: all.filter((animation) => animation.playState !== 'idle'
+                && !waiting.has(animation)).concat(enterBackdrop()),
             delays,
+            later,
         };
     }
 
-    function play({ live, delays }) {
+    function reveal(later) {
+        if (!later.size) return;
+        const step = TIMING.titleStep();
+        const seen = new IntersectionObserver((entries) => {
+            const now = document.timeline.currentTime;
+            entries.filter((entry) => entry.isIntersecting)
+                .sort((a, b) => a.boundingClientRect.top
+                    - b.boundingClientRect.top)
+                .forEach(({ target }, index) => {
+                    later.get(target)?.forEach((animation) => {
+                        animation.effect.updateTiming({ delay: index * step });
+                        animation.startTime = now;
+                    });
+                    later.delete(target);
+                    seen.unobserve(target);
+                });
+            if (!later.size) seen.disconnect();
+        }, { rootMargin: ENTRANCE_REVEAL_MARGIN });
+        later.forEach((parts, block) => seen.observe(block));
+        window.addEventListener('beforeprint', () => {
+            later.forEach((parts) => parts.forEach((animation) => (
+                animation.finish()
+            )));
+        }, { once: true });
+    }
+
+    function play({ live, delays, later }) {
+        reveal(later);
         const now = document.timeline.currentTime;
         live.forEach((animation) => {
             animation.startTime = now;

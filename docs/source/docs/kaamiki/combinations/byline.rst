@@ -33,7 +33,6 @@ live and the rest of the combinations are written out with what each changes.
     :target: https://github.com/xames3
     :avatar-size: 32
     :align: center
-    :shade: purple
 
 The byline above is live. It was written with ``:avatar-size: 32`` and
 ``:align: center``, which are the two options that change what you see most.
@@ -80,8 +79,6 @@ The options, one at a time.
         it, the site's ``language``.
     * - All three ``:hide-*:``
       - Leaves only the name and the picture.
-    * - ``:shade:``
-      - The colour of the banner on the cards. Blue without it.
     * - ``:swirl:``
       - The shape of the swirl, ``1`` to ``4``. Without it, the name of the
         page picks one.
@@ -90,6 +87,12 @@ The options, one at a time.
     * - ``:banner:``
       - A picture of yours in place of the swirl, an address or a file in
         your docs.
+    * - ``:backdrop:``
+      - One to eight pictures that zoom in and fade through behind the
+        title.
+    * - ``:backdrop:`` and ``:interval:``
+      - Two pictures, each for 4 seconds. ``:interval:`` needs two or
+        more.
     * - ``:class:``
       - Extra classes.
 
@@ -180,13 +183,6 @@ All three ``:hide-*:``
         :hide-copy-url:
         :hide-source:
 
-``:shade:``
-
-.. code-block:: rst
-
-    .. byline:: @xames3
-        :shade: green
-
 ``:swirl:``
 
 .. code-block:: rst
@@ -207,6 +203,22 @@ All three ``:hide-*:``
 
     .. byline:: @xames3
         :banner: https://i.imgur.com/RLsdjyG.jpeg
+
+``:backdrop:``
+
+.. code-block:: rst
+
+    .. byline:: @xames3
+        :backdrop: https://i.imgur.com/RLsdjyG.jpeg
+
+``:backdrop:`` and ``:interval:``
+
+.. code-block:: rst
+
+    .. byline:: @xames3
+        :backdrop: https://i.imgur.com/RLsdjyG.jpeg,
+            https://i.imgur.com/BPxkNzC.jpeg
+        :interval: 4
 
 ``:class:``
 

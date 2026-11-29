@@ -18,5 +18,6 @@
         initInkReveal,
         initTranscripts,
         initPageReveal,
+        initBylineBackdrop,
     });
 })();

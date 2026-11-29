@@ -16,6 +16,7 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-motion-content: calc(450ms / var(--km-motion-speed));
     --km-motion-fade: calc(250ms / var(--km-motion-speed));
     --km-motion-enter: calc(700ms / var(--km-motion-speed));
+    --km-motion-focus: calc(800ms / var(--km-motion-speed));
     --km-motion-page: calc(500ms / var(--km-motion-speed));
     --km-motion-stagger: calc(60ms / var(--km-motion-speed));
     --km-motion-ambient: calc(1600ms / var(--km-motion-speed));
@@ -53,6 +54,7 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
         --km-motion-content: 0.01ms;
         --km-motion-fade: 150ms;
         --km-motion-enter: 0.01ms;
+        --km-motion-focus: 0.01ms;
         --km-motion-page: 0.01ms;
         --km-motion-stagger: 0.01ms;
         --km-motion-swap: 0.01ms;
@@ -177,6 +179,7 @@ speed, so none of it applies to them.
         --km-motion-content: calc(450ms / var(--km-motion-speed));
         --km-motion-fade: calc(250ms / var(--km-motion-speed));
         --km-motion-enter: calc(700ms / var(--km-motion-speed));
+        --km-motion-focus: calc(800ms / var(--km-motion-speed));
         --km-motion-page: calc(500ms / var(--km-motion-speed));
         --km-motion-stagger: calc(60ms / var(--km-motion-speed));
         --km-motion-ambient: calc(1600ms / var(--km-motion-speed));
@@ -185,7 +188,7 @@ speed, so none of it applies to them.
         --km-motion-ticker: calc(2000ms / var(--km-motion-speed));
         --km-motion-typewrite-key: calc(120ms / var(--km-motion-speed));
         --km-motion-typewrite-delete: calc(80ms / var(--km-motion-speed));
-        --km-title-step: calc(100ms / var(--km-motion-speed));
+        --km-title-step: calc(80ms / var(--km-motion-speed));
     }
 }
 

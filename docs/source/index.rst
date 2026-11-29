@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 22 February 2025
-.. Last updated on: 22 November 2026
+.. Last updated on: 28 November 2026
 
 :km-page-title: Akshay Mestry
 :km-page-description: Stories from what I build, explainers and notes from
@@ -26,6 +26,11 @@
 .. byline:: @xames3
     :avatar: https://i.imgur.com/hUhxigb.jpeg
     :target: https://github.com/xames3
+    :backdrop: https://i.imgur.com/JOBRcgT.jpg,
+        https://i.imgur.com/hUhxigb.jpeg,
+        https://i.imgur.com/gcGHqxi.jpg,
+        https://i.imgur.com/weM4qDW.jpg,
+        https://i.imgur.com/aIQD5Bx.jpeg
 
 I'm Akshay, an educator, engineer, avid cook and currently an Assistant
 Professor at `National Louis University`_. Before getting into academia, I

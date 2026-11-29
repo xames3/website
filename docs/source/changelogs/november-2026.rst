@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 02 October 2026
-.. Last updated on: 23 November 2026
+.. Last updated on: 28 November 2026
 
 :orphan:
 :km-page-title: Kaamiki stops borrowing now!
@@ -29,7 +29,6 @@
 .. byline:: @xames3
     :avatar: https://i.imgur.com/hUhxigb.jpeg
     :target: https://github.com/xames3
-    :shade: green
 
 This release started as a tidy-up and ended up touching nearly every file in
 the theme. Most of it's the sort of change you only notice when it's missing,

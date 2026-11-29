@@ -4,7 +4,7 @@ Banner Template
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 November 2026
-Last updated on: 27 November 2026
+Last updated on: 28 November 2026
 #}
 {%- macro km_banner(km_found, km_mix="", km_lazy=false) -%}
     {%- set km_also = " " ~ km_mix if km_mix else "" -%}
@@ -20,7 +20,7 @@ Last updated on: 27 November 2026
                  decoding="async" />
         </div>
     {%- else %}
-        <div class="km-banner km-banner--{{ km_found.shade }} km-banner--swirl-{{ km_found.swirl }}{{ km_also }}"
+        <div class="km-banner km-banner--swirl-{{ km_found.swirl }}{{ km_also }}"
              aria-hidden="true">
             <span class="km-banner__swirl"></span>
             {%- if km_found.icon %}

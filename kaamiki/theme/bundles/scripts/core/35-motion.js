@@ -6,6 +6,7 @@
         '--km-motion-content',
         '--km-motion-fade',
         '--km-motion-enter',
+        '--km-motion-focus',
         '--km-motion-page',
         '--km-motion-stagger',
         '--km-motion-ambient',
