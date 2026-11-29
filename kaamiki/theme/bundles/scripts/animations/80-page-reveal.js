@@ -22,7 +22,7 @@
         if (!heading) return [];
         return [
             document.querySelector('.km-header'),
-            document.querySelector('.km-breadcrumbs'),
+            document.querySelector(TITLE_CRUMBS),
             document.querySelector('.km-page__stamp'),
             heading,
             ...Array.from(heading.parentElement.children).filter((child) => (
@@ -34,7 +34,7 @@
     function bodyBlocks(title) {
         return [
             document.querySelector('.km-header'),
-            document.querySelector('.km-breadcrumbs'),
+            document.querySelector(TITLE_CRUMBS),
             document.querySelector('.km-page__stamp'),
             ...revealBlocks(document.getElementById('km-content')),
             document.querySelector('.km-feedback-section'),

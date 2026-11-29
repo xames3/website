@@ -88,8 +88,8 @@ Last updated on: 28 November 2026
         'km-document--no-transitions',
     ];
     const TITLE_HEADING = '#km-content > section > h1';
-    const TITLE_LINE = '.km-breadcrumbs:not(.km-breadcrumbs--empty), '
-        + '.km-page__stamp';
+    const TITLE_CRUMBS = '.km-breadcrumbs:not(.km-breadcrumbs--empty)';
+    const TITLE_LINE = `${TITLE_CRUMBS}, .km-page__stamp`;
     const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.42, 0.62, 1)';
     const ENTRANCE_FOCUS = [{
         opacity: 0,
