@@ -107,10 +107,10 @@
     function stage(all) {
         const easing = ENTRANCE_EASE;
         const ahead = (document.timeline.currentTime ?? 0) + ENTRANCE_AHEAD_MS;
-        const enter = (node, frames, pseudoElement, curve = easing) => {
+        const enter = (node, frames, pseudoElement) => {
             const animation = node.animate(frames, {
                 duration: prefersStill(node) ? 0 : engine.ms('focus', node),
-                easing: curve,
+                easing,
                 fill: 'backwards',
                 pseudoElement,
             });
@@ -118,12 +118,6 @@
             all.push(animation);
             return animation;
         };
-        const parts = (node, frames) => [
-            enter(node, frames),
-            ...(node.matches('.km-header') ? [] : [
-                enter(node, ENTRANCE_GROW, undefined, ENTRANCE_GROW_EASE),
-            ]),
-        ];
         const title = titleParts();
         const linked = arrival() === 'link';
         const lead = linked && title.length
@@ -134,13 +128,10 @@
         const rank = morphed
             ? (part) => title.indexOf(part)
             : (part) => titleStep(part) - lead;
-        title.forEach((part) => parts(part, ENTRANCE_FRAMES.title).forEach(
-            (animation) => animation.effect.updateTiming({
-                delay: step * rank(part) - skip,
-            }),
-        ));
+        title.forEach((part) => enter(part, ENTRANCE_FRAMES.title)
+            .effect.updateTiming({ delay: step * rank(part) - skip }));
         const blocks = new Map(bodyBlocks(title).map((block) => [block, [
-            ...parts(block, ENTRANCE_FRAMES.block),
+            enter(block, ENTRANCE_FRAMES.block),
             ...rails(block).map((rail) => enter(...rail)),
         ]]));
         for (const block of blocks.keys()) {

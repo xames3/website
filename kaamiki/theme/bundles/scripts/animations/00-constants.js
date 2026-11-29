@@ -97,7 +97,6 @@ Last updated on: 28 November 2026
         '.km-byline',
     ];
     const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.42, 0.62, 1)';
-    const ENTRANCE_GROW_EASE = 'cubic-bezier(0.22, 0.22, 0.22, 1)';
     const ENTRANCE_FOCUS = [{
         opacity: 0,
         filter: 'blur(var(--km-focus-blur))',
@@ -105,7 +104,6 @@ Last updated on: 28 November 2026
         opacity: 1,
         filter: 'blur(0)',
     }];
-    const ENTRANCE_GROW = [{ scale: '1 0.8' }, { scale: '1' }];
     const ENTRANCE_FRAMES = {
         title: ENTRANCE_FOCUS,
         block: ENTRANCE_FOCUS,
