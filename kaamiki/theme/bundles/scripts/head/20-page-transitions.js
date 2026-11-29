@@ -154,6 +154,8 @@
         const pictures = [soft, sharp].map((edge) => {
             const picture = backdrop.layer(edge, from.picture);
             picture.classList.add('km-backdrop__picture--still');
+            picture.style.inset = `${(end.height - down * rest) / 2}px ${
+                (end.width - across * rest) / 2}px`;
             return picture;
         });
         const gone = sharp.animate(blend(1, 0), { ...timing, fill: 'both' });
@@ -170,14 +172,20 @@
                 }),
                 soft.animate(blend(0, 1), timing),
                 gone,
-                ...pictures.flatMap((picture, index) => [
-                    picture.animate(steps, { ...timing, easing: glide }),
-                    backdrop.zoom(
+                ...pictures.flatMap((picture, index) => {
+                    const flown = picture.animate(steps, {
+                        ...timing,
+                        easing: glide,
+                    });
+                    flown.finished.then(() => (
+                        picture.style.removeProperty('inset')
+                    ), () => {});
+                    return [flown, backdrop.zoom(
                         picture,
                         ms + shown + fade,
                         index ? '' : 'km-backdrop-zoom',
-                    ),
-                ]),
+                    )];
+                }),
             ],
         };
     }
@@ -340,8 +348,8 @@
                 `${group} { animation-duration: var(--km-motion-morph); }`,
                 `::view-transition-image-pair(${MORPH}-banner) { `
                     + 'animation: none; }',
-                `::view-transition-old(${MORPH}-banner) { animation: none; `
-                    + 'opacity: 0; }',
+                `::view-transition-old(${MORPH}-banner) { block-size: 100%; `
+                    + 'animation: km-morph-hand-out 1ms steps(1, end) both; }',
                 `::view-transition-new(${MORPH}-banner) { animation: none; `
                     + 'mix-blend-mode: normal; }',
                 `::view-transition-image-pair(${MORPH}-title) { `
@@ -374,6 +382,9 @@
         ].join('\n');
         document.head.append(sheet);
         flight.forEach((animation) => animation.pause());
+        const pictured = to.banner
+            ? window.Kaamiki.backdrop.decode(morph.picture)
+            : { done: true };
         let flying = false;
         const fly = () => change.ready.then(() => {
             if (flying) return;
@@ -393,7 +404,7 @@
             if (flying) return;
             steady = last && now - last < STEADY_MS ? steady + 1 : 0;
             last = now;
-            if (started && steady >= STEADY_FRAMES) fly();
+            if (started && pictured.done && steady >= STEADY_FRAMES) fly();
             else requestAnimationFrame(watch);
         };
         change.ready.then(() => requestAnimationFrame(watch))
