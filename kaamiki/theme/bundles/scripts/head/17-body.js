@@ -27,7 +27,11 @@
     }
 
     function ms(node, token) {
-        node.style.transitionDuration = `var(${token})`;
+        node.style.setProperty(
+            'transition-duration',
+            `var(${token})`,
+            'important',
+        );
         const found = getComputedStyle(node).transitionDuration;
         node.style.removeProperty('transition-duration');
         return parseFloat(found) * 1000;
