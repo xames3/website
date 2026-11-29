@@ -28,6 +28,7 @@
     const BACKDROP = '.km-layout__content > .km-backdrop';
     const LENT = '::view-transition-old(km-backdrop)';
     const LEFT = '::view-transition-old(root)';
+    const CONTENT = '::view-transition-old(km-content)';
     const { body } = window.Kaamiki;
     const HOLD_MS = 600;
     const STEADY_MS = 20;
@@ -233,6 +234,20 @@
             scale: getComputedStyle(picture).scale,
             rect: rect(box),
         });
+    }
+
+    function lift() {
+        const found = document.getAnimations();
+        const on = (pseudo) => found.filter((animation) => (
+            animation.effect?.pseudoElement === pseudo
+        ));
+        if (!on(CONTENT).length) return;
+        const easing = getComputedStyle(root)
+            .getPropertyValue('--km-ease-smooth').trim();
+        on(LEFT).forEach((animation) => animation.effect.updateTiming({
+            easing,
+        }));
+        release();
     }
 
     function keep(change) {
@@ -526,6 +541,7 @@
         hold();
         if (morph) arrive(change);
         if (carried) keep(change);
+        if (!morph) change.ready.then(lift, () => {});
         change.finished.catch(() => {}).then(release);
     });
 })();
