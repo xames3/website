@@ -14,6 +14,21 @@
         };
     }
 
+    const decoded = new Map();
+
+    function decode(url) {
+        const { href } = new URL(url, location.href);
+        if (!decoded.has(href)) {
+            const picture = new Image();
+            picture.src = href;
+            const done = picture.decode().catch(() => {}).then(() => {
+                done.done = true;
+            });
+            decoded.set(href, done);
+        }
+        return decoded.get(href);
+    }
+
     function zoom(picture, duration, id = '') {
         return picture.animate(ZOOM, {
             duration,
@@ -62,6 +77,7 @@
         backdrop: {
             EASE,
             build,
+            decode,
             layer,
             soft,
             edge,

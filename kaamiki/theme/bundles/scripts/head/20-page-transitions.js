@@ -340,8 +340,8 @@
                 `${group} { animation-duration: var(--km-motion-morph); }`,
                 `::view-transition-image-pair(${MORPH}-banner) { `
                     + 'animation: none; }',
-                `::view-transition-old(${MORPH}-banner) { animation: none; `
-                    + 'opacity: 0; }',
+                `::view-transition-old(${MORPH}-banner) { block-size: 100%; `
+                    + 'animation: km-morph-hand-out 1ms steps(1, end) both; }',
                 `::view-transition-new(${MORPH}-banner) { animation: none; `
                     + 'mix-blend-mode: normal; }',
                 `::view-transition-image-pair(${MORPH}-title) { `
@@ -374,6 +374,9 @@
         ].join('\n');
         document.head.append(sheet);
         flight.forEach((animation) => animation.pause());
+        const pictured = to.banner
+            ? window.Kaamiki.backdrop.decode(morph.picture)
+            : { done: true };
         let flying = false;
         const fly = () => change.ready.then(() => {
             if (flying) return;
@@ -393,7 +396,7 @@
             if (flying) return;
             steady = last && now - last < STEADY_MS ? steady + 1 : 0;
             last = now;
-            if (started && steady >= STEADY_FRAMES) fly();
+            if (started && pictured.done && steady >= STEADY_FRAMES) fly();
             else requestAnimationFrame(watch);
         };
         change.ready.then(() => requestAnimationFrame(watch))

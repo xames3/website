@@ -6,20 +6,6 @@
         return list;
     }
 
-    const backdropPictures = new Map();
-
-    function decodeBackdrop(url) {
-        if (!backdropPictures.has(url)) {
-            const picture = new Image();
-            picture.src = url;
-            const decoded = picture.decode().catch(() => {}).then(() => {
-                decoded.done = true;
-            });
-            backdropPictures.set(url, decoded);
-        }
-        return backdropPictures.get(url);
-    }
-
     let backdropPlan = null;
 
     function planBackdrop() {
@@ -42,7 +28,8 @@
 
     function backdropReady() {
         const plan = planBackdrop();
-        return plan ? decodeBackdrop(plan.urls[0]) : Promise.resolve();
+        const { backdrop } = window.Kaamiki;
+        return plan ? backdrop.decode(plan.urls[0]) : Promise.resolve();
     }
 
     function crossBackdrop(plan, box, url, id = '') {
@@ -96,7 +83,7 @@
                         });
                         return;
                     }
-                    decodeBackdrop(url).then(() => {
+                    window.Kaamiki.backdrop.decode(url).then(() => {
                         at = Math.max(at, document.timeline.currentTime);
                         showBackdrop(plan, box, url, at);
                         at += plan.fade + plan.shown;
@@ -148,9 +135,9 @@
             cycleBackdrop(plan, flown);
             return [];
         }
-        const ready = backdropPictures.get(plan.urls[0]);
-        if (!ready?.done) {
-            backdropReady().then(() => {
+        const ready = backdropReady();
+        if (!ready.done) {
+            ready.then(() => {
                 const late = enterBackdrop();
                 const now = document.timeline.currentTime;
                 late.forEach((animation) => {
@@ -222,7 +209,7 @@
         const picture = backdrop.layer(backdrop.soft(box), url);
         picture.classList.add('km-backdrop__picture--still');
         if (scale && scale !== 'none') picture.style.scale = scale;
-        const shown = Promise.all([decodeBackdrop(url), carry.held])
+        const shown = Promise.all([backdrop.decode(url), carry.held])
             .then(([, held]) => {
                 box.style.removeProperty('visibility');
                 drop(held);
