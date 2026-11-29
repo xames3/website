@@ -45,7 +45,7 @@
         return plan ? decodeBackdrop(plan.urls[0]) : Promise.resolve();
     }
 
-    function showBackdrop(plan, box, url, at) {
+    function crossBackdrop(plan, box, url, id = '') {
         const { backdrop } = window.Kaamiki;
         const layer = backdrop.layer(backdrop.soft(box), url);
         const last = layer.previousElementSibling;
@@ -55,7 +55,7 @@
             fill: 'both',
         };
         const changing = [
-            backdrop.zoom(layer, plan.fade + plan.shown + plan.fade),
+            backdrop.zoom(layer, plan.fade + plan.shown + plan.fade, id),
             layer.animate(BACKDROP_FADE, crossing),
         ];
         if (last) {
@@ -66,14 +66,20 @@
             leaving.finished.then(() => last.remove(), () => {});
             changing.push(leaving);
         }
-        changing.forEach((animation) => {
+        return changing;
+    }
+
+    function showBackdrop(plan, box, url, at) {
+        crossBackdrop(plan, box, url).forEach((animation) => {
             animation.startTime = at;
         });
     }
 
     function cycleBackdrop(plan, box) {
-        const zoom = box.querySelector('.km-backdrop__picture')
-            ?.getAnimations().find(({ id }) => id === 'km-backdrop-zoom');
+        const zoom = Array.from(
+            box.querySelectorAll('.km-backdrop__picture'),
+            (picture) => picture.getAnimations(),
+        ).flat().find(({ id }) => id === 'km-backdrop-zoom');
         const { urls } = plan;
         if (plan.still || !zoom || urls.length < 2) return;
         zoom.ready.then(() => {
@@ -134,7 +140,7 @@
     function enterBackdrop() {
         const plan = planBackdrop();
         if (!plan || plan.begun) return [];
-        const flown = plan.main.querySelector(
+        const flown = !plan.carried && plan.main.querySelector(
             ':scope > .km-backdrop:not(.km-backdrop--carried)',
         );
         if (flown) {
@@ -154,7 +160,35 @@
             return [];
         }
         plan.begun = true;
-        return settleBackdrop(plan);
+        return plan.carried ? crossCarried(plan) : settleBackdrop(plan);
+    }
+
+    function crossCarried(plan) {
+        const { box, shown } = plan.carried;
+        if (!plan.carried.done) {
+            shown.then(() => {
+                const now = document.timeline.currentTime;
+                crossCarried(plan).forEach((animation) => {
+                    animation.startTime = now;
+                });
+            });
+            return [];
+        }
+        const changing = crossBackdrop(
+            plan,
+            box,
+            plan.urls[0],
+            'km-backdrop-zoom',
+        );
+        cycleBackdrop(plan, box);
+        return changing;
+    }
+
+    function fits(box, rect) {
+        const found = box.getBoundingClientRect();
+        return ['top', 'left', 'width', 'height'].every((side) => (
+            Math.abs(found[side] - rect[side]) < 1
+        ));
     }
 
     function borrowBackdrop() {
@@ -168,19 +202,23 @@
             return;
         }
         const { rect, picture: url, scale } = carry;
+        const plan = planBackdrop();
         const box = backdrop.build(main);
-        const home = main.getBoundingClientRect();
-        box.classList.add('km-backdrop--carried');
-        main.classList.add('km-layout__content--carrying');
-        Object.assign(box.style, {
-            top: `${rect.top - home.top}px`,
-            left: `${rect.left - home.left}px`,
-            width: `${rect.width}px`,
-            height: `${rect.height}px`,
-            marginLeft: '0',
-            aspectRatio: 'auto',
-            visibility: 'hidden',
-        });
+        const own = plan && !plan.still && fits(box, rect);
+        if (!own) {
+            const home = main.getBoundingClientRect();
+            box.classList.add('km-backdrop--carried');
+            main.classList.add('km-layout__content--carrying');
+            Object.assign(box.style, {
+                top: `${rect.top - home.top}px`,
+                left: `${rect.left - home.left}px`,
+                width: `${rect.width}px`,
+                height: `${rect.height}px`,
+                marginLeft: '0',
+                aspectRatio: 'auto',
+            });
+        }
+        box.style.visibility = 'hidden';
         const picture = backdrop.layer(backdrop.soft(box), url);
         picture.classList.add('km-backdrop__picture--still');
         if (scale && scale !== 'none') picture.style.scale = scale;
@@ -192,6 +230,13 @@
                     resolve();
                 });
             }));
+        if (own) {
+            plan.carried = { box, shown };
+            shown.then(() => {
+                plan.carried.done = true;
+            });
+            return;
+        }
         Promise.all([shown, entrance.started]).then(() => {
             const fade = box.animate({
                 opacity: [getComputedStyle(box).opacity, 0],

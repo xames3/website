@@ -240,17 +240,17 @@
         hand = () => {};
         change.ready.then(() => {
             const found = document.getAnimations();
-            const held = found.filter((animation) => (
-                animation.effect?.pseudoElement === LENT
+            const pick = (pseudo) => found.filter((animation) => (
+                animation.effect?.pseudoElement === pseudo
             ));
-            const old = found.filter((animation) => (
-                animation.effect?.pseudoElement === LEFT
-            ));
+            const lent = pick(LENT);
+            const old = pick(LEFT);
+            const held = lent.length ? lent : old;
             held.forEach((animation) => animation.pause());
             window.setTimeout(() => held.forEach((animation) => (
                 animation.finish()
             )), CARRY_CAP_MS);
-            if (!held.length) give(held);
+            if (!lent.length) give(held);
             else Promise.allSettled(old.map((animation) => animation.finished))
                 .then(() => give(held));
         }, () => give([]));
