@@ -79,8 +79,6 @@ Last updated on: 28 November 2026
     const ROLL_PARTS = typeof Intl.Segmenter === 'function'
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
-    const REVEAL_BUDGET_MS = 1600;
-    const REVEAL_MIN_STEP_MS = 30;
     const ENTRANCE_AHEAD_MS = 1e9;
     const ENTRANCE_CAP_MS = 2000;
     const ENTRANCE_GATE = [
@@ -98,26 +96,29 @@ Last updated on: 28 November 2026
         '.km-text--lead',
         '.km-byline',
     ];
+    const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.82, 0.24, 1)';
+    const ENTRANCE_DEPTH = 0.62;
+    const ENTRANCE_FOCUS = [{
+        opacity: 0,
+        filter: 'blur(var(--km-focus-blur))',
+    }, {
+        opacity: 1,
+        filter: 'blur(0)',
+        offset: 0.73,
+    }, {
+        opacity: 1,
+        filter: 'blur(0)',
+    }];
+    const entranceDepth = (width = 0) => [{
+        scale: `${ENTRANCE_DEPTH}`,
+        translate: `${(ENTRANCE_DEPTH - 1) * width / 2}px 0`,
+    }, {
+        scale: '1',
+        translate: '0px 0',
+    }];
     const ENTRANCE_FRAMES = {
-        title: [{
-            opacity: 0,
-            filter: 'blur(var(--km-title-blur))',
-            transform:
-                'translateY(min(var(--km-title-rise), var(--km-title-reach)))',
-        }, {
-            opacity: 1,
-            filter: 'blur(0)',
-            transform: 'translateY(0)',
-        }],
-        block: [{
-            opacity: 0,
-            filter: 'blur(var(--km-reveal-blur))',
-            transform: 'translateY(var(--km-reveal-rise))',
-        }, {
-            opacity: 1,
-            filter: 'blur(0)',
-            transform: 'translateY(0)',
-        }],
+        title: ENTRANCE_FOCUS,
+        block: ENTRANCE_FOCUS,
         rail: [{
             transform: 'scaleY(0)',
             transformOrigin: 'top',

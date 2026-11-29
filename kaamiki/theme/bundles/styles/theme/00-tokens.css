@@ -84,13 +84,9 @@
     --km-show-more-fade: min(11rem, 25svh);
     --km-show-more-dock: 2rem;
     --km-banner-room: 15.5rem;
-    --km-title-step: calc(100ms / var(--km-motion-speed));
-    --km-title-skip: calc(var(--km-motion-enter) * 0.35);
-    --km-title-blur: 10px;
-    --km-title-rise: 20%;
-    --km-title-reach: 2rem;
-    --km-reveal-blur: 4px;
-    --km-reveal-rise: 0.75rem;
+    --km-title-step: calc(180ms / var(--km-motion-speed));
+    --km-title-skip: calc(var(--km-motion-focus) * 0.35);
+    --km-focus-blur: 7px;
     --km-tooltip-hold: 1800ms;
     --km-copy-hold: 1800ms;
     --km-show-more-hold: 3000ms;

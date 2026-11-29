@@ -105,11 +105,11 @@
     }
 
     function stage(all) {
-        const easing = getCssVar('--km-ease-smooth');
+        const easing = ENTRANCE_EASE;
         const ahead = (document.timeline.currentTime ?? 0) + ENTRANCE_AHEAD_MS;
         const enter = (node, frames, pseudoElement) => {
             const animation = node.animate(frames, {
-                duration: prefersStill(node) ? 0 : engine.ms('enter', node),
+                duration: prefersStill(node) ? 0 : engine.ms('focus', node),
                 easing,
                 fill: 'backwards',
                 pseudoElement,
@@ -117,6 +117,16 @@
             animation.startTime = ahead;
             all.push(animation);
             return animation;
+        };
+        const depths = new Map();
+        const parts = (node, frames) => {
+            const found = [enter(node, frames)];
+            if (!node.matches('.km-header')) {
+                const grow = enter(node, entranceDepth());
+                depths.set(node, grow);
+                found.push(grow);
+            }
+            return found;
         };
         const title = titleParts();
         const linked = arrival() === 'link';
@@ -128,10 +138,13 @@
         const rank = morphed
             ? (part) => title.indexOf(part)
             : (part) => titleStep(part) - lead;
-        title.forEach((part) => enter(part, ENTRANCE_FRAMES.title)
-            .effect.updateTiming({ delay: step * rank(part) - skip }));
+        title.forEach((part) => parts(part, ENTRANCE_FRAMES.title).forEach(
+            (animation) => animation.effect.updateTiming({
+                delay: step * rank(part) - skip,
+            }),
+        ));
         const blocks = new Map(bodyBlocks(title).map((block) => [block, [
-            enter(block, ENTRANCE_FRAMES.block),
+            ...parts(block, ENTRANCE_FRAMES.block),
             ...rails(block).map((rail) => enter(...rail)),
         ]]));
         for (const block of blocks.keys()) {
@@ -140,6 +153,7 @@
         return {
             all,
             blocks,
+            depths,
             fold: Math.max(window.innerHeight, screenHeight()),
             hold: title.length
                 ? Math.max(0, step * (morphed
@@ -149,7 +163,7 @@
         };
     }
 
-    function place({ all, blocks, fold, hold }) {
+    function place({ all, blocks, depths, fold, hold }) {
         const clip = edges(fold);
         const shown = Array.from(blocks.keys())
             .filter((block) => inView(block, clip));
@@ -158,12 +172,12 @@
             parts.forEach((animation) => animation.cancel());
             entrance.blocks.get(block).pass();
         });
-        const step = clamp(
-            (REVEAL_BUDGET_MS / engine.speed() - engine.ms('enter'))
-                / Math.max(1, shown.length - 1),
-            REVEAL_MIN_STEP_MS,
-            engine.ms('stagger'),
-        );
+        depths.forEach((animation, node) => {
+            if (animation.playState !== 'idle') {
+                animation.effect.setKeyframes(entranceDepth(node.offsetWidth));
+            }
+        });
+        const step = TIMING.titleStep();
         const delays = new Map(shown.map((block, index) => (
             [block, hold + index * step]
         )));

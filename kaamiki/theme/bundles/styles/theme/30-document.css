@@ -26,10 +26,6 @@
     .km-document--loading:not([data-km-arrival]) :is(.km-header, .km-footer) {
         opacity: 0;
     }
-
-    .km-footer {
-        --km-reveal-rise: 0px;
-    }
 }
 
 .km-shell {
