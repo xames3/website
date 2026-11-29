@@ -153,7 +153,8 @@
         ));
         return {
             live: all.filter((animation) => animation.playState !== 'idle'
-                && !waiting.has(animation)).concat(enterBackdrop()),
+                && !waiting.has(animation)),
+            backdrop: enterBackdrop(),
             delays,
             later,
         };
@@ -185,10 +186,10 @@
         }, { once: true });
     }
 
-    function play({ live, delays, later }) {
+    function play({ live, backdrop, delays, later }) {
         reveal(later);
         const now = document.timeline.currentTime;
-        live.forEach((animation) => {
+        [...live, ...backdrop].forEach((animation) => {
             animation.startTime = now;
         });
         delays.forEach((delay, block) => window.setTimeout(
