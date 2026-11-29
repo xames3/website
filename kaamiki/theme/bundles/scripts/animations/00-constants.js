@@ -96,26 +96,16 @@ Last updated on: 28 November 2026
         '.km-text--lead',
         '.km-byline',
     ];
-    const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.82, 0.24, 1)';
-    const ENTRANCE_DEPTH = 0.62;
+    const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.42, 0.62, 1)';
+    const ENTRANCE_GROW_EASE = 'cubic-bezier(0.22, 0.22, 0.22, 1)';
     const ENTRANCE_FOCUS = [{
         opacity: 0,
         filter: 'blur(var(--km-focus-blur))',
     }, {
         opacity: 1,
         filter: 'blur(0)',
-        offset: 0.73,
-    }, {
-        opacity: 1,
-        filter: 'blur(0)',
     }];
-    const entranceDepth = (width = 0) => [{
-        scale: `${ENTRANCE_DEPTH}`,
-        translate: `${(ENTRANCE_DEPTH - 1) * width / 2}px 0`,
-    }, {
-        scale: '1',
-        translate: '0px 0',
-    }];
+    const ENTRANCE_GROW = [{ scale: '1 0.8' }, { scale: '1' }];
     const ENTRANCE_FRAMES = {
         title: ENTRANCE_FOCUS,
         block: ENTRANCE_FOCUS,

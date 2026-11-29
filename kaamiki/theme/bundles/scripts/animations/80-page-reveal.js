@@ -107,10 +107,10 @@
     function stage(all) {
         const easing = ENTRANCE_EASE;
         const ahead = (document.timeline.currentTime ?? 0) + ENTRANCE_AHEAD_MS;
-        const enter = (node, frames, pseudoElement) => {
+        const enter = (node, frames, pseudoElement, curve = easing) => {
             const animation = node.animate(frames, {
                 duration: prefersStill(node) ? 0 : engine.ms('focus', node),
-                easing,
+                easing: curve,
                 fill: 'backwards',
                 pseudoElement,
             });
@@ -118,16 +118,12 @@
             all.push(animation);
             return animation;
         };
-        const depths = new Map();
-        const parts = (node, frames) => {
-            const found = [enter(node, frames)];
-            if (!node.matches('.km-header')) {
-                const grow = enter(node, entranceDepth());
-                depths.set(node, grow);
-                found.push(grow);
-            }
-            return found;
-        };
+        const parts = (node, frames) => [
+            enter(node, frames),
+            ...(node.matches('.km-header') ? [] : [
+                enter(node, ENTRANCE_GROW, undefined, ENTRANCE_GROW_EASE),
+            ]),
+        ];
         const title = titleParts();
         const linked = arrival() === 'link';
         const lead = linked && title.length
@@ -153,7 +149,6 @@
         return {
             all,
             blocks,
-            depths,
             fold: Math.max(window.innerHeight, screenHeight()),
             hold: title.length
                 ? Math.max(0, step * (morphed
@@ -163,7 +158,7 @@
         };
     }
 
-    function place({ all, blocks, depths, fold, hold }) {
+    function place({ all, blocks, fold, hold }) {
         const clip = edges(fold);
         const shown = Array.from(blocks.keys())
             .filter((block) => inView(block, clip));
@@ -171,11 +166,6 @@
             if (shown.includes(block)) return;
             parts.forEach((animation) => animation.cancel());
             entrance.blocks.get(block).pass();
-        });
-        depths.forEach((animation, node) => {
-            if (animation.playState !== 'idle') {
-                animation.effect.setKeyframes(entranceDepth(node.offsetWidth));
-            }
         });
         const step = TIMING.titleStep();
         const delays = new Map(shown.map((block, index) => (
