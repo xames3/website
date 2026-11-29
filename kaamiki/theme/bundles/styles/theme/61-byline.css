@@ -232,18 +232,9 @@
 @media (width < 768px), (height <= 520px) {
     .km-backdrop {
         --km-backdrop-reach: 65% 56.5%;
-        --km-backdrop-width: 24.375rem;
-        left: calc((100% - min(100%, var(--km-layout-container))) / 2
-            - var(--km-space-6));
-        margin-left: 0;
-        aspect-ratio: 16 / 9;
-    }
-}
-
-@media (24.375rem < width < 768px),
-    (24.375rem < width) and (height <= 520px) {
-    .km-backdrop {
-        --km-backdrop-reach: 50% 56.5%;
+        --km-backdrop-width: 100vw;
+        height: 13.6875rem;
+        aspect-ratio: auto;
     }
 }
 
