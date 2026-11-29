@@ -150,7 +150,10 @@ with other values. ``color-scheme`` follows ``kaamiki.conf.mode``, so it's
             ``kaamiki.conf.motion.page_transitions`` on. ``--km-nav-out`` is
             how long the old content takes to leave (0.6 of
             ``--km-motion-fade``), and the old page's header, sidebar and
-            footer stay until it has gone. A related card that flies into
+            footer stay until it has gone. The new page's text starts to come
+            in as the old content leaves. A backdrop stays through the change:
+            it cross-fades into the next page's backdrop, or fades out behind
+            the new text. A related card that flies into
             the page grows its title into the page's title, with the part of
             the site and the date flying with it. Its picture grows into the
             page's backdrop, or its swirl shrinks to its top-left corner.
