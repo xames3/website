@@ -365,14 +365,14 @@
                 end.top}px) scale(0) }`;
             tokens['banner-fly'] = 'km-morph-fly-banner';
         }
-        Object.entries(tokens).forEach(([token, value]) => {
-            root.style.setProperty(`--km-morph-${token}`, value);
-        });
         const sheet = document.createElement('style');
         sheet.textContent = [
             ...Object.entries(frames).map(
                 ([name, steps]) => `@keyframes ${name} { ${steps} }`
             ),
+            `::view-transition { ${Object.entries(tokens).map(
+                ([token, value]) => `--km-morph-${token}: ${value};`
+            ).join(' ')} }`,
             `::view-transition-group(${MORPH}-title), `
                 + `::view-transition-group(${MORPH}-stamp) { ${
                     Object.entries(shape).map(([token, value]) => (
@@ -413,15 +413,9 @@
         teardown = () => {
             teardown = null;
             named(to, false);
-            Object.keys(tokens).forEach((token) => {
-                root.style.removeProperty(`--km-morph-${token}`);
-            });
-            sheet.remove();
             root.removeAttribute('data-km-morph');
         };
-        change.finished.catch(() => {})
-            .then(() => window.Kaamiki?.entrance?.done)
-            .then(() => teardown?.());
+        change.finished.catch(() => {}).then(() => teardown?.());
     }
 
     document.addEventListener('click', (event) => {
