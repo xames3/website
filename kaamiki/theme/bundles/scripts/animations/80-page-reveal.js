@@ -115,10 +115,9 @@
             return animation;
         };
         const title = titleParts();
-        const skip = arrival() === 'link' && !morphed ? TIMING.titleSkip() : 0;
         const step = TIMING.titleStep();
         title.forEach((part, rank) => enter(part, ENTRANCE_FRAMES.title)
-            .effect.updateTiming({ delay: step * rank - skip }));
+            .effect.updateTiming({ delay: step * rank }));
         const blocks = new Map(bodyBlocks(title).map((block) => [block, [
             enter(block, ENTRANCE_FRAMES.block),
             ...rails(block).map((rail) => enter(...rail)),
@@ -130,7 +129,7 @@
             all,
             blocks,
             fold: Math.max(window.innerHeight, screenHeight()),
-            hold: Math.max(0, step * title.length - skip),
+            hold: step * title.length,
         };
     }
 
