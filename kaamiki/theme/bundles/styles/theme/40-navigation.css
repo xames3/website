@@ -320,7 +320,7 @@
         transition:
             opacity var(--km-motion-fade) var(--km-ease-smooth),
             transform var(--km-motion-surface) var(--km-ease-smooth),
-            visibility var(--km-motion-surface);
+            visibility 0s;
     }
 
 }
