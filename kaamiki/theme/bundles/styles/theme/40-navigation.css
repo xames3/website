@@ -231,43 +231,14 @@
             height: 1rem;
         }
 
-        &::after {
-            content: "";
-            position: absolute;
-            top: var(--km-glide-top, 0px);
-            left: var(--km-glide-left, 0px);
-            z-index: -1;
-            width: var(--km-glide-width, 0px);
-            height: var(--km-glide-height, 0px);
-            border-radius: 0.5rem;
-            background-color: hsl(var(--km-colour-text-baseline) / 0.04);
-            opacity: 0;
-            pointer-events: none;
-            transform-origin: 0 0;
-            transform:
-                translate(var(--km-glide-x, 0px), var(--km-glide-y, 0px))
-                scale(var(--km-glide-sx, 1), var(--km-glide-sy, 1));
-            transition: opacity var(--km-motion-glide-out) ease;
-        }
-
-        &.km-header__menu--lit::after {
-            opacity: 1;
-            transition: opacity var(--km-motion-glide-in) ease;
-        }
-
-        &.km-header__menu--glide::after {
-            transition:
-                transform var(--km-motion-glide) var(--km-ease-glide),
-                opacity var(--km-motion-glide-in) ease;
-        }
-
         & a {
             display: grid;
             grid-template-columns: auto 1fr;
             align-items: baseline;
             padding: var(--km-space-2);
             border-radius: 0.5rem;
-            color: hsl(var(--km-colour-title));
+            color: hsl(var(--km-colour-nav-fg));
+            transition: color var(--km-motion-hover) var(--km-ease-hover);
             font-size: var(--km-font-size-down-2);
             --km-tracking: var(--km-tracking-small);
             font-weight: var(--km-weight-lead);
@@ -277,6 +248,24 @@
                 outline-offset: -2px;
             }
 
+            @media (hover: hover) {
+                &:hover {
+                    color: hsl(var(--km-colour-title));
+                }
+
+                &:hover .km-header__lead {
+                    color: hsl(var(--km-colour-secondary));
+                }
+            }
+
+            &:is(:focus-visible, :active) {
+                color: hsl(var(--km-colour-title));
+
+                & .km-header__lead {
+                    color: hsl(var(--km-colour-secondary));
+                }
+            }
+
             & .km-glyph {
                 margin-right: var(--km-glyph-gap);
             }
@@ -284,7 +273,8 @@
             & .km-header__lead {
                 grid-column: 2;
                 margin-top: var(--km-space-1);
-                color: hsl(var(--km-colour-secondary));
+                color: hsl(var(--km-colour-meta));
+                transition: color var(--km-motion-hover) var(--km-ease-hover);
                 font-size: var(--km-font-size-down-2);
                 line-height: 1.4;
                 display: -webkit-box;

@@ -58,95 +58,20 @@
                 `${trigger.offsetLeft + trigger.offsetWidth / 2 - left}px`,
             );
         };
-        const glide = (list) => {
-            let lit = null;
-            let base = null;
-            let fade = 0;
-            const out = () => {
-                clearTimeout(fade);
-                lit = null;
-                list.classList.remove(
-                    'km-header__menu--lit',
-                    'km-header__menu--glide',
-                );
-            };
-            const spot = (link) => {
-                let x = 0;
-                let y = 0;
-                for (let node = link; node && node !== list;
-                    node = node.offsetParent) {
-                    x += node.offsetLeft;
-                    y += node.offsetTop;
-                }
-                return { x, y, w: link.offsetWidth, h: link.offsetHeight };
-            };
-            const set = (values) => {
-                Object.entries(values).forEach(([name, value]) => {
-                    list.style.setProperty(`--km-glide-${name}`, value);
-                });
-            };
-            const to = (link) => {
-                clearTimeout(fade);
-                if (link === lit) return;
-                const at = spot(link);
-                if (lit) {
-                    set({
-                        x: `${at.x - base.x}px`,
-                        y: `${at.y - base.y}px`,
-                        sx: at.w / base.w,
-                        sy: at.h / base.h,
-                    });
-                    list.classList.add('km-header__menu--glide');
-                } else {
-                    base = at;
-                    set({
-                        left: `${at.x}px`,
-                        top: `${at.y}px`,
-                        width: `${at.w}px`,
-                        height: `${at.h}px`,
-                        x: '0px',
-                        y: '0px',
-                        sx: 1,
-                        sy: 1,
-                    });
-                    list.classList.remove('km-header__menu--glide');
-                    list.classList.add('km-header__menu--lit');
-                }
-                lit = link;
-            };
-            const leave = () => {
-                clearTimeout(fade);
-                fade = setTimeout(out, DROPDOWN_GLIDE_LEAVE_MS);
-            };
-
-            list.addEventListener('pointerover', (event) => {
-                if (!mouse(event)) return;
-                const link = event.target.closest('a[href]');
-                if (link && list.contains(link)) to(link);
-                else leave();
-            }, { passive: true });
-            list.addEventListener('pointerleave', (event) => {
-                if (mouse(event)) leave();
-            }, { passive: true });
-            list.addEventListener('focusin', (event) => {
-                const link = event.target.closest('a[href]');
-                if (link?.matches(':focus-visible')) to(link);
-            });
+        const step = (list) => {
             list.addEventListener('keydown', (event) => {
-                const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-                if (!step) return;
+                const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+                if (!by) return;
                 const links = [...list.querySelectorAll('a[href]')];
                 const at = links.indexOf(document.activeElement);
                 if (at < 0) return;
                 event.preventDefault();
-                links[(at + step + links.length) % links.length].focus();
+                links[(at + by + links.length) % links.length].focus();
             });
-            return out;
         };
         const hide = () => {
             clearTimeout(timer);
             if (!current) return;
-            current.out();
             current.group.classList.remove('km-header__nav-group--open');
             current.trigger.setAttribute('aria-expanded', 'false');
             current = null;
@@ -176,7 +101,8 @@
         };
 
         const dropdown = (group, trigger, list) => {
-            const menu = { group, trigger, list, out: glide(list) };
+            const menu = { group, trigger, list };
+            step(list);
             const isLink = trigger.tagName === 'A';
 
             group.addEventListener('pointerenter', (event) => {

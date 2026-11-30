@@ -27,9 +27,6 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-motion-ticker: calc(2000ms / var(--km-motion-speed));
     --km-motion-typewrite-key: calc(120ms / var(--km-motion-speed));
     --km-motion-typewrite-delete: calc(80ms / var(--km-motion-speed));
-    --km-motion-glide: calc(150ms / var(--km-motion-speed));
-    --km-motion-glide-in: calc(100ms / var(--km-motion-speed));
-    --km-motion-glide-out: calc(150ms / var(--km-motion-speed));
     --km-motion-hover: calc(150ms / var(--km-motion-speed));
     --km-motion-menu: calc(150ms / var(--km-motion-speed));
     --km-motion-drop: -0.5rem;
@@ -39,7 +36,6 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --km-ease-morph-glide: cubic-bezier(0.2, 0.8, 0.3, 1);
     --km-ease-lift: cubic-bezier(0.22, 1, 0.36, 1);
-    --km-ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
     --km-ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -68,7 +64,6 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
         --km-motion-stagger: 0.01ms;
         --km-motion-swap: 0.01ms;
         --km-motion-morph: 0.01ms;
-        --km-motion-glide: 0.01ms;
         --km-motion-drop: 0px;
         --km-motion-shrink: 1;
     }
