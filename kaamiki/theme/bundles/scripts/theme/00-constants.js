@@ -4,7 +4,7 @@ Theme Script
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 15 October 2026
-Last updated on: 28 November 2026
+Last updated on: 30 November 2026
 */
 
 (() => {
@@ -89,6 +89,7 @@ Last updated on: 28 November 2026
     const DROPDOWN_AIM_MS = 450;
     const DROPDOWN_PIN_MS = 300;
     const DROPDOWN_EDGE_PX = 8;
+    const DROPDOWN_GLIDE_LEAVE_MS = 80;
     const SIDEBAR_WIDE_PX = 768;
     const NAV_WIDE_PX = 960;
     const NAV_WRAPPED = 'km-document--nav-wrapped';
