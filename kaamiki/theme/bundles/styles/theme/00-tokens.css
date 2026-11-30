@@ -148,6 +148,7 @@
     --km-font-quote: serif;
     --km-font-size-down-3: 0.75rem;
     --km-font-size-down-2: 0.85rem;
+    --km-font-size-nav: 0.875rem;
     --km-font-size-down-1: 0.95rem;
     --km-font-size-baseline: 1rem;
     --km-font-size-up-1: 1.125rem;
@@ -161,6 +162,7 @@
     --km-weight-medium: 490;
     --km-weight-button: 490;
     --km-weight-lead: 450;
+    --km-weight-nav: 500;
     --km-weight-body: 419;
     --km-tracking-h1: var(--km-tracking-h2);
     --km-tracking-h2: -0.035em;
@@ -177,6 +179,12 @@
     --km-layer-sidebar: 1100;
     --km-layer-dropdown: 2000;
     --km-layer-enlarge: 3000;
+}
+
+@media (width >= 1024px) {
+    :root {
+        --km-layout-header-height: 5rem;
+    }
 }
 
 .km-logo--invert {
