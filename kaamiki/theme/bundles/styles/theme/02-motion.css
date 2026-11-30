@@ -31,6 +31,9 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-motion-glide-in: calc(100ms / var(--km-motion-speed));
     --km-motion-glide-out: calc(150ms / var(--km-motion-speed));
     --km-motion-hover: calc(150ms / var(--km-motion-speed));
+    --km-motion-menu: calc(150ms / var(--km-motion-speed));
+    --km-motion-drop: -0.5rem;
+    --km-motion-shrink: 0.95;
     --km-motion-rise: 0.75rem;
     --km-motion-rise-small: 0.375rem;
     --km-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
@@ -66,6 +69,8 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
         --km-motion-swap: 0.01ms;
         --km-motion-morph: 0.01ms;
         --km-motion-glide: 0.01ms;
+        --km-motion-drop: 0px;
+        --km-motion-shrink: 1;
     }
 }
 

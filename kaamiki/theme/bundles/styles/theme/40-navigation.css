@@ -188,13 +188,12 @@
         display: grid;
         visibility: hidden;
         opacity: 0;
-        transform: translateY(var(--km-motion-rise-small));
+        transform: scale(var(--km-motion-shrink));
+        transform-origin: var(--km-dropdown-origin, 50%) 0;
         transition:
-            opacity calc(var(--km-motion-fade) * 0.6)
-                var(--km-ease-smooth),
-            transform calc(var(--km-motion-surface) * 0.6)
-                var(--km-ease-smooth),
-            visibility calc(var(--km-motion-surface) * 0.6);
+            opacity var(--km-motion-menu) ease,
+            transform var(--km-motion-menu) ease,
+            visibility var(--km-motion-menu);
         position: absolute;
         top: calc(100% + 1rem);
         margin-left: var(--km-dropdown-shift, 0px);
@@ -305,10 +304,8 @@
         visibility: visible;
         opacity: 1;
         transform: none;
-        transition:
-            opacity var(--km-motion-fade) var(--km-ease-smooth),
-            transform var(--km-motion-surface) var(--km-ease-smooth),
-            visibility 0s;
+        transition: visibility 0s;
+        animation: km-menu-in var(--km-motion-menu) ease;
     }
 
 }
@@ -736,3 +733,11 @@ html:not(.km-document--scripted) .km-sidebar:target {
     }
 }
 
+@keyframes km-menu-in {
+    from {
+        opacity: 0;
+        transform:
+            translateY(var(--km-motion-drop))
+            scale(var(--km-motion-shrink));
+    }
+}

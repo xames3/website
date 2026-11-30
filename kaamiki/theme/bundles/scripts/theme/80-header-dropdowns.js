@@ -43,16 +43,20 @@
             if (current && !current.group.contains(event.target)) hide();
         };
 
-        const place = ({ group, list }) => {
+        const place = ({ group, trigger, list }) => {
             group.style.setProperty('--km-dropdown-shift', '0px');
-            const box = list.getBoundingClientRect();
+            const start = group.getBoundingClientRect().left + list.offsetLeft;
             const room = document.documentElement.clientWidth
                 - DROPDOWN_EDGE_PX;
             const left = Math.max(
-                DROPDOWN_EDGE_PX - box.left,
-                Math.min(0, room - box.right),
+                DROPDOWN_EDGE_PX - start,
+                Math.min(0, room - start - list.offsetWidth),
             );
             group.style.setProperty('--km-dropdown-shift', `${left}px`);
+            group.style.setProperty(
+                '--km-dropdown-origin',
+                `${trigger.offsetLeft + trigger.offsetWidth / 2 - left}px`,
+            );
         };
         const glide = (list) => {
             let lit = null;
