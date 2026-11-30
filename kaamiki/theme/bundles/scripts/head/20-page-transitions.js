@@ -459,6 +459,7 @@
         teardown?.();
         const to = event.activation?.entry?.url;
         if (document.querySelector('.km-sidebar--visible')) {
+            document.body.classList.add('km-body--sidebar-leaving');
             lend(to, false);
             return;
         }
@@ -509,6 +510,7 @@
     window.addEventListener('pageshow', (event) => {
         if (!event.persisted) return;
         classes.remove('km-document--leaving');
+        document.body.classList.remove('km-body--sidebar-leaving');
         document.querySelector('.km-layout__content')
             ?.style.removeProperty('clip-path');
         menus().forEach((menu) => {

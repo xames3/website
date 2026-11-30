@@ -4,7 +4,7 @@ HTML Writer
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 27 September 2026
-Last updated on: 19 November 2026
+Last updated on: 30 November 2026
 
 What Kaamiki changes in the HTML that Sphinx writes, while it writes
 it.
@@ -60,6 +60,8 @@ NO_TICK: t.Final[frozenset[str]] = frozenset(
 )
 PILCROW: t.Final[frozenset[str]] = frozenset({"", "\u00b6"})
 LONG_LITERAL: t.Final[int] = 40
+EPIGRAPH: t.Final[str] = "epigraph"
+SPACES: t.Final[re.Pattern[str]] = re.compile(r"(\s+)")
 BACKREF: t.Final[re.Pattern[str]] = re.compile(
     r'</a><a class="headerlink" href="([^"]*)" title="([^"]*)">(.*)',
     re.DOTALL,
@@ -89,6 +91,9 @@ def copy_button(roles: Mapping[str, str], *classes: str) -> str:
 
 class translator(base):
     """What Kaamiki adds to the HTML translator of the builder."""
+
+    km_word: int | None = None
+    km_spaced: bool = True
 
     def permalink(self, title: str) -> tuple[str, str]:
         """Find the label of a heading anchor and what it shows.
@@ -204,7 +209,7 @@ class translator(base):
         """
         super().visit_paragraph(node)
         if self.opens_quote(node):
-            self.body.append("\u201c")
+            self.body.append(self.quote_mark("\u201c"))
 
     @t.override
     def depart_paragraph(self, node: nodes.paragraph) -> None:
@@ -213,7 +218,7 @@ class translator(base):
         :param node: The paragraph.
         """
         if self.opens_quote(node):
-            self.body.append("\u201d")
+            self.body.append(self.quote_mark("\u201d"))
         super().depart_paragraph(node)
 
     @staticmethod
@@ -227,6 +232,89 @@ class translator(base):
         return (
             isinstance(parent, nodes.block_quote) and parent.index(node) == 0
         )
+
+    def quote_mark(self, mark: str) -> str:
+        """Write a quotation mark, joined to its word in an epigraph.
+
+        :param mark: The opening or the closing mark.
+        :return: The mark. In an epigraph, the mark is in the span of
+            the first or the last word, so it comes into focus with
+            that word.
+        """
+        if self.km_word is None:
+            return mark
+        self.km_word = max(self.km_word, 0)
+        self.km_spaced = False
+        return self.epigraph_word(mark)
+
+    def epigraph_word(self, text: str) -> str:
+        """Write one word of an epigraph in its span.
+
+        :param text: The encoded word.
+        :return: The span. Its `--km-word` gives the position of the
+            word, and the stylesheet delays the word by it.
+        """
+        return (
+            f'<span class="km-epigraph__word" style="--km-word: '
+            f'{self.km_word}">{text}</span>'
+        )
+
+    @t.override
+    def visit_block_quote(self, node: nodes.Element) -> None:
+        """Open a block quote, and start the count of epigraph words.
+
+        :param node: The block quote. The count starts only in an
+            epigraph.
+        """
+        if EPIGRAPH in node["classes"]:
+            self.km_word, self.km_spaced = -1, True
+        super().visit_block_quote(node)
+
+    @t.override
+    def depart_block_quote(self, node: nodes.Element) -> None:
+        """Close a block quote, and stop the count of epigraph words.
+
+        :param node: The block quote.
+        """
+        super().depart_block_quote(node)
+        if EPIGRAPH in node["classes"]:
+            self.km_word = None
+
+    @t.override
+    def visit_Text(self, node: nodes.Text) -> None:
+        """Write text, with each word of an epigraph in its own span.
+
+        :param node: The text. Text that touches the word before it,
+            with no space, is part of that word. The words of the
+            attribution follow the words of the quote. Literal text
+            stays as Sphinx writes it, and is one word.
+        """
+        if self.km_word is None:
+            super().visit_Text(node)
+            return
+        if self.protect_literal_text:
+            self.next_word()
+            start = len(self.body)
+            super().visit_Text(node)
+            literal = "".join(self.body[start:])
+            del self.body[start:]
+            self.body.append(self.epigraph_word(literal))
+            return
+        for part in SPACES.split(node.astext()):
+            if not part:
+                continue
+            if part.isspace():
+                self.body.append(part)
+                self.km_spaced = True
+                continue
+            self.next_word()
+            self.body.append(self.epigraph_word(self.encode(part)))
+
+    def next_word(self) -> None:
+        """Move the count to the next word of an epigraph."""
+        if self.km_spaced and self.km_word is not None:
+            self.km_word += 1
+        self.km_spaced = False
 
     @t.override
     def visit_title(self, node: nodes.title) -> None:
@@ -303,8 +391,10 @@ class translator(base):
             opens in a new tab. Each bullet and numbered list gets
             `km-list`, for the counts of the stylesheet. A numbered
             list that does not start at 1 gets a `counter-reset` in its
-            `style`. The classes of a tag come before the `:class:` of
-            the author.
+            `style`. An epigraph gets `km-epigraph`, and the dash of
+            its attribution is a word, joined to the name after it.
+            The classes of a tag come before the `:class:` of the
+            author.
         :param tagname: The name of the tag.
         :param suffix: What follows the tag.
         :param empty: Whether the tag closes itself.
@@ -323,6 +413,13 @@ class translator(base):
         if isinstance(node, (nodes.bullet_list, nodes.enumerated_list)):
             key = "CLASS" if "CLASS" in attributes else "class"
             attributes[key] = f"{attributes.get(key) or ''} km-list".strip()
+        if isinstance(node, nodes.block_quote) and EPIGRAPH in node["classes"]:
+            attributes["class"] = "km-epigraph"
+        if isinstance(node, nodes.attribution) and self.km_word is not None:
+            self.km_spaced = True
+            if suffix.strip():
+                self.next_word()
+                suffix = self.epigraph_word(suffix)
         if tagname == "ol" and "start" in attributes:
             attributes["style"] = (
                 f"counter-reset: km-list {int(attributes['start']) - 1}"
