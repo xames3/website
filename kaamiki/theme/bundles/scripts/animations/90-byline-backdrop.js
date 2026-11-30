@@ -50,7 +50,9 @@
                 [...BACKDROP_FADE].reverse(),
                 crossing,
             );
-            leaving.finished.then(() => last.remove(), () => {});
+            leaving.addEventListener('finish', () => last.remove(), {
+                once: true,
+            });
             changing.push(leaving);
         }
         return changing;
@@ -70,12 +72,23 @@
         const { urls } = plan;
         if (plan.still || !zoom || urls.length < 2) return;
         zoom.ready.then(() => {
+            const { backdrop } = window.Kaamiki;
             let at = zoom.startTime + zoom.effect.getComputedTiming().endTime
                 - plan.fade;
+            let moved = backdrop.gone;
             let index = 0;
             const next = () => {
                 index = (index + 1) % urls.length;
                 const url = urls[index];
+                let since = 0;
+                const later = () => {
+                    at += backdrop.gone - moved;
+                    moved = backdrop.gone;
+                    since = moved;
+                    const wait = at - document.timeline.currentTime
+                        - plan.fade;
+                    window.setTimeout(change, Math.max(0, wait));
+                };
                 const change = () => {
                     if (document.hidden) {
                         document.addEventListener('visibilitychange', change, {
@@ -83,15 +96,18 @@
                         });
                         return;
                     }
-                    window.Kaamiki.backdrop.decode(url).then(() => {
+                    backdrop.decode(url).then(() => backdrop.after(() => {
+                        if (backdrop.gone !== since) {
+                            later();
+                            return;
+                        }
                         at = Math.max(at, document.timeline.currentTime);
                         showBackdrop(plan, box, url, at);
                         at += plan.fade + plan.shown;
                         next();
-                    });
+                    }));
                 };
-                const wait = at - document.timeline.currentTime - plan.fade;
-                window.setTimeout(change, Math.max(0, wait));
+                later();
             };
             next();
         }, () => {});
@@ -137,13 +153,13 @@
         }
         const ready = backdropReady();
         if (!ready.done) {
-            ready.then(() => {
+            ready.then(() => window.Kaamiki.backdrop.after(() => {
                 const late = enterBackdrop();
                 const now = document.timeline.currentTime;
                 late.forEach((animation) => {
                     animation.startTime = now;
                 });
-            });
+            }));
             return [];
         }
         plan.begun = true;
@@ -153,12 +169,12 @@
     function crossCarried(plan) {
         const { box, shown } = plan.carried;
         if (!plan.carried.done) {
-            shown.then(() => {
+            shown.then(() => window.Kaamiki.backdrop.after(() => {
                 const now = document.timeline.currentTime;
                 crossCarried(plan).forEach((animation) => {
                     animation.startTime = now;
                 });
-            });
+            }));
             return [];
         }
         const changing = crossBackdrop(
@@ -229,10 +245,10 @@
                 easing: backdrop.EASE,
                 fill: 'forwards',
             });
-            fade.finished.then(() => {
+            fade.addEventListener('finish', () => {
                 box.remove();
                 main.classList.remove('km-layout__content--carrying');
-            }, () => {});
+            }, { once: true });
         });
     }
 
@@ -240,7 +256,9 @@
         borrowBackdrop();
         if (!planBackdrop()) return;
         backdropReady();
-        entrance.done.then(() => enterBackdrop().forEach((animation) => {
-            animation.startTime = document.timeline.currentTime;
-        }));
+        entrance.done.then(() => window.Kaamiki.backdrop.after(() => (
+            enterBackdrop().forEach((animation) => {
+                animation.startTime = document.timeline.currentTime;
+            })
+        )));
     }

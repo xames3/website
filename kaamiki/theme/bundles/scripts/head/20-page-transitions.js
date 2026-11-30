@@ -159,7 +159,7 @@
             return picture;
         });
         const gone = sharp.animate(blend(1, 0), { ...timing, fill: 'both' });
-        gone.finished.then(() => sharp.remove(), () => {});
+        gone.addEventListener('finish', () => sharp.remove(), { once: true });
         return {
             frames: `from { transform: translate(${card.left}px, ${
                 card.top}px) scale(${card.width / end.width}, ${
@@ -177,9 +177,9 @@
                         ...timing,
                         easing: glide,
                     });
-                    flown.finished.then(() => (
+                    flown.addEventListener('finish', () => (
                         picture.style.removeProperty('inset')
-                    ), () => {});
+                    ), { once: true });
                     return [flown, backdrop.zoom(
                         picture,
                         ms + shown + fade,
