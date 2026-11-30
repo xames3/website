@@ -359,6 +359,22 @@
     transition: none;
 }
 
+.km-body--sidebar-leaving {
+    & .km-sidebar__backdrop {
+        backdrop-filter: none;
+    }
+
+    & :is(
+        .km-header,
+        .km-layout__content,
+        .km-related,
+        .km-scrolltop,
+        .km-footer
+    ) {
+        filter: blur(var(--km-backdrop-blur));
+    }
+}
+
 .km-sidebar {
     position: fixed;
     top: 0;
