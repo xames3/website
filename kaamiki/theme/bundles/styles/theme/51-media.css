@@ -1,83 +1,43 @@
-.km-transcript {
-    & .km-transcript__word {
-        transition-property: opacity, filter, color;
-        transition-duration:
-            var(--km-motion-fade),
-            var(--km-motion-fade),
-            var(--km-motion-enter);
-        transition-timing-function: var(--km-ease-smooth);
-        transition-delay: var(--km-delay);
-    }
+@media (prefers-reduced-motion: no-preference) {
+    .km-document--scripted .km-epigraph {
+        --km-epigraph-focus: 1300ms;
+        --km-epigraph-step: 180ms;
+        --km-epigraph-rest: 300ms;
 
-    & .km-transcript__heard {
-        display: inline-grid;
-
-        & > * {
-            grid-area: 1 / 1;
-            justify-self: start;
-        }
-    }
-
-    & .km-transcript__guess {
-        overflow: hidden;
-        white-space: nowrap;
-        color: hsl(var(--km-colour-secondary));
-        user-select: none;
-        pointer-events: none;
-        animation:
-            km-guess-in var(--km-motion-fade) var(--km-ease-smooth)
-                var(--km-delay) both paused,
-            km-guess-out var(--km-motion-fade) var(--km-ease-smooth)
-                var(--km-fix) forwards paused;
-    }
-
-    & p:first-child::after,
-    & p.attribution {
-        transition-property: opacity;
-        transition-duration: var(--km-motion-enter);
-        transition-timing-function: var(--km-ease-smooth);
-        transition-delay: var(--km-transcript-total);
-    }
-
-    &:not(.km-transcript--visible) {
-        & .km-transcript__word {
+        & :is(.km-epigraph__word, p.attribution) {
             opacity: 0;
-            filter: blur(3px);
-            color: hsl(var(--km-colour-secondary));
+            filter: blur(7px);
+            animation-duration: var(--km-epigraph-focus);
+            animation-timing-function: ease-in-out;
+            animation-fill-mode: both;
         }
 
-        & p:first-child::after,
+        & .km-epigraph__word {
+            animation-delay: calc(var(--km-word) * var(--km-epigraph-step));
+        }
+
         & p.attribution {
-            opacity: 0;
+            animation-delay: calc(
+                (var(--km-words) - 1) * var(--km-epigraph-step)
+                    + var(--km-epigraph-focus) + var(--km-epigraph-rest)
+            );
+        }
+
+        &.km-epigraph--visible :is(.km-epigraph__word, p.attribution) {
+            animation-name: km-epigraph-focus;
         }
     }
-
-    &.km-transcript--visible .km-transcript__guess {
-        animation-play-state: running;
-    }
 }
 
-@keyframes km-guess-in {
+@keyframes km-epigraph-focus {
     from {
         opacity: 0;
-        filter: blur(3px);
+        filter: blur(7px);
     }
 
     to {
-        opacity: 0.55;
+        opacity: 1;
         filter: blur(0);
-    }
-}
-
-@keyframes km-guess-out {
-    from {
-        opacity: 0.55;
-        filter: blur(0);
-    }
-
-    to {
-        opacity: 0;
-        filter: blur(3px);
     }
 }
 

@@ -16,7 +16,7 @@
         initTickers,
         initTurns,
         initInkReveal,
-        initTranscripts,
+        initEpigraphs,
         initPageReveal,
         initBylineBackdrop,
     });
