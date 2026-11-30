@@ -100,24 +100,19 @@
         font-size: var(--km-font-size-down-2);
         --km-tracking: var(--km-tracking-small);
         color: hsl(var(--km-colour-nav-fg));
-        transition:
-            background-color var(--km-motion-press) var(--km-ease-smooth),
-            color var(--km-motion-press) var(--km-ease-smooth);
+        transition: color var(--km-motion-hover) var(--km-ease-hover);
 
         &.current {
-            background-color: hsl(var(--km-colour-button-dark-bg));
             color: hsl(var(--km-colour-nav-fg-current));
         }
 
         @media (hover: hover) {
             &:hover {
-                background-color: hsl(var(--km-colour-button-dark-bg));
                 color: hsl(var(--km-colour-nav-fg-hover));
             }
         }
 
         &:active {
-            background-color: hsl(var(--km-colour-button-dark-bg-hover));
             color: hsl(var(--km-colour-nav-fg-hover));
         }
 
@@ -162,9 +157,7 @@
         font-size: var(--km-font-size-down-2);
         --km-tracking: var(--km-tracking-small);
         color: hsl(var(--km-colour-nav-fg));
-        transition:
-            background-color var(--km-motion-press) var(--km-ease-smooth),
-            color var(--km-motion-press) var(--km-ease-smooth);
+        transition: color var(--km-motion-hover) var(--km-ease-hover);
     }
 
     &>a {
@@ -181,14 +174,9 @@
     }
 
     &.km-header__nav-group--open .caption-text,
-    &.km-header__nav-group--open>a {
-        background-color: hsl(var(--km-colour-button-dark-bg));
-        color: hsl(var(--km-colour-nav-fg-hover));
-    }
-
+    &.km-header__nav-group--open>a,
     & .caption:active .caption-text,
     &>a:active {
-        background-color: hsl(var(--km-colour-button-dark-bg-hover));
         color: hsl(var(--km-colour-nav-fg-hover));
     }
 

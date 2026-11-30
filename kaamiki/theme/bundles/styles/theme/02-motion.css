@@ -30,12 +30,14 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-motion-glide: calc(150ms / var(--km-motion-speed));
     --km-motion-glide-in: calc(100ms / var(--km-motion-speed));
     --km-motion-glide-out: calc(150ms / var(--km-motion-speed));
+    --km-motion-hover: calc(150ms / var(--km-motion-speed));
     --km-motion-rise: 0.75rem;
     --km-motion-rise-small: 0.375rem;
     --km-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --km-ease-morph-glide: cubic-bezier(0.2, 0.8, 0.3, 1);
     --km-ease-lift: cubic-bezier(0.22, 1, 0.36, 1);
     --km-ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+    --km-ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
