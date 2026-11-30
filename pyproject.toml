@@ -71,7 +71,7 @@ sphinxlint = ["sphinx-lint==1.0.2"]
 ruff = ["ruff==0.17.6"]
 typecheck = [
     "mypy==2.4.1",
-    "types-docutils==0.23.0.20261107",
+    "types-docutils==0.23.0.20261122",
     "types-Pygments==2.21.0.20261122",
     "babel",
     "beautifulsoup4",
