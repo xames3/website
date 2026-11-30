@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 11 November 2026
-.. Last updated on: 28 November 2026
+.. Last updated on: 30 November 2026
 
 :km-page-title: How Kaamiki moves
 :km-page-description: Every animation in Kaamiki, shown working in one
@@ -361,9 +361,9 @@ Marks draw themselves too. A :sharpie:`highlighter` sweeps across the words and
 a :underline:`pencil line <blue>` is drawn beneath them, both as they come into
 view.
 
-A quote is typed out the way it's said, and the words that sound like others
-are corrected a moment later, which is what speech-to-text does. This is the
-line from the :doc:`home page </index>`:
+A quote drifts into focus one word at a time when it scrolls into view. When
+it names who said it, the name follows a beat after the last word lands. This
+is the line from the :doc:`home page </index>`:
 
 .. epigraph::
 
