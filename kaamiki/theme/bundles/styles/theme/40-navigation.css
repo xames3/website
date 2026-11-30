@@ -97,7 +97,8 @@
         align-items: center;
         padding: calc(var(--km-space-1-5) + 1px) calc(var(--km-space-3) + 1px);
         border-radius: var(--km-radius-round);
-        font-size: var(--km-font-size-down-2);
+        font-size: var(--km-font-size-nav);
+        font-weight: var(--km-weight-nav);
         --km-tracking: var(--km-tracking-small);
         color: hsl(var(--km-colour-nav-fg));
         transition: color var(--km-motion-hover) var(--km-ease-hover);
@@ -154,7 +155,8 @@
         gap: var(--km-space-2);
         padding: calc(var(--km-space-1-5) + 1px) calc(var(--km-space-3) + 1px);
         border-radius: var(--km-radius-round);
-        font-size: var(--km-font-size-down-2);
+        font-size: var(--km-font-size-nav);
+        font-weight: var(--km-weight-nav);
         --km-tracking: var(--km-tracking-small);
         color: hsl(var(--km-colour-nav-fg));
         transition: color var(--km-motion-hover) var(--km-ease-hover);
