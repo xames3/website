@@ -4,26 +4,23 @@
         --km-epigraph-step: 180ms;
         --km-epigraph-rest: 300ms;
 
-        & :is(.km-epigraph__word, p.attribution) {
+        & .km-epigraph__word {
             opacity: 0;
             filter: blur(7px);
             animation-duration: var(--km-epigraph-focus);
             animation-timing-function: ease-in-out;
             animation-fill-mode: both;
-        }
-
-        & .km-epigraph__word {
             animation-delay: calc(var(--km-word) * var(--km-epigraph-step));
         }
 
-        & p.attribution {
+        & p.attribution .km-epigraph__word {
             animation-delay: calc(
-                (var(--km-words) - 1) * var(--km-epigraph-step)
+                (var(--km-word) - 1) * var(--km-epigraph-step)
                     + var(--km-epigraph-focus) + var(--km-epigraph-rest)
             );
         }
 
-        &.km-epigraph--visible :is(.km-epigraph__word, p.attribution) {
+        &.km-epigraph--visible .km-epigraph__word {
             animation-name: km-epigraph-focus;
         }
     }

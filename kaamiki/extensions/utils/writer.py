@@ -259,20 +259,6 @@ class translator(base):
             f'{self.km_word}">{text}</span>'
         )
 
-    @staticmethod
-    def attributed(node: nodes.Node) -> bool:
-        """Say whether a node is in the attribution of a quote.
-
-        :param node: The node.
-        :return: `True` when an attribution holds it.
-        """
-        parent = node.parent
-        while parent is not None and not isinstance(parent, nodes.block_quote):
-            if isinstance(parent, nodes.attribution):
-                return True
-            parent = parent.parent
-        return False
-
     @t.override
     def visit_block_quote(self, node: nodes.Element) -> None:
         """Open a block quote, and start the count of epigraph words.
@@ -299,11 +285,11 @@ class translator(base):
         """Write text, with each word of an epigraph in its own span.
 
         :param node: The text. Text that touches the word before it,
-            with no space, is part of that word. Literal text and the
-            attribution stay as Sphinx writes them; a literal is one
-            word.
+            with no space, is part of that word. The words of the
+            attribution follow the words of the quote. Literal text
+            stays as Sphinx writes it, and is one word.
         """
-        if self.km_word is None or self.attributed(node):
+        if self.km_word is None:
             super().visit_Text(node)
             return
         if self.protect_literal_text:
@@ -405,10 +391,10 @@ class translator(base):
             opens in a new tab. Each bullet and numbered list gets
             `km-list`, for the counts of the stylesheet. A numbered
             list that does not start at 1 gets a `counter-reset` in its
-            `style`. An epigraph gets `km-epigraph`, and its
-            attribution gets the number of words of the quote in
-            `--km-words`. The classes of a tag come before the
-            `:class:` of the author.
+            `style`. An epigraph gets `km-epigraph`, and the dash of
+            its attribution is a word, joined to the name after it.
+            The classes of a tag come before the `:class:` of the
+            author.
         :param tagname: The name of the tag.
         :param suffix: What follows the tag.
         :param empty: Whether the tag closes itself.
@@ -430,7 +416,10 @@ class translator(base):
         if isinstance(node, nodes.block_quote) and EPIGRAPH in node["classes"]:
             attributes["class"] = "km-epigraph"
         if isinstance(node, nodes.attribution) and self.km_word is not None:
-            attributes["style"] = f"--km-words: {self.km_word + 1}"
+            self.km_spaced = True
+            if suffix.strip():
+                self.next_word()
+                suffix = self.epigraph_word(suffix)
         if tagname == "ol" and "start" in attributes:
             attributes["style"] = (
                 f"counter-reset: km-list {int(attributes['start']) - 1}"
