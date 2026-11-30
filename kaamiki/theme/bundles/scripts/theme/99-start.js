@@ -6,7 +6,7 @@
         initTickers,
         initTurns,
         initInkReveal,
-        initTranscripts,
+        initEpigraphs,
         initPageReveal,
         initBylineBackdrop,
     } = window.Kaamiki;
@@ -58,7 +58,7 @@
         initTickers,
         initTurns,
         initInkReveal,
-        initTranscripts,
+        initEpigraphs,
         initSearchHighlights,
         initBylineBackdrop,
     ]);

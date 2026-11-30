@@ -4,7 +4,7 @@ Animations Script
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 17 October 2026
-Last updated on: 28 November 2026
+Last updated on: 30 November 2026
 */
 
 (() => {
@@ -109,36 +109,4 @@ Last updated on: 28 November 2026
             transformOrigin: 'top',
         }],
     };
-    const SPEECH_WORD_MS = 170;
-    const SPEECH_CHAR_MS = 14;
-    const SPEECH_COMMA_MS = 260;
-    const SPEECH_STOP_MS = 480;
-    const SPEECH_MAX_MS = 9000;
-    const SPEECH_GAP_WORDS = 5;
-    const SPEECH_FIX_WORDS = 3;
-    const SOUND_ALIKES = new Map(Object.entries({
-        'your': "you're", "you're": 'your', 'their': 'there', 'there': 'their',
-        "they're": 'there', 'to': 'two', 'too': 'to', 'two': 'to',
-        'for': 'four', 'four': 'for', 'no': 'know', 'know': 'no', 'knew': 'new',
-        'new': 'knew', 'write': 'right', 'right': 'write', 'one': 'won',
-        'won': 'one', 'would': 'wood', 'hear': 'here', 'here': 'hear',
-        'by': 'buy', 'buy': 'by', 'be': 'bee', 'see': 'sea', 'sea': 'see',
-        'son': 'sun', 'sun': 'son', 'whole': 'hole', 'hole': 'whole',
-        'weak': 'week', 'week': 'weak', 'peace': 'piece', 'piece': 'peace',
-        'break': 'brake', 'meat': 'meet', 'meet': 'meat', 'which': 'witch',
-        'way': 'weigh', 'wait': 'weight', 'where': 'wear', 'wear': 'where',
-        'weather': 'whether', 'whether': 'weather', 'hour': 'our',
-        'our': 'hour', 'its': "it's", "it's": 'its', 'then': 'than',
-        'than': 'then', 'of': 'off', 'off': 'of', 'are': 'our', 'were': 'where',
-        "we're": 'were', 'said': 'set', 'man': 'men', 'men': 'man',
-        'live': 'leave', 'leave': 'live', 'loved': 'lived', 'lived': 'loved',
-        'if': 'is', 'is': 'if', 'me': 'be', 'like': 'light', 'life': 'live',
-        'walk': 'work', 'work': 'walk', 'calm': 'come', 'storm': 'store',
-        'form': 'from', 'from': 'form', 'through': 'threw', 'threw': 'through',
-        'teach': 'each', 'learn': 'earn', 'master': 'muster', 'want': "won't",
-        'something': 'some thing', 'someone': 'some one', 'will': 'well',
-        'well': 'will', 'mind': 'mine', 'mine': 'mind', 'told': 'toll',
-        'feel': 'fill', 'dream': 'cream', 'time': 'thyme',
-        'forward': 'foreword', 'moving': 'mooing',
-    }));
 
