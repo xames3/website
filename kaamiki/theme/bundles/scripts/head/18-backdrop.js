@@ -38,6 +38,50 @@
         });
     }
 
+    let held = null;
+    let gone = 0;
+
+    function hold() {
+        if (held) return;
+        const found = document.getAnimations().filter((animation) => (
+            animation.effect?.target?.closest?.('.km-backdrop')
+            && animation.playState !== 'idle'
+            && animation.playState !== 'paused'
+        ));
+        held = {
+            at: document.timeline.currentTime,
+            looks: new Map(found.map(({ effect }) => [
+                effect.target,
+                effect.target.style.cssText,
+            ])),
+            starts: found.map((animation) => [animation, animation.startTime]),
+            waiting: [],
+        };
+        found.forEach((animation) => animation.commitStyles());
+        found.forEach((animation) => animation.cancel());
+    }
+
+    function resume() {
+        if (!held) return;
+        const { at, looks, starts, waiting } = held;
+        const lost = document.timeline.currentTime - at;
+        held = null;
+        gone += lost;
+        looks.forEach((look, node) => {
+            node.style.cssText = look;
+        });
+        starts.forEach(([animation, start]) => {
+            if (start === null) animation.play();
+            else animation.startTime = start + lost;
+        });
+        waiting.forEach((then) => then());
+    }
+
+    function after(then) {
+        if (held) held.waiting.push(then);
+        else then();
+    }
+
     function edge(box) {
         const found = document.createElement('div');
         found.className = 'km-backdrop__edge km-backdrop__edge--sharp';
@@ -76,11 +120,17 @@
         ...window.Kaamiki,
         backdrop: {
             EASE,
+            after,
             build,
             decode,
             layer,
             soft,
             edge,
+            get gone() {
+                return gone;
+            },
+            hold,
+            resume,
             timing,
             zoom,
         },

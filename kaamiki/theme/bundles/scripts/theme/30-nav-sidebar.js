@@ -39,6 +39,7 @@
         const show = (next, restore = true, keyed = false) => {
             const inside = sidebar.contains(document.activeElement);
             open = next;
+            window.Kaamiki.backdrop?.[next ? 'hold' : 'resume']();
             document.body.classList.toggle('km-body--locked', next);
             sidebar.classList.toggle('km-sidebar--visible', next);
             toggle.setAttribute('aria-expanded', String(next));
