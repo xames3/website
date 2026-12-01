@@ -223,6 +223,9 @@
         const soon = rafThrottle(update);
         update();
         document.fonts.ready.then(update);
+        engine.calm(() => items.forEach(({ host }) => (
+            host.classList.add('km-fade--live')
+        )));
         window.addEventListener('resize', soon, { passive: true });
         document.addEventListener('km:fold', soon);
         const watch = new ResizeObserver(soon);

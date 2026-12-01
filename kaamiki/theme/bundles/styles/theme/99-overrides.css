@@ -56,6 +56,9 @@
 
 .km-fade {
     --km-fade-size: var(--km-space-8);
+}
+
+.km-fade--live {
     transition:
         --km-fade-start var(--km-motion-press) var(--km-ease-smooth),
         --km-fade-end var(--km-motion-press) var(--km-ease-smooth),
@@ -107,6 +110,10 @@
     width: var(--km-fade-size);
     opacity: 0;
     pointer-events: none;
+}
+
+.km-fade--live.km-fade--code::before,
+.km-fade--live.km-fade--code::after {
     transition: opacity var(--km-motion-fade) var(--km-ease-smooth);
 }
 
