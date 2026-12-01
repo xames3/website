@@ -438,8 +438,10 @@ html:not(.km-document--scripted) .km-sidebar:target {
     padding: var(--km-space-2) var(--km-space-4);
     font-size: var(--km-font-size-down-1);
     text-align: center;
-    color: hsl(var(--km-colour-secondary));
-    background-color: hsl(var(--km-colour-noscript-bg));
+    color: hsl(var(--km-colour-admonition-danger-fg));
+    background:
+        linear-gradient(hsl(var(--km-colour-admonition-danger-bg) / 0.4) 0 0)
+        hsl(var(--km-colour-admonition-base-bg));
 }
 
 @media (width < 20rem) {

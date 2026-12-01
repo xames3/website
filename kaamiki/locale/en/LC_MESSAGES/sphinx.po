@@ -101,7 +101,7 @@ msgstr ""
 msgid "Take me home"
 msgstr ""
 
-msgid "JavaScript is off, so some parts of this site may not work."
+msgid "JavaScript is off, so some parts of Kaamiki may not work."
 msgstr ""
 
 msgid "Toggle navigation menu"
