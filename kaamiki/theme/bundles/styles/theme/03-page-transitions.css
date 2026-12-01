@@ -2,14 +2,14 @@
 Page to page. When a reader follows a link to another page of the site, a
 browser that can (Chrome and Safari today) keeps the old page on screen while
 the new one loads and then hands over to it, one thing at a time and never two
-at once. The old content eases out first, a little way in the direction the
-reader's going. Nothing of the new content shows until it's gone, and then the
-new page plays its own entrance, the one a page plays when it loads, from its
-first frame. The header, the sidebar and the footer don't animate at all,
-they're the same on both pages, and the new page's content isn't pictured by
-the transition: it's the page itself, kept hidden by its entrance until the
-old content has left. A dropdown that's open leaves with the old
-content, on top of it, as it does when it closes.
+at once. The old content goes out of focus first: it blurs as it fades, the way
+a block comes into focus, played back. Nothing of the new content shows until
+it's gone, and then the new page plays its own entrance, the one a page plays
+when it loads, from its first frame. The header, the sidebar and the footer
+don't animate at all, they're the same on both pages, and the new page's
+content isn't pictured by the transition: it's the page itself, kept hidden by
+its entrance until the old content has left. A dropdown that's open leaves with
+the old content, on top of it, as it does when it closes.
 The script in the head marks the page being left (`km-document--leaving`) so
 its content can be pictured. A page reached from the history
 (`data-km-arrival="history"`) skips the transition and shows as it is. The
@@ -34,9 +34,10 @@ its content can be pictured. A page reached from the history
     }
 }
 
-@keyframes km-nav-drift {
+@keyframes km-nav-unfocus {
     to {
-        transform: translateY(calc(var(--km-motion-rise-small) * -1));
+        opacity: 0;
+        filter: blur(var(--km-focus-blur));
     }
 }
 
@@ -189,7 +190,8 @@ its content can be pictured. A page reached from the history
 
     :root:not(.km-document--revealing)::view-transition-old(root) {
         z-index: 1;
-        animation: km-nav-chrome-out var(--km-nav-out) steps(1, end) both;
+        animation: km-nav-chrome-out var(--km-motion-unfocus) steps(1, end)
+            both;
     }
 
     /* A change of colours: the old page stays on top and a hole with a soft
@@ -269,9 +271,8 @@ its content can be pictured. A page reached from the history
     }
 
     ::view-transition-old(km-content) {
-        animation:
-            km-nav-fade var(--km-nav-out) var(--km-ease-smooth) both,
-            km-nav-drift var(--km-nav-out) var(--km-ease-smooth) both;
+        animation: km-nav-unfocus var(--km-motion-unfocus)
+            var(--km-ease-unfocus) both;
         mix-blend-mode: normal;
     }
 
