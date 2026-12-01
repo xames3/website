@@ -216,11 +216,15 @@
     const carried = navigated && !morph && lent?.url === location.href
         && Date.now() - lent.at < CARRY_FRESH_MS ? lent : null;
     let hand = () => {};
+    let paused = () => {};
     if (carried) {
         window.Kaamiki.backdrop.carry = {
             ...carried,
             held: new Promise((resolve) => {
                 hand = resolve;
+            }),
+            lent: new Promise((resolve) => {
+                paused = resolve;
             }),
         };
     }
@@ -268,12 +272,15 @@
 
     function keep(change) {
         const give = hand;
+        const show = paused;
         hand = () => {};
+        paused = () => {};
         change.ready.then(() => {
             const lent = on(LENT);
             const old = on(LEFT);
             const held = lent.length ? lent : old;
             held.forEach((animation) => animation.pause());
+            show(lent);
             Promise.all([
                 Promise.allSettled(held.map((animation) => animation.finished)),
                 left(),
@@ -284,7 +291,10 @@
             if (!lent.length) give(held);
             else Promise.allSettled(old.map((animation) => animation.finished))
                 .then(() => give(held));
-        }, () => give([]));
+        }, () => {
+            show([]);
+            give([]);
+        });
     }
 
     function arrive(change) {
@@ -547,6 +557,7 @@
         if (history && change) change.skipTransition();
         if (history || !change) {
             hand([]);
+            paused([]);
             root.removeAttribute('data-km-morph');
             return release();
         }
