@@ -113,7 +113,7 @@
         }, () => {});
     }
 
-    function settleBackdrop(plan) {
+    function settleBackdrop(plan, rise) {
         const { backdrop } = window.Kaamiki;
         const box = backdrop.build(plan.main);
         const picture = backdrop.layer(backdrop.soft(box), plan.urls[0]);
@@ -126,7 +126,7 @@
             box.animate({
                 opacity: [0, getComputedStyle(box).opacity],
             }, {
-                duration: engine.paced(BACKDROP_RISE_MS, plan.byline),
+                duration: rise,
                 easing: BACKDROP_BLEND,
                 fill: 'backwards',
             }),
@@ -163,7 +163,30 @@
             return [];
         }
         plan.begun = true;
-        return plan.carried ? crossCarried(plan) : settleBackdrop(plan);
+        if (plan.carried) {
+            afterText(plan, BACKDROP_REST_MS, () => crossCarried(plan));
+            return [];
+        }
+        if (arrival() === 'link') {
+            afterText(plan, 0, () => settleBackdrop(plan, plan.fade));
+            return [];
+        }
+        return settleBackdrop(
+            plan,
+            engine.paced(BACKDROP_RISE_MS, plan.byline),
+        );
+    }
+
+    function afterText(plan, rest, start) {
+        entrance.done.then(() => window.setTimeout(
+            () => window.Kaamiki.backdrop.after(() => {
+                const now = document.timeline.currentTime;
+                start().forEach((animation) => {
+                    animation.startTime = now;
+                });
+            }),
+            engine.paced(rest, plan.byline),
+        ));
     }
 
     function crossCarried(plan) {
@@ -237,14 +260,22 @@
             });
             return;
         }
-        Promise.all([shown, entrance.started]).then(() => {
+        const duration = engine.paced(BACKDROP_LEND_MS, box);
+        const easing = backdrop.EASE;
+        const began = carry.lent.then((lent) => {
+            const now = document.timeline.currentTime;
+            lent.forEach((animation) => {
+                animation.effect.setKeyframes([{ opacity: 1 }, { opacity: 0 }]);
+                animation.effect.updateTiming({ duration, easing });
+                animation.startTime = now;
+            });
+            return lent.length ? now : null;
+        });
+        Promise.all([shown, began]).then(([, at]) => {
             const fade = box.animate({
                 opacity: [getComputedStyle(box).opacity, 0],
-            }, {
-                duration: engine.paced(BACKDROP_LEND_MS, box),
-                easing: backdrop.EASE,
-                fill: 'forwards',
-            });
+            }, { duration, easing, fill: 'forwards' });
+            fade.startTime = at ?? document.timeline.currentTime;
             fade.addEventListener('finish', () => {
                 box.remove();
                 main.classList.remove('km-layout__content--carrying');

@@ -4,7 +4,7 @@ Animations Script
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 17 October 2026
-Last updated on: 30 November 2026
+Last updated on: 02 December 2026
 */
 
 (() => {
@@ -43,7 +43,8 @@ Last updated on: 30 November 2026
     const PLACE_SAVE_MS = 150;
     const HIGHLIGHT_WAIT_MS = 2000;
     const BACKDROP_RISE_MS = 800;
-    const BACKDROP_LEND_MS = 600;
+    const BACKDROP_LEND_MS = 1200;
+    const BACKDROP_REST_MS = 300;
     const BACKDROP_BLEND = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
     const BACKDROP_FADE = [{ opacity: 0 }, { opacity: 1 }];
     const HIDDEN_PARTS = '.km-tabs__panel:not(.km-tabs__panel--current), '

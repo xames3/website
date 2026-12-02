@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 28 October 2026
-.. Last updated on: 29 November 2026
+.. Last updated on: 01 December 2026
 
 :km-page-title: Advanced Kaamiki
 :km-page-description: What a Sphinx author who wants more control needs to
@@ -147,20 +147,24 @@ with other values. ``color-scheme`` follows ``kaamiki.conf.mode``, so it's
             into view.
         * - ``--km-nav-``
           - How a page hands over to the next, with
-            ``kaamiki.conf.motion.page_transitions`` on. ``--km-nav-out`` is
-            how long the old content takes to leave (0.6 of
-            ``--km-motion-fade``), and the old page's header, sidebar and
-            footer stay until it has gone. The new page's text starts to come
-            in as the old content leaves. A backdrop stays through the change:
-            it cross-fades into the next page's backdrop, or fades out behind
-            the new text. A related card that flies into
-            the page grows its title into the page's title, with the part of
-            the site and the date flying with it. Its picture grows into the
-            page's backdrop, or its swirl shrinks to its top-left corner.
-            ``data-km-arrival`` on the root says how the reader came:
-            ``link`` from another page of the site keeps the header and the
-            footer still, and ``history`` (Back or Forward) shows the page as
-            it is.
+            ``kaamiki.conf.motion.page_transitions`` on. The old content goes
+            out of focus over ``--km-motion-unfocus`` (450ms): it blurs to
+            ``--km-focus-blur`` as it fades, on ``--km-ease-unfocus``, and the
+            old page's header, sidebar and footer stay until it has gone. Then
+            the new page's text comes into focus, as it does when a page loads.
+            ``--km-nav-out`` is how long an open dropdown takes to leave (0.6
+            of ``--km-motion-fade``). A backdrop stays through the change. To a
+            page with a backdrop, it holds until the new text is in, rests
+            300ms and cross-fades into the new backdrop. To a page with none,
+            it fades out over 1.2s. A page with a backdrop reached from one
+            with none fades its backdrop in once its text is in. A related card
+            that flies into the page grows its title into the page's title,
+            with the part of the site and the date flying with it. Its picture
+            grows into the page's backdrop, or its swirl shrinks to its
+            top-left corner. ``data-km-arrival`` on the root says how the
+            reader came: ``link`` from another page of the site keeps the
+            header and the footer still, and ``history`` (Back or Forward)
+            shows the page as it is.
         * - ``--km-code-``
           - The padding, line height and caption bar of code blocks.
         * - ``--km-layer-``

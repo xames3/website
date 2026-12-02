@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 22 February 2025
-.. Last updated on: 28 November 2026
+.. Last updated on: 01 December 2026
 
 :km-page-title: Akshay Mestry
 :km-page-description: Stories from what I build, explainers and notes from
@@ -162,7 +162,6 @@ can read the long versions in future blogs.
     :titlesonly:
 
     academia/year-one-of-teaching
-    academia/outcome
 
 .. toctree::
     :caption: Journal

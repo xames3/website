@@ -216,11 +216,15 @@
     const carried = navigated && !morph && lent?.url === location.href
         && Date.now() - lent.at < CARRY_FRESH_MS ? lent : null;
     let hand = () => {};
+    let paused = () => {};
     if (carried) {
         window.Kaamiki.backdrop.carry = {
             ...carried,
             held: new Promise((resolve) => {
                 hand = resolve;
+            }),
+            lent: new Promise((resolve) => {
+                paused = resolve;
             }),
         };
     }
@@ -244,41 +248,53 @@
         });
     }
 
-    function lift() {
-        const found = document.getAnimations();
-        const on = (pseudo) => found.filter((animation) => (
+    function on(pseudo) {
+        return document.getAnimations().filter((animation) => (
             animation.effect?.pseudoElement === pseudo
         ));
+    }
+
+    function left() {
+        return Promise.allSettled(on(CONTENT).map((animation) => (
+            animation.finished
+        )));
+    }
+
+    function lift() {
         if (!on(CONTENT).length) return;
         const easing = getComputedStyle(root)
             .getPropertyValue('--km-ease-smooth').trim();
         on(LEFT).forEach((animation) => animation.effect.updateTiming({
             easing,
         }));
-        release();
+        left().then(release);
     }
 
     function keep(change) {
         const give = hand;
+        const show = paused;
         hand = () => {};
+        paused = () => {};
         change.ready.then(() => {
-            const found = document.getAnimations();
-            const pick = (pseudo) => found.filter((animation) => (
-                animation.effect?.pseudoElement === pseudo
-            ));
-            const lent = pick(LENT);
-            const old = pick(LEFT);
+            const lent = on(LENT);
+            const old = on(LEFT);
             const held = lent.length ? lent : old;
             held.forEach((animation) => animation.pause());
-            Promise.allSettled(held.map((animation) => animation.finished))
-                .then(release);
+            show(lent);
+            Promise.all([
+                Promise.allSettled(held.map((animation) => animation.finished)),
+                left(),
+            ]).then(release);
             window.setTimeout(() => held.forEach((animation) => (
                 animation.finish()
             )), CARRY_CAP_MS);
             if (!lent.length) give(held);
             else Promise.allSettled(old.map((animation) => animation.finished))
                 .then(() => give(held));
-        }, () => give([]));
+        }, () => {
+            show([]);
+            give([]);
+        });
     }
 
     function arrive(change) {
@@ -541,6 +557,7 @@
         if (history && change) change.skipTransition();
         if (history || !change) {
             hand([]);
+            paused([]);
             root.removeAttribute('data-km-morph');
             return release();
         }

@@ -65,13 +65,21 @@
 }
 
 .km-layout__content {
-    container-type: inline-size;
-    position: relative;
-    margin-top: clamp(
+    --km-content-room: calc(var(--km-space-32) * 1.5);
+    --km-content-drop: clamp(
         var(--km-space-20),
         calc(var(--km-space-20) + (100svh - 20rem) * 0.46),
-        calc(var(--km-space-32) * 1.5)
+        var(--km-content-room)
     );
+    container-type: inline-size;
+    position: relative;
+    margin-top: var(--km-content-drop);
+}
+
+@media (width < 768px), (height <= 520px) {
+    .km-layout__content {
+        --km-content-room: calc(var(--km-space-4) * 6.5);
+    }
 }
 
 .km-page {
