@@ -4,7 +4,7 @@ Custom Roles
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 21 February 2025
-Last updated on: 19 November 2026
+Last updated on: 02 December 2026
 
 The custom inline roles of Kaamiki.
 """
@@ -927,9 +927,9 @@ class Roll(Turns):
         - `interval`: The seconds that each word stays, from 2 to 15.
           The default is the `--km-roll-hold` token.
         - `duration`: How long each letter rolls, in `s` or `ms`, from
-          0.1s to 2s. The default is the `--km-motion-state` token.
+          0.1s to 2s. The default is the `--km-motion-roll` token.
         - `stagger`: The wait between two letters, in `s` or `ms`, from
-          0s to 0.5s. The default is the `--km-motion-stagger` token.
+          0s to 0.5s. The default is the `--km-motion-roll-step` token.
         - `class`: More classes for the words.
     """
 

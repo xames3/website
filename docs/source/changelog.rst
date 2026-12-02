@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 02 October 2026
-.. Last updated on: 28 November 2026
+.. Last updated on: 02 December 2026
 
 :km-page-title: Changelog
 :km-page-description: Every Kaamiki release, newest first.
@@ -47,8 +47,10 @@
         - ``release``, which writes an entry like this one, with its date and
           a link to the story behind it. |new|
         - ``:roll:``, a role that rolls a word into the next one while it's on
-          screen, at its own pace with ``:interval:``, ``:duration:`` and
-          ``:stagger:``. |new|
+          screen. Each letter folds away and the new one stands up in its
+          place, blurred while it turns, and the words after it glide to make
+          room from the start. It keeps its own pace with ``:interval:``,
+          ``:duration:`` and ``:stagger:``. |new|
         - ``:typewrite:``, a role that types its words one key at a time,
           slips now and then and deletes them again. A reader without scripts
           gets them as a list. |new|

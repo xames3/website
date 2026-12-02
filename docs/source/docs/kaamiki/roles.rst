@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 19 October 2026
-.. Last updated on: 28 November 2026
+.. Last updated on: 02 December 2026
 
 :km-page-title: Kaamiki roles
 :km-page-description: The inline roles Kaamiki adds for links, motion, colour,
@@ -108,11 +108,12 @@ roll
 The text lists the words, split by ``|``. The first is what the page, its
 search and a reader without scripts get. In the page the rest take its place
 one by one while the words are on screen and keep doing it, in the font, size
-and colour of the text around them. Every letter of the old word rolls over to
-the letter of the new one, one after another from the left, the way the
-greeting on the home page does, and the rest of the sentence glides to where it
-sits next. A reader whose system asks for less motion gets the first word and
-nothing moves:
+and colour of the text around them. Every letter of the old word folds away
+and the letter of the new one stands up in its place a moment later, one after
+another from the left, the way the greeting on the home page does. A letter
+blurs as it turns and is sharp at rest. The rest of the sentence glides to
+where it sits next. A reader whose system asks for less motion gets the first
+word and nothing moves:
 
 Rebuilding NumPy to :roll:`understand|learn|rebuild` it.
 
@@ -120,9 +121,10 @@ Rebuilding NumPy to :roll:`understand|learn|rebuild` it.
 
     Rebuilding NumPy to :roll:`understand|learn|rebuild` it.
 
-A longer or a shorter word lets the extra letters roll in from or out to
-nothing, and the words after it glide along on a spring. Press the accordion
-and wait for the words:
+A longer word lets the extra letters roll in from nothing, and the words after
+it glide along on a spring. A shorter word folds its extra letters away
+first, so the words after it can glide in from the moment the roll starts.
+Press the accordion and wait for the words:
 
 .. accordion:: Words of different lengths
 

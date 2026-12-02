@@ -59,15 +59,16 @@ Last updated on: 02 December 2026
     const SWEEP_IN_START = 0.4;
     const SWEEP_RESIZE_LAG_SHARE = 0.25;
     const SWEEP_RESIZE_SHARE = 0.5;
-    const ROLL_SPREAD_SHARE = 1;
     const ROLL_GLIDE_SHARE = 0.75;
-    const ROLL_CLEAR_SHARE = 0.7;
     const ROLL_APPEAR_SHARE = 0.25;
     const ROLL_QUICK_SHARE = 0.3;
     const ROLL_OVERLAP_EM = 0.12;
     const ROLL_FRAME_MS = 1000 / 60;
     const ROLL_GLIDE_END_PX = 1.5;
     const ROLL_GLIDE_MIN_X = 2.5;
+    const ROLL_EASE = 'cubic-bezier(0.42, 0, 1, 1)';
+    const ROLL_SHIFT_EASE = 'cubic-bezier(0.8, 0, 0.4, 1)';
+    const ROLL_BLUR_LINE = 0.12;
     const ROLL_WHOLE = new RegExp(
         '[\\p{Script=Arabic}\\p{Script=Syriac}\\p{Script=Mongolian}'
         + '\\p{Script=Nko}\\p{Script=Devanagari}\\p{Script=Bengali}'

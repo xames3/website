@@ -94,24 +94,26 @@
         const held = ghost.getBoundingClientRect().width;
         stage.style.marginRight = '';
         stage.style.setProperty('--km-roll-edge', `${edge}px`);
-        const settle = ownMs(field, 'kmDuration', engine.ms('state', field));
+        const settle = ownMs(field, 'kmDuration', engine.ms('roll', field));
+        const gap = engine.ms('roll-gap', field);
         const count = Math.max(was.letters.length, now.letters.length);
         const together = was.whole || now.whole;
         const step = count > 1 && !together
-            ? Math.min(
-                ownMs(field, 'kmStagger', engine.ms('stagger', field)),
-                (settle * ROLL_SPREAD_SHARE) / (count - 1),
-            )
+            ? ownMs(field, 'kmStagger', engine.ms('roll-step', field))
             : 0;
-        const reach = ROLL_OVERLAP_EM * parseFloat(
-            getComputedStyle(field).fontSize,
-        );
-        const easing = getCssVar('--km-ease-smooth');
-        const turn = (angle) => (
-            `translateZ(${-edge / 2}px) rotateX(${angle}deg)`
-        );
+        const style = getComputedStyle(field);
+        const reach = ROLL_OVERLAP_EM * parseFloat(style.fontSize);
+        const most = ROLL_BLUR_LINE * (parseFloat(style.lineHeight) || edge);
+        const sharp = 'blur(0px)';
+        const soft = `blur(${most.toFixed(3)}px)`;
+        const flat = { transform: 'rotateX(0deg)', filter: sharp };
+        const folded = { transform: 'rotateX(90deg)', filter: soft };
         const rolls = [];
-        let clear = 0;
+        const fold = (face, frames, delay) => rolls.push(face.animate(
+            frames,
+            { duration: settle, delay, easing: ROLL_EASE, fill: 'both' },
+        ));
+        let shrinks = false;
         let room = Infinity;
         const slots = document.createDocumentFragment();
         for (let i = 0; i < count; i += 1) {
@@ -126,40 +128,27 @@
             slot.className = 'km-roll__slot';
             slot.style.left = `${left}px`;
             slot.style.width = `${right - left}px`;
-            const cube = document.createElement('span');
-            cube.className = 'km-roll__cube';
-            const timing = {
-                duration: settle,
-                delay: i * step,
-                easing,
-                fill: 'both',
-            };
+            const start = i * step;
+            const leaves = Boolean(old)
+                && old.x + old.width > now.width + reach;
+            shrinks ||= leaves;
             if (old) {
-                const front = rollFace('front', was.parts[i], old, left);
-                cube.append(front);
-                if (old.x + old.width > now.width + reach) {
-                    clear = Math.max(
-                        clear,
-                        timing.delay + settle * ROLL_CLEAR_SHARE,
-                    );
-                }
+                const going = rollFace('front', was.parts[i], old, left);
+                slot.append(going);
+                fold(going, [flat, folded], leaves ? 0 : start);
             }
             if (fresh) {
-                const back = rollFace('back', now.parts[i], fresh, left);
-                cube.append(back);
+                const coming = rollFace('back', now.parts[i], fresh, left);
+                slot.append(coming);
+                fold(coming, [folded, flat], start + gap);
                 if (fresh.x + fresh.width > was.width + reach) {
                     room = Math.min(
                         room,
-                        timing.delay + settle * ROLL_APPEAR_SHARE,
+                        start + gap + settle * ROLL_APPEAR_SHARE,
                     );
                 }
             }
-            slot.append(cube);
             slots.append(slot);
-            rolls.push(cube.animate(
-                [{ transform: turn(0) }, { transform: turn(90) }],
-                timing,
-            ));
         }
         stage.prepend(slots);
         const front = stage.querySelector('.km-roll__face--front');
@@ -178,12 +167,17 @@
                 { marginRight: `${was.width - held}px` },
                 { marginRight: `${now.width - held}px` },
             ],
-            {
-                duration: travel,
-                delay: clear,
-                easing: glideEasing(now.width - was.width, travel),
-                fill: 'both',
-            },
+            shrinks
+                ? {
+                    duration: settle + gap,
+                    easing: ROLL_SHIFT_EASE,
+                    fill: 'both',
+                }
+                : {
+                    duration: travel,
+                    easing: glideEasing(now.width - was.width, travel),
+                    fill: 'both',
+                },
         );
         rolls.push(glide);
         const finish = () => rolls.forEach((roll) => roll.finish());
