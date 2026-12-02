@@ -211,7 +211,9 @@
         }
     }
 
-    & :is(ul:not(.search), ol):where(:not(.km-list), .km-release__body *) {
+    & :is(ul:not(.search, .km-release__list), ol):where(
+        :not(.km-list), .km-release__body *
+    ) {
         margin-top: var(--km-space-6);
         margin-left: var(--km-space-6);
         list-style-type: disc;

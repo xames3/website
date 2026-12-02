@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 19 October 2026
-.. Last updated on: 28 November 2026
+.. Last updated on: 02 December 2026
 
 :km-page-title: Kaamiki settings
 :km-page-description: Every setting Kaamiki reads, grouped by what you want to
@@ -318,7 +318,8 @@ included.
             ``same-origin`` or ``strict-origin-when-cross-origin``.
         * - ``kaamiki.conf.release.kinds``
           - A list of lowercase names, like ``["security"]``, that are all
-            different.
+            different, or a dict of lowercase names and the solid Font Awesome
+            Free icon of each, like ``{"security": "shield-halved"}``.
         * - ``kaamiki.conf.links.internal_hosts``,
             ``kaamiki.conf.embed.iframe_hosts``
           - A list of plain host names, like ``example.com``, that are all
@@ -1049,8 +1050,9 @@ Releases.
           - ``[]``
           - The groups of your own for a release's notes. Kaamiki knows
             *Added*, *Changed*, *Deprecated*, *Fixed* and *Removed*. This is
-            where you add more, like ``["security"]``. One of the five Kaamiki
-            knows stops the build.
+            where you add more, like ``["security"]``, each with a
+            ``circle-dot`` icon, or ``{"security": "shield-halved"}`` to pick
+            each icon. One of the five Kaamiki knows stops the build.
 
 With the default format the version is the date, so this release needs nothing
 else:

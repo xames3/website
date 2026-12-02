@@ -4,7 +4,7 @@ Release Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 30 September 2026
-Last updated on: 16 November 2026
+Last updated on: 02 December 2026
 
 A `release` directive that writes one entry of a changelog::
 
@@ -28,7 +28,11 @@ accordion, a tab, a block, a column, a list or a note.
 The definition lists in the content are the groups of changes. Each
 term is `Added`, `Changed`, `Deprecated`, `Fixed`, `Removed`, or a
 group in `kaamiki.conf.release.kinds` of the site. A list can be
-anywhere in the content, and a list in a group does not change.
+anywhere in the content, and a list in a group does not change. The
+groups of a list become one list, in the order written. Each change
+starts with the solid Font Awesome Free icon of its group, so a site
+with or without a kit draws it. `:shuffle:` mixes the changes and
+puts the name of the group at the end of each.
 `kaamiki.conf.release.version_fmt` tells how a version writes its
 date, and the default is `%Y.%m.%d`. A version that does not use it,
 without a `:date:`, shows no date.
@@ -37,11 +41,13 @@ without a `:date:`, shows no date.
 from __future__ import annotations
 
 import functools
+import random
 import re
 import typing as t
 from datetime import datetime as dt
 
 import docutils.nodes as nodes
+import docutils.parsers.rst as rst
 from sphinx import addnodes
 from sphinx.locale import _
 
@@ -69,6 +75,8 @@ from kaamiki.extensions.utils.checks import location
 from kaamiki.extensions.utils.dates import within
 
 if t.TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from sphinx.application import Sphinx
     from sphinx.environment import BuildEnvironment
     from sphinx.writers.html import HTMLTranslator
@@ -79,6 +87,14 @@ NOTES: t.Final[str] = "km-release__notes"
 VERSION: t.Final[re.Pattern[str]] = re.compile(
     r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}"
 )
+KINDS: t.Final[dict[str, str]] = {
+    "added": "star",
+    "changed": "bolt",
+    "deprecated": "hourglass-end",
+    "fixed": "wrench",
+    "removed": "trash",
+}
+OWN_KIND: t.Final[str] = "circle-dot"
 WANTED: t.Final[str] = (
     "a version of up to 64 letters, numbers and ._+- that starts with a"
     " letter or a number"
@@ -117,6 +133,9 @@ class Release(KaamikiDirective, motion=True):
           `2026-10-05`. It has priority over the version.
         - `target`: The release on a different site, as a GitHub
           release. Its link is next to the article.
+        - `shuffle`: Mix the changes of all groups, in an order that
+          the version sets, and put the name of the group at the
+          end of each change.
         - `speed`: The speed of its motion, relative to the site,
           one of `0.25`, `0.5`, `0.75`, `1`, `1.5`, `2`, `3` or
           `4`. `2` is two times as fast.
@@ -136,9 +155,13 @@ class Release(KaamikiDirective, motion=True):
     )
     date = Option(checks.text)
     target = Option(checks.link)
+    shuffle = Option(rst.directives.flag)
 
     class Node(nodes.Element):
         """The date and the version of the release."""
+
+    class Tag(nodes.inline):
+        """The name of the group at the end of a mixed change."""
 
     @classmethod
     def made(cls, node: nodes.Node | None) -> bool:
@@ -219,7 +242,7 @@ class Release(KaamikiDirective, motion=True):
         more = self.more()
         if more is not None:
             body.insert(1, more)
-        self.label(body)
+        self.merge(body, version)
         return [section, *messages]
 
     def released(self, version: str) -> dt | None:
@@ -273,23 +296,27 @@ class Release(KaamikiDirective, motion=True):
         )
         return title, messages
 
-    def label(self, body: nodes.container) -> None:
-        """Mark the groups of the notes of a release.
+    def merge(self, body: nodes.container, version: str) -> None:
+        """Make each group of changes of a release into one list.
 
         :param body: The parsed content of the release, changed in
-            place. Each term in a definition list of the release gets
-            `km-release__kind`, but not a list in a different list. A
-            term in the language of the site is compared with the
+            place. Each definition list of the release becomes one
+            `km-release__list`, but not a list in a different list.
+            A term in the language of the site is compared with the
             translation of each name. A group in
             `kaamiki.conf.release.kinds` is also correct. The names are
             translated here and not at import, because the words of
             Kaamiki join the catalogue of Sphinx only after setup.
+        :param version: The version, which sets the order of
+            `:shuffle:`.
         """
-        own = {
-            str(key).strip().lower()
-            for key in values(self.config).release.kinds
-        }
-        kinds = {
+        given = values(self.config).release.kinds
+        own: Mapping[str, str] = (
+            given
+            if isinstance(given, dict)
+            else dict.fromkeys(given, OWN_KIND)
+        )
+        words = {
             "added": str(_("Added")),
             "changed": str(_("Changed")),
             "deprecated": str(_("Deprecated")),
@@ -304,23 +331,93 @@ class Release(KaamikiDirective, motion=True):
                 host = host.parent if host is not None else body
             if host is not body:
                 continue
-            changes["classes"].append("km-release__changes")
+            merged = nodes.bullet_list(classes=["km-release__list"])
             for item in changes.children:
                 term = item.next_node(nodes.term)
                 if term is None:
                     continue
-                said = term.astext().strip().lower()
-                known = any(
-                    said in {key, word.lower()} for key, word in kinds.items()
-                )
-                if not known and said not in own:
-                    names = list(kinds.values())
-                    self.fail(
-                        f"expected a group of {', '.join(names[:-1])} or"
-                        f" {names[-1]}, or one in kaamiki.conf.release.kinds,"
-                        f" got {term.astext()!r}"
+                kind = self.kind(term, words, own)
+                icon = KINDS.get(kind) or own[kind]
+                for part in self.parts(item.next_node(nodes.definition)):
+                    merged += self.change(
+                        part, term.astext().strip(), kind, icon
                     )
-                term["classes"].append("km-release__kind")
+            if self.shuffle:
+                mixed = list(merged.children)
+                random.Random(version).shuffle(mixed)
+                merged.children = []
+                merged.extend(mixed)
+            changes.replace_self(merged)
+
+    def kind(
+        self,
+        term: nodes.term,
+        words: Mapping[str, str],
+        own: Mapping[str, str],
+    ) -> str:
+        """Find the group that a term names.
+
+        :param term: The term of the group.
+        :param words: Each group of Kaamiki and its translated name.
+        :param own: Each group of the site and its icon.
+        :return: The name of the group, in lowercase.
+        :raises rst.DirectiveError: When the term is not a group.
+        """
+        said = term.astext().strip().lower()
+        for key, word in words.items():
+            if said in {key, word.lower()}:
+                return key
+        if said not in own:
+            names = list(words.values())
+            self.fail(
+                f"expected a group of {', '.join(names[:-1])} or {names[-1]},"
+                f" or one in kaamiki.conf.release.kinds, got"
+                f" {term.astext()!r}"
+            )
+        return said
+
+    @staticmethod
+    def parts(definition: nodes.definition | None) -> list[list[nodes.Node]]:
+        """Find the changes of a group.
+
+        :param definition: The content of the group.
+        :return: The content of each item of a bullet list, and each
+            other part of the group alone.
+        """
+        found: list[list[nodes.Node]] = []
+        for child in definition.children if definition else []:
+            if isinstance(child, nodes.bullet_list):
+                found.extend(list(each.children) for each in child.children)
+            else:
+                found.append([child])
+        return found
+
+    def change(
+        self, part: list[nodes.Node], term: str, kind: str, icon: str
+    ) -> nodes.list_item:
+        """Make one change of the list, with its icon first.
+
+        :param part: The content of the change.
+        :param term: The name of the group, as written.
+        :param kind: The name of the group, in lowercase.
+        :param icon: The solid Font Awesome Free icon of the group.
+        :return: The item. With `:shuffle:`, the name of the group is
+            at its end too, hidden from screen readers, because the
+            icon already tells them.
+        """
+        sign = nodes.inline("", "", classes=["km-release__sign"])
+        sign += glyph("", "", classes=["fa-solid", f"fa-{icon}"])
+        sign += nodes.inline("", f"{term}: ", classes=["km-sr-only"])
+        text = nodes.container("", *part, classes=["km-release__text"])
+        item = nodes.list_item(
+            "",
+            sign,
+            text,
+            classes=["km-release__change", f"km-release__change--{kind}"],
+        )
+        if self.shuffle:
+            item += self.Tag("", term.lower(), classes=["km-release__tag"])
+        return item
 
     def more(self) -> nodes.paragraph | None:
         """Link the article and the release on a different site.
@@ -381,6 +478,20 @@ def visit(self: HTMLTranslator, node: Release.Node) -> None:
         dated(dt.fromisoformat(iso), self.builder.config) if iso else ""
     )
     self.body.append(render(template, optional=optional(node), **attributes))
+
+
+@html.opens(Release.Tag)
+def visit_tag(self: HTMLTranslator, node: Release.Tag) -> None:
+    """Open the name of the group, hidden from screen readers.
+
+    :param self: The HTML translator, whose body this appends to.
+    :param node: The name of the group.
+    """
+    attributes: dict[str, t.Any] = {"aria-hidden": "true"}
+    self.body.append(self.starttag(node, "span", "", **attributes))
+
+
+html.closes(Release.Tag, "</span>")
 
 
 def ensure_versions(env: BuildEnvironment) -> dict[str, dict[str, str]]:

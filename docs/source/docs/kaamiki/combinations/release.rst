@@ -1,10 +1,10 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 30 October 2026
-.. Last updated on: 28 November 2026
+.. Last updated on: 02 December 2026
 
 :km-page-title: Releases, everywhere
 :km-page-description: Every option of the release directive on and off, with
-    every group and with icons and roles.
+    every group, mixed or in order, and with icons and roles.
 :km-page-type: article
 :km-header-subheader: Every way to write a changelog entry
 :km-feedback-title: Did I miss a way to combine them?
@@ -334,7 +334,8 @@ Every group.
 -------------------------------------------------------------------------------
 
 The terms of the definition list name the groups. Kaamiki knows *Added*,
-*Changed*, *Deprecated*, *Fixed* and *Removed*:
+*Changed*, *Deprecated*, *Fixed* and *Removed*, and writes them as one list
+with the group's icon in front of each change:
 
 .. release:: All five groups
     :version: demo-release-11
@@ -365,6 +366,51 @@ The terms of the definition list name the groups. Kaamiki knows *Added*,
 
         Added
             - A new thing
+
+        Changed
+            - A better thing
+
+        Deprecated
+            - A thing going away
+
+        Fixed
+            - An old thing
+
+        Removed
+            - A gone thing
+
+Every group, mixed with ``:shuffle:``, each change with its group's name at
+its end.
+
+.. release:: All five groups, mixed
+    :version: demo-release-11-mixed
+    :shuffle:
+
+    Added
+        - A new thing
+        - Another new thing
+
+    Changed
+        - A better thing
+
+    Deprecated
+        - A thing going away
+
+    Fixed
+        - An old thing
+
+    Removed
+        - A gone thing
+
+.. code-block:: rst
+
+    .. release:: All five groups, mixed
+        :version: demo-release-11-mixed
+        :shuffle:
+
+        Added
+            - A new thing
+            - Another new thing
 
         Changed
             - A better thing

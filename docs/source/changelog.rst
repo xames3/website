@@ -45,7 +45,9 @@
         - ``accordion``, ``tabs``, ``columns`` and ``block``, which are
           Kaamiki's own. |new|
         - ``release``, which writes an entry like this one, with its date and
-          a link to the story behind it. |new|
+          a link to the story behind it. Its changes are one list, each with
+          the icon of its group, and ``:shuffle:`` mixes them with the group's
+          name at the end of each. |new|
         - ``:roll:``, a role that rolls a word into the next one while it's on
           screen. Each letter folds away and the new one stands up in its
           place, blurred while it turns, and the words after it glide to make
