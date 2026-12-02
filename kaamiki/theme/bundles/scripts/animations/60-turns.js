@@ -68,6 +68,46 @@
         );
     }
 
+    const ROLL_BLUR = (() => {
+        const [x1, y1, x2, y2] = ROLL_EASE;
+        const along = (u, a, b) => (
+            3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3
+        );
+        const slope = (u, a, b) => (
+            3 * a * (1 - u) ** 2 + 6 * (b - a) * u * (1 - u)
+            + 3 * (1 - b) * u * u
+        );
+        const speed = (x) => {
+            let low = 0;
+            let high = 1;
+            for (let i = 0; i < 30; i += 1) {
+                const middle = (low + high) / 2;
+                if (along(middle, x1, x2) < x) low = middle;
+                else high = middle;
+            }
+            return slope(high, y1, y2) / slope(high, x1, x2);
+        };
+        const top = speed(0);
+        const points = [{ offset: 0, share: 0 }];
+        for (let i = 0; i <= ROLL_BLUR_STEPS; i += 1) {
+            const offset = 0.004 + 0.996 * (i / ROLL_BLUR_STEPS) ** 2;
+            points.push({
+                offset,
+                share: i === ROLL_BLUR_STEPS
+                    ? 0
+                    : (speed(offset) / top) ** ROLL_BLUR_SHAPE,
+            });
+        }
+        return points;
+    })();
+
+    function blurFrames(most) {
+        return ROLL_BLUR.map(({ offset, share }) => ({
+            offset,
+            filter: `blur(${(share * most).toFixed(3)}px)`,
+        }));
+    }
+
     function ownMs(field, name, token) {
         return name in field.dataset
             ? engine.paced(Number(field.dataset[name]), field)
@@ -94,19 +134,19 @@
         const held = ghost.getBoundingClientRect().width;
         stage.style.marginRight = '';
         stage.style.setProperty('--km-roll-edge', `${edge}px`);
-        const settle = ownMs(field, 'kmDuration', engine.ms('state', field));
+        const settle = ownMs(field, 'kmDuration', engine.ms('roll', field));
         const count = Math.max(was.letters.length, now.letters.length);
         const together = was.whole || now.whole;
         const step = count > 1 && !together
             ? Math.min(
-                ownMs(field, 'kmStagger', engine.ms('stagger', field)),
+                ownMs(field, 'kmStagger', engine.ms('roll-step', field)),
                 (settle * ROLL_SPREAD_SHARE) / (count - 1),
             )
             : 0;
-        const reach = ROLL_OVERLAP_EM * parseFloat(
-            getComputedStyle(field).fontSize,
-        );
-        const easing = getCssVar('--km-ease-smooth');
+        const style = getComputedStyle(field);
+        const reach = ROLL_OVERLAP_EM * parseFloat(style.fontSize);
+        const most = ROLL_BLUR_LINE * (parseFloat(style.lineHeight) || edge);
+        const easing = `cubic-bezier(${ROLL_EASE.join(', ')})`;
         const turn = (angle) => (
             `translateZ(${-edge / 2}px) rotateX(${angle}deg)`
         );
@@ -154,6 +194,10 @@
                     );
                 }
             }
+            cube.childNodes.forEach((face) => rolls.push(face.animate(
+                blurFrames(most),
+                { ...timing, easing: 'linear' },
+            )));
             slot.append(cube);
             slots.append(slot);
             rolls.push(cube.animate(

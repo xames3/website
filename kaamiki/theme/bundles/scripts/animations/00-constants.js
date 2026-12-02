@@ -68,6 +68,10 @@ Last updated on: 02 December 2026
     const ROLL_FRAME_MS = 1000 / 60;
     const ROLL_GLIDE_END_PX = 1.5;
     const ROLL_GLIDE_MIN_X = 2.5;
+    const ROLL_EASE = [0.22, 1, 0.36, 1];
+    const ROLL_BLUR_LINE = 0.12;
+    const ROLL_BLUR_SHAPE = 0.6;
+    const ROLL_BLUR_STEPS = 24;
     const ROLL_WHOLE = new RegExp(
         '[\\p{Script=Arabic}\\p{Script=Syriac}\\p{Script=Mongolian}'
         + '\\p{Script=Nko}\\p{Script=Devanagari}\\p{Script=Bengali}'

@@ -9,6 +9,8 @@
         '--km-motion-focus',
         '--km-motion-page',
         '--km-motion-stagger',
+        '--km-motion-roll',
+        '--km-motion-roll-step',
         '--km-motion-ambient',
         '--km-motion-rise',
         '--km-motion-rise-small',
