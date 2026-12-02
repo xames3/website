@@ -4,7 +4,7 @@ Theme Settings
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 19 November 2026
+Last updated on: 02 December 2026
 
 The settings of Kaamiki: their schema, their checks, and how a site
 sets them on `kaamiki.conf` or with a `-D`. `WORDS_PER_MINUTE` is 238,
@@ -482,6 +482,36 @@ def site_icons(value: t.Any) -> None:
     table(checks.word(*icons.ROLE_ICONS), role_icon)(value)
 
 
+def free_solid(value: str) -> None:
+    """Check the name of a solid icon of Font Awesome Free.
+
+    :param value: The name without `fa-`, as `shield-halved`.
+    :raises ValueError: When Font Awesome Free has no solid icon of
+        that name.
+    """
+    if value not in icons.FREE_SOLID:
+        near = difflib.get_close_matches(value, sorted(icons.FREE_SOLID), 1)
+        hint = f" Did you mean {near[0]!r}?" if near else ""
+        raise ValueError(
+            "expected the name of a Font Awesome Free solid icon, as"
+            f" 'shield-halved', got {value!r}.{hint}"
+        )
+
+
+def release_kinds(value: t.Any) -> None:
+    """Check the groups of changes that a site adds to a release.
+
+    :param value: A list of names, or a dict of names and the solid
+        Font Awesome Free icon of each.
+    :raises ValueError: For a wrong name or icon.
+    :raises TypeError: For a value of a wrong type.
+    """
+    if isinstance(value, dict):
+        table(lower(checks.slug), string(free_solid))(value)
+        return
+    many(lower(checks.slug))(value)
+
+
 def button(value: t.Any) -> None:
     """Check a header or sidebar button.
 
@@ -881,7 +911,7 @@ class Roles(Settings, prefix=""):
 class Release(Settings):
     """The `kaamiki.conf.release` settings."""
 
-    kinds = Value[list[str]]([], many(lower(checks.slug)), reread=True)
+    kinds = Value[list[str] | dict[str, str]]([], release_kinds, reread=True)
     version_fmt = Value("%Y.%m.%d", text=moment(TIME_DIRECTIVES), reread=True)
 
 
