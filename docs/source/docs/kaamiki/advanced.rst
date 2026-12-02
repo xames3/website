@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 28 October 2026
-.. Last updated on: 01 December 2026
+.. Last updated on: 02 December 2026
 
 :km-page-title: Advanced Kaamiki
 :km-page-description: What a Sphinx author who wants more control needs to
@@ -173,15 +173,17 @@ with other values. ``color-scheme`` follows ``kaamiki.conf.mode``, so it's
           - How tall a folded page is, how it fades and where its button docks.
         * - ``--km-roll-``, ``--km-sweep-``, ``--km-typewrite-``,
             ``--km-ticker-``, ``--km-tooltip-``, ``--km-copy-``
-          - How long the roll role holds a word (4000ms, the roll itself takes
-            ``--km-motion-state`` and each letter starts
-            ``--km-motion-stagger`` after the one before), how long the sweep
-            role rests between phrases (``--km-sweep-hold``, 5500ms), how long
-            a sweep takes (``--km-motion-sweep``) and the colours of its
-            light (``--km-sweep-colours``). How long the typewrite role takes
-            for a key and a deleted letter (``--km-motion-typewrite-key``,
-            120ms, and ``--km-motion-typewrite-delete``, 80ms, over the site's
-            speed), how long a typed word stays (``--km-typewrite-hold``,
+          - How long the roll role holds a word (4000ms, a letter folds over
+            ``--km-motion-roll``, 500ms, each letter starts
+            ``--km-motion-roll-step``, 100ms, after the one before and the new
+            letter starts ``--km-motion-roll-gap``, 200ms, after the old one),
+            how long the sweep role rests between phrases (``--km-sweep-hold``,
+            5500ms), how long a sweep takes (``--km-motion-sweep``) and the
+            colours of its light (``--km-sweep-colours``). How long the
+            typewrite role takes for a key and a deleted letter
+            (``--km-motion-typewrite-key``, 120ms, and
+            ``--km-motion-typewrite-delete``, 80ms, over the site's speed), how
+            long a typed word stays (``--km-typewrite-hold``,
             2000ms), the wait after it's deleted (``--km-typewrite-rest``,
             1000ms) and the cursor's blink (``--km-typewrite-blink``,
             1060ms). How long a ticker counts (``--km-motion-ticker``, 2000ms
