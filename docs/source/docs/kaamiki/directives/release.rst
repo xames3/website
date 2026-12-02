@@ -1,10 +1,11 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 19 October 2026
-.. Last updated on: 28 November 2026
+.. Last updated on: 02 December 2026
 
 :km-page-title: The release directive
 :km-page-description: Write one entry of a changelog with its version, its date
-    and the notes grouped as added, changed, fixed and removed.
+    and its changes in one list, each marked as added, changed, fixed or
+    removed.
 :km-page-type: article
 :km-header-subheader: One entry of a changelog
 :km-feedback-title: Is a release missing something?
@@ -27,7 +28,8 @@
 
 The argument is the title, ``:version:`` is the version and the notes under it
 are a definition list with each term naming a group. Stack as many as you like
-on one page, newest first.
+on one page, newest first. The first one's dot on the timeline is filled, so
+the latest release stands out.
 A release goes directly in a section, not in a ``column`` or any other
 container, and holds no other release. A walkthrough goes on the page, not in
 a release.
@@ -78,7 +80,13 @@ Groups of changes.
 
 The terms of the definition list name the groups. Kaamiki knows *Added*,
 *Changed*, *Deprecated*, *Fixed* and *Removed*, in your site's language too.
-A group is a title and its list, with no icon or colour of its own:
+The groups don't show as titles. Kaamiki writes them as one list, in the order
+you wrote them, and puts the icon of its group in front of each change:
+:fa-icon:solid:`star` added, :fa-icon:solid:`bolt` changed,
+:fa-icon:solid:`hourglass-end` deprecated, :fa-icon:solid:`wrench` fixed and
+:fa-icon:solid:`trash` removed. They're solid Font Awesome Free icons, so they
+look the same with a Pro kit or without one. A screen reader hears the group's
+name before each change:
 
 .. release::
     :version: 1.3.0
@@ -121,13 +129,72 @@ A group is a title and its list, with no icon or colour of its own:
             - A gone thing
 
 A definition list anywhere in the release's content counts, a note's included,
-so an ordinary one there stops the build too. Any other group stops the build
-until you name it in ``kaamiki.conf.release.kinds``, in lowercase. The group is
-still written as you like in the release, so *Security* matches ``"security"``:
+so an ordinary one there stops the build too. A group's list can hold
+paragraphs and lists of its own, and a paragraph in a group without a list is
+one change. Any other group stops the build until you name it in
+``kaamiki.conf.release.kinds``, in lowercase. The group is still written as you
+like in the release, so *Security* matches ``"security"``. A list gives each of
+your groups :fa-icon:solid:`circle-dot`, and a dict gives each one the solid
+Font Awesome Free icon you name:
 
 .. code-block:: python
 
     kaamiki.conf.release.kinds = ["security"]
+    kaamiki.conf.release.kinds = {"security": "shield-halved"}
+
+An icon that Font Awesome Free doesn't draw in solid stops the build and names
+the nearest one it does.
+
+.. _kaamiki-release-shuffle:
+
+-------------------------------------------------------------------------------
+Mix the changes.
+-------------------------------------------------------------------------------
+
+``:shuffle:`` mixes the changes of every group, so the list doesn't read as all
+the added ones, then all the changed ones. Each change then also gets its
+group's name at its end. The version sets the order, so it's the same on every
+build and every visit. On a phone, the name goes under the change:
+
+.. release:: A mixed release
+    :version: 1.2.0
+    :date: 1 October 2026
+    :shuffle:
+
+    Added
+        - A new thing
+        - Another new thing
+
+    Changed
+        - A better thing
+
+    Fixed
+        - An old thing
+        - Another old thing
+
+    Removed
+        - A gone thing
+
+.. code-block:: rst
+
+    .. release:: A mixed release
+        :version: 1.2.0
+        :date: 1 October 2026
+        :shuffle:
+
+        Added
+            - A new thing
+            - Another new thing
+
+        Changed
+            - A better thing
+
+        Fixed
+            - An old thing
+            - Another old thing
+
+        Removed
+            - A gone thing
 
 .. _kaamiki-release-dates:
 
@@ -208,6 +275,9 @@ Every option.
         * - ``:target:``
           - The release elsewhere, such as a GitHub release. It's linked next
             to the article as "View release".
+        * - ``:shuffle:``
+          - Mixes the changes of every group in an order the version sets,
+            with each group's name at the end of its change.
         * - ``:name:``
           - Another name to link to, beside the version, as :ref:`every
             directive takes it <kaamiki-directives-common>`.
