@@ -61,7 +61,6 @@ Last updated on: 02 December 2026
     const SWEEP_RESIZE_SHARE = 0.5;
     const ROLL_SPREAD_SHARE = 1;
     const ROLL_GLIDE_SHARE = 0.75;
-    const ROLL_CLEAR_SHARE = 0.7;
     const ROLL_APPEAR_SHARE = 0.25;
     const ROLL_QUICK_SHARE = 0.3;
     const ROLL_OVERLAP_EM = 0.12;
@@ -69,6 +68,7 @@ Last updated on: 02 December 2026
     const ROLL_GLIDE_END_PX = 1.5;
     const ROLL_GLIDE_MIN_X = 2.5;
     const ROLL_EASE = [0.22, 1, 0.36, 1];
+    const ROLL_SHIFT_EASE = 'cubic-bezier(0.6, 0, 0.4, 1)';
     const ROLL_BLUR_LINE = 0.12;
     const ROLL_BLUR_SHAPE = 0.6;
     const ROLL_BLUR_STEPS = 24;

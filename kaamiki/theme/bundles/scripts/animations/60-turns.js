@@ -151,7 +151,7 @@
             `translateZ(${-edge / 2}px) rotateX(${angle}deg)`
         );
         const rolls = [];
-        let clear = 0;
+        let shrinks = false;
         let room = Infinity;
         const slots = document.createDocumentFragment();
         for (let i = 0; i < count; i += 1) {
@@ -166,44 +166,39 @@
             slot.className = 'km-roll__slot';
             slot.style.left = `${left}px`;
             slot.style.width = `${right - left}px`;
-            const cube = document.createElement('span');
-            cube.className = 'km-roll__cube';
-            const timing = {
-                duration: settle,
-                delay: i * step,
-                easing,
-                fill: 'both',
-            };
-            if (old) {
-                const front = rollFace('front', was.parts[i], old, left);
-                cube.append(front);
-                if (old.x + old.width > now.width + reach) {
-                    clear = Math.max(
-                        clear,
-                        timing.delay + settle * ROLL_CLEAR_SHARE,
-                    );
-                }
+            const start = i * step;
+            const leaves = Boolean(old)
+                && old.x + old.width > now.width + reach;
+            const going = old && rollFace('front', was.parts[i], old, left);
+            const coming = fresh && rollFace('back', now.parts[i], fresh, left);
+            if (fresh && fresh.x + fresh.width > was.width + reach) {
+                room = Math.min(room, start + settle * ROLL_APPEAR_SHARE);
             }
-            if (fresh) {
-                const back = rollFace('back', now.parts[i], fresh, left);
-                cube.append(back);
-                if (fresh.x + fresh.width > was.width + reach) {
-                    room = Math.min(
-                        room,
-                        timing.delay + settle * ROLL_APPEAR_SHARE,
-                    );
-                }
-            }
-            cube.childNodes.forEach((face) => rolls.push(face.animate(
-                blurFrames(most),
-                { ...timing, easing: 'linear' },
-            )));
-            slot.append(cube);
+            shrinks ||= leaves;
+            const cubes = leaves && coming
+                ? [[[going], 0], [[coming], start]]
+                : [[[going, coming].filter(Boolean), leaves ? 0 : start]];
+            cubes.forEach(([faces, delay]) => {
+                const cube = document.createElement('span');
+                cube.className = 'km-roll__cube';
+                cube.append(...faces);
+                const timing = {
+                    duration: settle,
+                    delay,
+                    easing,
+                    fill: 'both',
+                };
+                faces.forEach((face) => rolls.push(face.animate(
+                    blurFrames(most),
+                    { ...timing, easing: 'linear' },
+                )));
+                slot.append(cube);
+                rolls.push(cube.animate(
+                    [{ transform: turn(0) }, { transform: turn(90) }],
+                    timing,
+                ));
+            });
             slots.append(slot);
-            rolls.push(cube.animate(
-                [{ transform: turn(0) }, { transform: turn(90) }],
-                timing,
-            ));
         }
         stage.prepend(slots);
         const front = stage.querySelector('.km-roll__face--front');
@@ -222,12 +217,13 @@
                 { marginRight: `${was.width - held}px` },
                 { marginRight: `${now.width - held}px` },
             ],
-            {
-                duration: travel,
-                delay: clear,
-                easing: glideEasing(now.width - was.width, travel),
-                fill: 'both',
-            },
+            shrinks
+                ? { duration: settle, easing: ROLL_SHIFT_EASE, fill: 'both' }
+                : {
+                    duration: travel,
+                    easing: glideEasing(now.width - was.width, travel),
+                    fill: 'both',
+                },
         );
         rolls.push(glide);
         const finish = () => rolls.forEach((roll) => roll.finish());
