@@ -11,6 +11,7 @@
         '--km-motion-stagger',
         '--km-motion-roll',
         '--km-motion-roll-step',
+        '--km-motion-roll-gap',
         '--km-motion-ambient',
         '--km-motion-rise',
         '--km-motion-rise-small',

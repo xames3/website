@@ -226,14 +226,7 @@
     top: 0;
     margin-left: var(--km-roll-drift, 0);
     height: var(--km-roll-edge);
-    perspective: calc(var(--km-roll-edge) * 4.8);
-}
-
-.km-roll__cube {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    transform: translateZ(calc(var(--km-roll-edge) / -2));
+    perspective: 10000px;
 }
 
 .km-roll__face {
@@ -247,11 +240,12 @@
 }
 
 .km-roll__face--front {
-    transform: translateZ(calc(var(--km-roll-edge) / 2));
+    transform-origin: 50% 25%;
 }
 
 .km-roll__face--back {
-    transform: rotateX(-90deg) translateZ(calc(var(--km-roll-edge) / 2));
+    transform-origin: 50% 100%;
+    transform: rotateX(90deg);
 }
 
 .km-sweep__stage {

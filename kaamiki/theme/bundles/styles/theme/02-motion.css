@@ -20,8 +20,9 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-motion-unfocus: calc(450ms / var(--km-motion-speed));
     --km-motion-page: calc(500ms / var(--km-motion-speed));
     --km-motion-stagger: calc(60ms / var(--km-motion-speed));
-    --km-motion-roll: calc(550ms / var(--km-motion-speed));
-    --km-motion-roll-step: calc(73ms / var(--km-motion-speed));
+    --km-motion-roll: calc(500ms / var(--km-motion-speed));
+    --km-motion-roll-step: calc(100ms / var(--km-motion-speed));
+    --km-motion-roll-gap: calc(200ms / var(--km-motion-speed));
     --km-motion-ambient: calc(1600ms / var(--km-motion-speed));
     --km-motion-swap: calc(600ms / var(--km-motion-speed));
     --km-motion-morph: calc(1200ms / var(--km-motion-speed));
@@ -195,8 +196,9 @@ speed, so none of it applies to them.
         --km-motion-unfocus: calc(450ms / var(--km-motion-speed));
         --km-motion-page: calc(500ms / var(--km-motion-speed));
         --km-motion-stagger: calc(60ms / var(--km-motion-speed));
-        --km-motion-roll: calc(550ms / var(--km-motion-speed));
-        --km-motion-roll-step: calc(73ms / var(--km-motion-speed));
+        --km-motion-roll: calc(500ms / var(--km-motion-speed));
+        --km-motion-roll-step: calc(100ms / var(--km-motion-speed));
+        --km-motion-roll-gap: calc(200ms / var(--km-motion-speed));
         --km-motion-ambient: calc(1600ms / var(--km-motion-speed));
         --km-motion-swap: calc(600ms / var(--km-motion-speed));
         --km-motion-sweep: calc(1900ms / var(--km-motion-speed));

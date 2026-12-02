@@ -68,46 +68,6 @@
         );
     }
 
-    const ROLL_BLUR = (() => {
-        const [x1, y1, x2, y2] = ROLL_EASE;
-        const along = (u, a, b) => (
-            3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3
-        );
-        const slope = (u, a, b) => (
-            3 * a * (1 - u) ** 2 + 6 * (b - a) * u * (1 - u)
-            + 3 * (1 - b) * u * u
-        );
-        const speed = (x) => {
-            let low = 0;
-            let high = 1;
-            for (let i = 0; i < 30; i += 1) {
-                const middle = (low + high) / 2;
-                if (along(middle, x1, x2) < x) low = middle;
-                else high = middle;
-            }
-            return slope(high, y1, y2) / slope(high, x1, x2);
-        };
-        const top = speed(0);
-        const points = [{ offset: 0, share: 0 }];
-        for (let i = 0; i <= ROLL_BLUR_STEPS; i += 1) {
-            const offset = 0.004 + 0.996 * (i / ROLL_BLUR_STEPS) ** 2;
-            points.push({
-                offset,
-                share: i === ROLL_BLUR_STEPS
-                    ? 0
-                    : (speed(offset) / top) ** ROLL_BLUR_SHAPE,
-            });
-        }
-        return points;
-    })();
-
-    function blurFrames(most) {
-        return ROLL_BLUR.map(({ offset, share }) => ({
-            offset,
-            filter: `blur(${(share * most).toFixed(3)}px)`,
-        }));
-    }
-
     function ownMs(field, name, token) {
         return name in field.dataset
             ? engine.paced(Number(field.dataset[name]), field)
@@ -135,22 +95,24 @@
         stage.style.marginRight = '';
         stage.style.setProperty('--km-roll-edge', `${edge}px`);
         const settle = ownMs(field, 'kmDuration', engine.ms('roll', field));
+        const gap = engine.ms('roll-gap', field);
         const count = Math.max(was.letters.length, now.letters.length);
         const together = was.whole || now.whole;
         const step = count > 1 && !together
-            ? Math.min(
-                ownMs(field, 'kmStagger', engine.ms('roll-step', field)),
-                (settle * ROLL_SPREAD_SHARE) / (count - 1),
-            )
+            ? ownMs(field, 'kmStagger', engine.ms('roll-step', field))
             : 0;
         const style = getComputedStyle(field);
         const reach = ROLL_OVERLAP_EM * parseFloat(style.fontSize);
         const most = ROLL_BLUR_LINE * (parseFloat(style.lineHeight) || edge);
-        const easing = `cubic-bezier(${ROLL_EASE.join(', ')})`;
-        const turn = (angle) => (
-            `translateZ(${-edge / 2}px) rotateX(${angle}deg)`
-        );
+        const sharp = 'blur(0px)';
+        const soft = `blur(${most.toFixed(3)}px)`;
+        const flat = { transform: 'rotateX(0deg)', filter: sharp };
+        const folded = { transform: 'rotateX(90deg)', filter: soft };
         const rolls = [];
+        const fold = (face, frames, delay) => rolls.push(face.animate(
+            frames,
+            { duration: settle, delay, easing: ROLL_EASE, fill: 'both' },
+        ));
         let shrinks = false;
         let room = Infinity;
         const slots = document.createDocumentFragment();
@@ -169,35 +131,23 @@
             const start = i * step;
             const leaves = Boolean(old)
                 && old.x + old.width > now.width + reach;
-            const going = old && rollFace('front', was.parts[i], old, left);
-            const coming = fresh && rollFace('back', now.parts[i], fresh, left);
-            if (fresh && fresh.x + fresh.width > was.width + reach) {
-                room = Math.min(room, start + settle * ROLL_APPEAR_SHARE);
-            }
             shrinks ||= leaves;
-            const cubes = leaves && coming
-                ? [[[going], 0], [[coming], start]]
-                : [[[going, coming].filter(Boolean), leaves ? 0 : start]];
-            cubes.forEach(([faces, delay]) => {
-                const cube = document.createElement('span');
-                cube.className = 'km-roll__cube';
-                cube.append(...faces);
-                const timing = {
-                    duration: settle,
-                    delay,
-                    easing,
-                    fill: 'both',
-                };
-                faces.forEach((face) => rolls.push(face.animate(
-                    blurFrames(most),
-                    { ...timing, easing: 'linear' },
-                )));
-                slot.append(cube);
-                rolls.push(cube.animate(
-                    [{ transform: turn(0) }, { transform: turn(90) }],
-                    timing,
-                ));
-            });
+            if (old) {
+                const going = rollFace('front', was.parts[i], old, left);
+                slot.append(going);
+                fold(going, [flat, folded], leaves ? 0 : start);
+            }
+            if (fresh) {
+                const coming = rollFace('back', now.parts[i], fresh, left);
+                slot.append(coming);
+                fold(coming, [folded, flat], start + gap);
+                if (fresh.x + fresh.width > was.width + reach) {
+                    room = Math.min(
+                        room,
+                        start + gap + settle * ROLL_APPEAR_SHARE,
+                    );
+                }
+            }
             slots.append(slot);
         }
         stage.prepend(slots);
@@ -218,7 +168,11 @@
                 { marginRight: `${now.width - held}px` },
             ],
             shrinks
-                ? { duration: settle, easing: ROLL_SHIFT_EASE, fill: 'both' }
+                ? {
+                    duration: settle + gap,
+                    easing: ROLL_SHIFT_EASE,
+                    fill: 'both',
+                }
                 : {
                     duration: travel,
                     easing: glideEasing(now.width - was.width, travel),
