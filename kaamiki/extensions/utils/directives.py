@@ -77,12 +77,9 @@ SPEEDS: t.Final[tuple[str, ...]] = (
     "3",
     "4",
 )
-NO_MOTION: t.Final[dict[str, Callable[[str | None], t.Any]]] = {
-    "no-motion": rst.directives.flag,
-}
 MOTION: t.Final[dict[str, Callable[[str | None], t.Any]]] = {
     "speed": checks.word(*SPEEDS),
-    **NO_MOTION,
+    "no-motion": rst.directives.flag,
 }
 
 
@@ -181,20 +178,6 @@ def worded(
         )
 
 
-def titled(directive: Directive, argument: str) -> str:
-    """Read the title that a directive gets as its argument.
-
-    :param directive: The directive that has the title.
-    :param argument: The title as written.
-    :return: The title, trimmed.
-    :raises rst.DirectiveError: When it is blank or too long.
-    """
-    try:
-        return checks.text(argument)
-    except ValueError as error:
-        raise directive.error(f"{directive.name}: title {error}") from error
-
-
 def document(directive: Directive, name: str, option: str) -> str:
     """Find the document that an option names, as `:doc:` writes it.
 
@@ -262,24 +245,6 @@ def shipped(directive: Directive, value: str, where: str) -> str:
         f"{directive.name}: {where} expected a file in html_static_path or"
         f" html_extra_path, got {value!r}"
     )
-
-
-def named(directive: Directive, node: nodes.Node) -> None:
-    """Give a node the name its `:name:` option asks for, once.
-
-    :param directive: The directive that has the option.
-    :param node: The node to name.
-    :raises rst.DirectiveError: When the page already has the name.
-    """
-    if "name" not in directive.options:
-        return
-    page = directive.state.document
-    name = nodes.fully_normalize_name(directive.options["name"])
-    if name in page.nameids:
-        raise directive.error(
-            f"{directive.name}: :name: {name!r} is on the page already"
-        )
-    rst.Directive.add_name(directive, node)
 
 
 def depart(self: HTMLTranslator, node: nodes.Element) -> None:
@@ -859,8 +824,14 @@ class KaamikiDirective(SphinxDirective):
 
     @property
     def title(self) -> str:
-        """The title, which is the argument, trimmed."""
-        return titled(self, self.arguments[0])
+        """The title, which is the argument, trimmed.
+
+        :raises rst.DirectiveError: When it is blank or too long.
+        """
+        try:
+            return checks.text(self.arguments[0])
+        except ValueError as error:
+            raise self.error(f"{self.name}: title {error}") from error
 
     @property
     def classes(self) -> list[str]:
@@ -970,7 +941,14 @@ class KaamikiDirective(SphinxDirective):
         :param node: The node to name.
         :raises rst.DirectiveError: When the page has the name already.
         """
-        named(self, node)
+        if "name" not in self.options:
+            return
+        name = nodes.fully_normalize_name(self.options["name"])
+        if name in self.state.document.nameids:
+            raise self.error(
+                f"{self.name}: :name: {name!r} is on the page already"
+            )
+        rst.Directive.add_name(self, node)
 
 
 class Player(KaamikiDirective, abstract=True):

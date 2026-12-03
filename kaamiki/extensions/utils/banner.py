@@ -4,7 +4,7 @@ Banner
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 November 2026
-Last updated on: 28 November 2026
+Last updated on: 03 December 2026
 
 The banner of a page: a picture, or a grey swirl with the icon of the
 page. The byline sets it, and the cards of the related pages
@@ -24,7 +24,7 @@ from sphinx.util.osutil import copyfile
 from kaamiki.extensions.utils import checks
 from kaamiki.extensions.utils.hooks import on
 from kaamiki.extensions.utils.icons import Icons
-from kaamiki.extensions.utils.settings import stored
+from kaamiki.extensions.utils.settings import per_page
 from kaamiki.extensions.utils.settings import values
 
 if t.TYPE_CHECKING:
@@ -151,13 +151,7 @@ def title_style(config: Config) -> str | None:
     return str(values(config).byline.icon_style)
 
 
-def banners(env: BuildEnvironment) -> dict[str, Banner]:
-    """Hold the banner of each page that has a byline.
-
-    :param env: The build environment.
-    :return: The banners, by document name.
-    """
-    return stored(env, "banners", {})
+banners: Callable[[BuildEnvironment], dict[str, Banner]] = per_page("banners")
 
 
 def banner(env: BuildEnvironment, docname: str, glyph: str = "") -> Banner:
@@ -188,39 +182,3 @@ def copy_banners(app: Sphinx, exception: Exception | None) -> None:
             target = p.join(app.outdir, FOLDER, found.picture)
             os.makedirs(p.dirname(target), exist_ok=True)
             copyfile(p.join(app.srcdir, found.picture), target)
-
-
-@on("env-purge-doc")
-def forget_banner(app: Sphinx, env: BuildEnvironment, docname: str) -> None:
-    """Forget the banner of a page when it is read again or removed.
-
-    :param app: The Sphinx application instance.
-    :param env: The build environment.
-    :param docname: The page that is read again.
-    """
-    del app
-    banners(env).pop(docname, None)
-
-
-@on("env-merge-info")
-def merge_banners(
-    app: Sphinx,
-    env: BuildEnvironment,
-    docnames: set[str],
-    other: BuildEnvironment,
-) -> None:
-    """Take the banners that a parallel reader found.
-
-    :param app: The Sphinx application instance.
-    :param env: The build environment.
-    :param docnames: The pages that the reader read.
-    :param other: The build environment of the reader.
-    """
-    del app
-    banners(env).update(
-        {
-            name: found
-            for name, found in banners(other).items()
-            if name in docnames
-        }
-    )

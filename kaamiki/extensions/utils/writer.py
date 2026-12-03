@@ -4,7 +4,7 @@ HTML Writer
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 27 September 2026
-Last updated on: 30 November 2026
+Last updated on: 03 December 2026
 
 What Kaamiki changes in the HTML that Sphinx writes, while it writes
 it.
@@ -80,7 +80,6 @@ def copy_button(roles: Mapping[str, str], *classes: str) -> str:
         f'<i class="{roles[key]} km-copy__icon km-copy__icon--{state}"'
         ' aria-hidden="true"></i>'
         for key, state in (("copy", "copy"), ("copied", "done"))
-        if roles[key]
     )
     label = html.escape(str(_("Copy the snippet")))
     return (
@@ -157,12 +156,9 @@ class translator(base):
 
         :param key: The name of the icon in `icons.ROLE_ICONS`.
         :param classes: The classes to put next to those of the icon.
-        :return: The markup of the icon, or nothing when the site set
-            none.
+        :return: The markup of the icon.
         """
         found = Kaamiki.of(self.builder).icons.roles[key]
-        if not found:
-            return ""
         return (
             f'<i class="{" ".join([found, *classes])}" aria-hidden="true"></i>'
         )

@@ -4,7 +4,7 @@ Theme Settings
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 02 December 2026
+Last updated on: 03 December 2026
 
 The settings of Kaamiki: their schema, their checks, and how a site
 sets them on `kaamiki.conf` or with a `-D`. `WORDS_PER_MINUTE` is 238,
@@ -108,9 +108,6 @@ SHOW_MORE_AFTER: t.Final[int] = 5
 RELATED_PAGES: t.Final[int] = 5
 DESCRIPTION_LENGTH: t.Final[int] = 200
 HEADER_LEAD_LENGTH: t.Final[int] = 90
-DROPDOWN_ROWS: t.Final[int] = 3
-HEADER_SUBHEADER_FIELD: t.Final[str] = "km-header-subheader"
-HEADER_NO_SUBHEADER_FIELD: t.Final[str] = "km-header-no-subheader"
 PROJECT: t.Final[dict[str, str]] = {
     "author": "",
     "avatar": "",
@@ -189,6 +186,34 @@ def boolean(value: object) -> None:
         raise TypeError(f"expected True or False, got {value!r}")
 
 
+def ranged(
+    low: float, high: float, kinds: tuple[type, ...], noun: str, shape: str
+) -> Rule:
+    """Make a check for a number from `low` to `high`.
+
+    :param low: The least it may be.
+    :param high: The most it may be.
+    :param kinds: The types that the number may have.
+    :param noun: The number in the message, as `a whole number`.
+    :param shape: How the message writes the value, as `g`.
+    :return: The check.
+    """
+
+    def rule(value: t.Any) -> None:
+        """Check the number.
+
+        :param value: The value to check.
+        """
+        if type(value) not in kinds:
+            raise TypeError(f"expected {noun}, got {value!r}")
+        if not low <= value <= high:
+            raise ValueError(
+                f"expected {low:g} to {high:g}, got {value:{shape}}"
+            )
+
+    return rule
+
+
 def whole(low: float, high: float) -> Rule:
     """Make a check for a whole number from `low` to `high`.
 
@@ -196,18 +221,7 @@ def whole(low: float, high: float) -> Rule:
     :param high: The most it may be.
     :return: The check.
     """
-
-    def rule(value: t.Any) -> None:
-        """Check the whole number.
-
-        :param value: The value to check.
-        """
-        if type(value) is not int:
-            raise TypeError(f"expected a whole number, got {value!r}")
-        if not low <= value <= high:
-            raise ValueError(f"expected {low:g} to {high:g}, got {value}")
-
-    return rule
+    return ranged(low, high, (int,), "a whole number", "")
 
 
 def real(low: float, high: float) -> Rule:
@@ -217,18 +231,7 @@ def real(low: float, high: float) -> Rule:
     :param high: The most it may be.
     :return: The check.
     """
-
-    def rule(value: t.Any) -> None:
-        """Check the number.
-
-        :param value: The value to check.
-        """
-        if type(value) not in (int, float):
-            raise TypeError(f"expected a number, got {value!r}")
-        if not low <= value <= high:
-            raise ValueError(f"expected {low:g} to {high:g}, got {value:g}")
-
-    return rule
+    return ranged(low, high, (int, float), "a number", "g")
 
 
 def string(read: Callable[[str], t.Any]) -> Rule:
@@ -526,17 +529,18 @@ def button(value: t.Any) -> None:
     )(value)
 
 
-def date_format(config: Config) -> str:
+def date_format(config: Config, default: str = DATE_FORMAT) -> str:
     """Find the format of the date comments at the top of a page.
 
     :param config: The Sphinx configuration.
+    :param default: The format when the site sets none.
     :return: `kaamiki.conf.site.last_updated_fmt`, else
-        `html_last_updated_fmt`, else `DATE_FORMAT`.
+        `html_last_updated_fmt`, else `default`.
     """
     return str(
         values(config).site.last_updated_fmt
         or config.html_last_updated_fmt
-        or DATE_FORMAT
+        or default
     )
 
 
@@ -1045,19 +1049,9 @@ class Root(Settings, name=""):
 DEFAULTS: t.Final[dict[str, t.Any]] = {
     key: each.default for key, each in Settings.schema.items()
 }
-GROUPS: t.Final[dict[str, dict[str, str]]] = {
-    name: {each.attr: each.key for each in group.values()}
-    for name, group in Settings.groups.items()
-    if name
-}
-ROOT: t.Final[dict[str, str]] = {each.attr: each.key for each in Root.values()}
 PATHS: t.Final[dict[str, str]] = {
-    **{
-        key: f"{NAME}.conf.{group}.{attr}"
-        for group, members in GROUPS.items()
-        for attr, key in members.items()
-    },
-    **{key: f"{NAME}.conf.{attr}" for attr, key in ROOT.items()},
+    key: Settings.groups[each.group].path(each.attr)
+    for key, each in Settings.schema.items()
 }
 FLAT: t.Final[dict[str, str]] = {
     path.replace(".conf.", "_").replace(".", "_"): key
@@ -1096,6 +1090,37 @@ def stored[V](env: BuildEnvironment, key: str, default: V) -> V:
         the environment, so it stays for the next build.
     """
     held: V = env.__dict__.setdefault(f"km_{key}", default)
+    return held
+
+
+def per_page[V](key: str) -> Callable[[BuildEnvironment], dict[str, V]]:
+    """Make the store of a value that some pages have.
+
+    :param key: The name of the store, without the `km_` prefix.
+    :return: The function that holds the store of an environment, by
+        document name. A page that is read again or removed loses its
+        value, and the values that a parallel reader found are taken.
+    """
+
+    def held(env: BuildEnvironment) -> dict[str, t.Any]:
+        return stored(env, key, {})
+
+    @on("env-purge-doc")
+    def forget(app: Sphinx, env: BuildEnvironment, docname: str) -> None:
+        del app
+        held(env).pop(docname, None)
+
+    @on("env-merge-info")
+    def merge(
+        app: Sphinx,
+        env: BuildEnvironment,
+        docnames: set[str],
+        other: BuildEnvironment,
+    ) -> None:
+        del app
+        found = held(other)
+        held(env).update({_: found[_] for _ in found if _ in docnames})
+
     return held
 
 

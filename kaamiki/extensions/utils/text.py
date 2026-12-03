@@ -4,7 +4,7 @@ Text Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 18 November 2026
+Last updated on: 03 December 2026
 
 The helpers that flatten, tidy and shorten text, give a level to the
 captions of a table of contents and write the groups of the header
@@ -21,6 +21,7 @@ CAPTION: t.Final[re.Pattern[str]] = re.compile(
     r'(<p class="caption") role="heading">'
 )
 TAG_RE: t.Final[re.Pattern[str]] = re.compile(r"</?[A-Za-z][^<>]*>")
+DROPDOWN_ROWS: t.Final[int] = 3
 CLASS: t.Final[re.Pattern[str]] = re.compile(r'class="([^"]*)"')
 
 
@@ -49,10 +50,7 @@ def clip(text: str, limit: int) -> str:
     :param limit: The maximum number of characters, with `...`.
     :return: The line. A longer line is cut at the last space that
         fits, or in a word when the first word is too long.
-    :raises ValueError: For a limit less than 4.
     """
-    if limit < 4:
-        raise ValueError(f"expected a limit of 4 or more, got {limit}")
     if len(text) <= limit:
         return text
     room = limit - 3
@@ -119,16 +117,14 @@ class Opened:
 class HeaderNav(HTMLParser):
     """The header navigation, as the header shows it."""
 
-    def __init__(self, fragment: str, arrow: str, rows: int) -> None:
+    def __init__(self, fragment: str, arrow: str) -> None:
         """Write the groups and the dropdowns of the navigation.
 
         :param fragment: The table of contents as HTML, with levels.
         :param arrow: The arrow of a dropdown as HTML.
-        :param rows: The most rows of a dropdown.
         """
         super().__init__(convert_charrefs=False)
         self.arrow = arrow
-        self.rows = rows
         self.out: list[str] = []
         self.lists: list[Opened] = []
         self.dropdowns = 0
@@ -235,8 +231,8 @@ class HeaderNav(HTMLParser):
         opened = self.lists.pop()
         if not opened.kind or opened.kind == "links":
             return "</ul>"
-        rows = max(1, min(self.rows, opened.items))
-        columns = max(1, -(-opened.items // self.rows))
+        rows = max(1, min(DROPDOWN_ROWS, opened.items))
+        columns = max(1, -(-opened.items // DROPDOWN_ROWS))
         self.out[opened.at] = given(
             self.out[opened.at],
             id=opened.name,
