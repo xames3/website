@@ -15,11 +15,7 @@
                 root.classList.add(NAV_WRAPPED);
             }
         };
-        let frame = 0;
-        const later = () => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(fit);
-        };
+        const later = rafThrottle(fit);
         fit();
         window.addEventListener('resize', later, { passive: true });
         window.addEventListener('load', later, { once: true });
@@ -160,18 +156,18 @@
             const across = event.clientX - drag.x;
             const down = event.clientY - drag.y;
             if (!drag.live) {
-                if (Math.abs(down) > DRAWER_DRAG_START_PX
+                if (Math.abs(down) > DRAG_START_PX
                     && Math.abs(down) > Math.abs(across)) {
                     drag = null;
                     return;
                 }
-                if (across < DRAWER_DRAG_START_PX
+                if (across < DRAG_START_PX
                     || across < Math.abs(down) * 1.2) return;
                 drag.live = true;
                 sidebar.setPointerCapture(event.pointerId);
                 dragging(true);
             }
-            drag.offset = Math.max(0, across - DRAWER_DRAG_START_PX);
+            drag.offset = Math.max(0, across - DRAG_START_PX);
             sidebar.style.transform = `translateX(${drag.offset}px)`;
             if (backdrop) {
                 backdrop.style.opacity = String(
@@ -181,7 +177,7 @@
             const now = performance.now();
             drag.samples.push([event.clientX, now]);
             while (drag.samples.length > 2
-                && now - drag.samples[0][1] > DRAWER_VELOCITY_WINDOW_MS) {
+                && now - drag.samples[0][1] > DRAG_VELOCITY_WINDOW_MS) {
                 drag.samples.shift();
             }
         });
@@ -194,12 +190,12 @@
             const [to, ended] = held.samples[held.samples.length - 1];
             const speed = ended > began ? (to - from) / (ended - began) : 0;
             const width = sidebar.offsetWidth;
-            const rest = held.offset + speed * DRAWER_COAST_MS;
+            const rest = held.offset + speed * DRAG_COAST_MS;
             sidebar.style.transform = '';
             finishDrag(
                 event.type !== 'pointercancel'
-                    && (rest > width * DRAWER_CLOSE_SHARE
-                        || speed > DRAWER_FLICK_PX_PER_MS),
+                    && (rest > width * DRAG_CLOSE_SHARE
+                        || speed > DRAG_FLICK_PX_PER_MS),
                 held.offset,
                 width,
             );

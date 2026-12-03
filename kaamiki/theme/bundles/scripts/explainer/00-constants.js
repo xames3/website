@@ -16,7 +16,6 @@ Last updated on: 27 November 2026
         headerHeight,
         onPage,
         onScroll,
-        prefersReducedMotion,
         prefersStill,
         rafThrottle,
         say,

@@ -374,11 +374,7 @@
                     bottom,
                     opacity: 1,
                 };
-                if (!opening) {
-                    open.height = Math.min(box.height, room);
-                    open.top = top;
-                    open.bottom = bottom;
-                }
+                if (!opening) open.height = Math.min(box.height, room);
                 // It closes quicker than it opens, so the gap the content
                 // leaves behind doesn't take long to close.
                 running = engine.animate(

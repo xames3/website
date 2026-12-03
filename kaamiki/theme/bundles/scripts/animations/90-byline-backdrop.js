@@ -118,10 +118,7 @@
         const box = backdrop.build(plan.main);
         const picture = backdrop.layer(backdrop.soft(box), plan.urls[0]);
         picture.classList.add('km-backdrop__picture--still');
-        if (plan.still) {
-            cycleBackdrop(plan, box);
-            return [];
-        }
+        if (plan.still) return [];
         const entering = [
             box.animate({
                 opacity: [0, getComputedStyle(box).opacity],
@@ -143,14 +140,6 @@
     function enterBackdrop() {
         const plan = planBackdrop();
         if (!plan || plan.begun) return [];
-        const flown = !plan.carried && plan.main.querySelector(
-            ':scope > .km-backdrop:not(.km-backdrop--carried)',
-        );
-        if (flown) {
-            plan.begun = true;
-            cycleBackdrop(plan, flown);
-            return [];
-        }
         const ready = backdropReady();
         if (!ready.done) {
             ready.then(() => window.Kaamiki.backdrop.after(() => {
@@ -233,7 +222,6 @@
         const own = plan && !plan.still && fits(box, rect);
         if (!own) {
             const home = main.getBoundingClientRect();
-            box.classList.add('km-backdrop--carried');
             main.classList.add('km-layout__content--carrying');
             Object.assign(box.style, {
                 top: `${rect.top - home.top}px`,

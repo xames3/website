@@ -32,7 +32,6 @@
             const name = `${button.dataset.kmColourName}: ${label}`;
             button.setAttribute('aria-label', name);
             button.title = name;
-            button.dataset.kmColourState = mode;
         };
 
         const apply = (mode) => {
@@ -103,7 +102,7 @@
                 },
                 {
                     duration: total * cut,
-                    easing: engine.ease(total, 1, cut),
+                    easing: engine.ease(total, cut),
                     fill: 'forwards',
                     pseudoElement: '::view-transition-old(root)',
                 },
