@@ -92,22 +92,26 @@ Last updated on: 03 December 2026
     const TITLE_HEADING = '#km-content > section > h1';
     const TITLE_CRUMBS = '.km-breadcrumbs:not(.km-breadcrumbs--empty)';
     const ENTRANCE_EASE = 'cubic-bezier(0.22, 0.42, 0.62, 1)';
-    const ENTRANCE_FOCUS = [{
+    const ENTRANCE_FOCUS = [[{
         opacity: 0,
-        filter: 'blur(var(--km-focus-blur))',
     }, {
         opacity: 1,
+    }], [{
+        filter: 'blur(var(--km-focus-blur))',
+        composite: 'add',
+    }, {
         filter: 'blur(0)',
-    }];
+        composite: 'add',
+    }]];
     const ENTRANCE_FRAMES = {
         title: ENTRANCE_FOCUS,
         block: ENTRANCE_FOCUS,
-        rail: [{
+        rail: [[{
             transform: 'scaleY(0)',
             transformOrigin: 'top',
         }, {
             transform: 'scaleY(1)',
             transformOrigin: 'top',
-        }],
+        }]],
     };
 

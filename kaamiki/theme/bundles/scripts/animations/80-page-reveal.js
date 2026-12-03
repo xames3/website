@@ -98,7 +98,7 @@
     function stage(all) {
         const easing = ENTRANCE_EASE;
         const ahead = (document.timeline.currentTime ?? 0) + ENTRANCE_AHEAD_MS;
-        const enter = (node, frames, pseudoElement) => {
+        const enter = (node, layers, pseudoElement) => layers.map((frames) => {
             const animation = node.animate(frames, {
                 duration: prefersStill(node) ? 0 : engine.ms('focus', node),
                 easing,
@@ -108,14 +108,16 @@
             animation.startTime = ahead;
             all.push(animation);
             return animation;
-        };
+        });
         const title = titleParts();
         const step = TIMING.titleStep();
         title.forEach((part, rank) => enter(part, ENTRANCE_FRAMES.title)
-            .effect.updateTiming({ delay: step * rank }));
+            .forEach((animation) => animation.effect.updateTiming({
+                delay: step * rank,
+            })));
         const blocks = new Map(bodyBlocks(title).map((block) => [block, [
-            enter(block, ENTRANCE_FRAMES.block),
-            ...rails(block).map((rail) => enter(...rail)),
+            ...enter(block, ENTRANCE_FRAMES.block),
+            ...rails(block).flatMap((rail) => enter(...rail)),
         ]]));
         for (const block of blocks.keys()) {
             entrance.blocks.set(block, new Moment());
