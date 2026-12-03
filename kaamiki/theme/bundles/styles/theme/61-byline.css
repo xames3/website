@@ -237,12 +237,6 @@
     -webkit-mask-image: var(--km-backdrop-edge);
 }
 
-.km-backdrop__edge--sharp {
-    overflow: hidden;
-    mask-image: none;
-    -webkit-mask-image: none;
-}
-
 .km-backdrop__picture {
     position: absolute;
     inset: 0;
