@@ -4,7 +4,7 @@ Code Explain Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 12 September 2026
-Last updated on: 21 November 2026
+Last updated on: 03 December 2026
 
 A `code-explain` directive that walks a reader through a snippet, one
 line at a time, with the values that it held at each line::
@@ -109,7 +109,6 @@ from kaamiki.extensions.utils import checks
 from kaamiki.extensions.utils import findall
 from kaamiki.extensions.utils import html
 from kaamiki.extensions.utils import listed
-from kaamiki.extensions.utils import moving
 from kaamiki.extensions.utils import on
 from kaamiki.extensions.utils import values
 from kaamiki.extensions.utils.icons import Icons
@@ -225,6 +224,41 @@ class CodeWalk(KaamikiDirective, abstract=True):
         checks.integer(*map(int, BOUNDS["code_explain_lineno"])), default=1
     )
     no_motion = Option(rst.directives.flag)
+
+    @property
+    def language(self) -> str:
+        """The language on the directive, which Pygments knows."""
+        language = self.arguments[0].strip() if self.arguments else "python"
+        if not known(language):
+            self.fail(f"expected a language Pygments knows, got {language!r}")
+        return language
+
+    def span(
+        self, argument: str, start: int, total: int, within: str = ""
+    ) -> tuple[int, int]:
+        """Read the lines that a `lines` block points at.
+
+        :param argument: The argument of the block, as written.
+        :param start: The number of the first line of the snippet.
+        :param total: The number of lines of the snippet.
+        :param within: The words that name the snippet in the message,
+            as ` attempt 2,` for an attempt of `code-version`.
+        :return: The first and the last line that it covers.
+        """
+        found = linerange(argument)
+        if found is None:
+            self.fail(f":lines: expected a line range, got {argument!r}")
+        low, high = found
+        if low > high:
+            self.fail(
+                f":lines: expected a range that runs up, got {argument!r}"
+            )
+        if low < start or high > start + total - 1:
+            self.fail(
+                f":lines: expected a range within{within}"
+                f" {label(start, start + total - 1)}, got {label(low, high)}"
+            )
+        return found
 
     def captioned(self, language: str) -> Heading:
         """Make the header, with the caption parsed as rST.
@@ -342,9 +376,7 @@ class CodeExplain(CodeWalk, name="code-explain"):
 
         :return: A list holding the one `code-explain` node.
         """
-        language = self.arguments.pop().strip() if self.arguments else "python"
-        if not known(language):
-            self.fail(f"expected a language Pygments knows, got {language!r}")
+        language = self.language
         code, setup, stdin, notes = self.blocks()
         if not notes:
             self.fail("expected a `.. lines::` block per note, got none")
@@ -357,10 +389,7 @@ class CodeExplain(CodeWalk, name="code-explain"):
         else:
             steps = self.recite(setup, stdin, notes, ranges, start, total)
         attributes: dict[str, t.Any] = {}
-        attributes["classes"] = [
-            *self.options.get("class", []),
-            *moving(self.options, timed=False),
-        ]
+        attributes["classes"] = self.classes
         attributes["position"] = self.code_position
         lines = tokens(code, language)
         attributes["payload"] = {
@@ -449,29 +478,6 @@ class CodeExplain(CodeWalk, name="code-explain"):
         stdin = next((_.text() for _ in found if _.name == "stdin"), "")
         notes = [_ for _ in found if _.name == "lines"]
         return code.text(), setup, stdin, notes
-
-    def span(self, argument: str, start: int, total: int) -> tuple[int, int]:
-        """Read the lines that a `lines` block explains.
-
-        :param argument: The argument of the block, as written.
-        :param start: The number of the first line of the snippet.
-        :param total: The number of lines of the snippet.
-        :return: The first and the last line that it covers.
-        """
-        found = linerange(argument)
-        if found is None:
-            self.fail(f":lines: expected a line range, got {argument!r}")
-        low, high = found
-        if low > high:
-            self.fail(
-                f":lines: expected a range that runs up, got {argument!r}"
-            )
-        if low < start or high > start + total - 1:
-            self.fail(
-                f":lines: expected a range within"
-                f" {label(start, start + total - 1)}, got {label(low, high)}"
-            )
-        return found
 
     def trace(
         self,
@@ -653,7 +659,6 @@ class CodeExplain(CodeWalk, name="code-explain"):
                 {
                     "line": low - start + 1,
                     "end": high - start + 1,
-                    "frame": 0,
                     "note": index,
                     "vars": [
                         [key, place, *show(text), key in fresh]

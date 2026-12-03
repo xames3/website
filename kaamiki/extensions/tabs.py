@@ -4,7 +4,7 @@ Tabs Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 23 October 2026
-Last updated on: 16 November 2026
+Last updated on: 03 December 2026
 
 A `tabs` directive that holds `tab` directives and shows one of them at
 a time::
@@ -44,8 +44,6 @@ from kaamiki.extensions.utils import KaamikiDirective
 from kaamiki.extensions.utils import Option
 from kaamiki.extensions.utils import checks
 from kaamiki.extensions.utils import html
-from kaamiki.extensions.utils import through
-from kaamiki.extensions.utils import what
 from kaamiki.extensions.utils.aliases import ALIASES
 from kaamiki.extensions.utils.doctree import alternatives
 from kaamiki.extensions.utils.icons import Icons
@@ -103,19 +101,14 @@ class Tabs(KaamikiDirective, motion=True):
         node["bar"] = [ALIASES.get(each, each) for each in self.class_bar]
         self.add_name(node)
         self.state.nested_parse(self.content, self.content_offset, node)
-        found = list(through(node.children))
-        if any(
-            isinstance(each, nodes.system_message) and each["level"] >= 3
-            for each in found
-        ):
-            return [node]
         skipped = (Tab.Node, nodes.comment, nodes.target, nodes.system_message)
-        if stray := next(
-            (each for each in found if not isinstance(each, skipped)), None
-        ):
-            self.fail(
-                f"expected tab directives and nothing else, got {what(stray)}"
-            )
+        found = self.strays(
+            node,
+            lambda each: isinstance(each, skipped),
+            "tab directives and nothing else",
+        )
+        if found is None:
+            return [node]
         panes = [each for each in found if isinstance(each, Tab.Node)]
         if len(panes) < 2:
             self.fail(f"expected at least 2 tabs, got {len(panes)}")
@@ -203,7 +196,6 @@ class Tab(KaamikiDirective):
         except ValueError as error:
             self.fail(f":fa-icon: {error}")
         title["after"] = self.icon_position == "after"
-        node["said"] = True
         node["key"] = nodes.fully_normalize_name(
             self.key or title.astext().strip()
         )
@@ -259,8 +251,6 @@ def visit_tab(self: HTMLTranslator, node: Tab.Node) -> None:
         f'name="km-tabs-{node.parent["serial"]}"',
         f'data-km-key="{self.attval(node["key"])}"',
     ]
-    if not node["said"]:
-        attributes.append(f'aria-label="{self.attval(node["key"])}"')
     if node["checked"]:
         attributes.append('checked="checked"')
     self.body.append(f"<input {' '.join(attributes)}>")

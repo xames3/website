@@ -4,7 +4,7 @@ Carousel Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 04 November 2026
-Last updated on: 16 November 2026
+Last updated on: 03 December 2026
 
 A `carousel` directive that puts blocks, buttons, figures, pictures,
 repositories and thumbnails in a row that a reader swipes through::
@@ -54,7 +54,6 @@ from kaamiki.extensions.utils import on
 from kaamiki.extensions.utils import parse
 from kaamiki.extensions.utils import phrase
 from kaamiki.extensions.utils import through
-from kaamiki.extensions.utils import what
 from kaamiki.extensions.utils import worded
 from kaamiki.extensions.utils.build import writes_pages
 from kaamiki.extensions.utils.checks import fail
@@ -104,16 +103,6 @@ def is_trail(found: nodes.Node) -> bool:
         reads it.
     """
     return isinstance(found, nodes.raw) and not found.astext().strip()
-
-
-def is_pending(found: nodes.Node) -> bool:
-    """Say whether a node is a `pending` instruction.
-
-    :param found: The node to look at.
-    :return: `True` for a `pending` node, which `rst-class` leaves for
-        the next element.
-    """
-    return isinstance(found, nodes.pending)
 
 
 def is_item(found: nodes.Node) -> bool:
@@ -238,24 +227,19 @@ class Carousel(KaamikiDirective, motion=True):
         self.state.nested_parse(self.content, self.content_offset, node)
         for shelf in list(node.findall(block.Shelf)):
             shelf.replace_self(list(shelf.children))
-        found = list(through(node.children))
-        if any(
-            isinstance(each, nodes.system_message) and each["level"] >= 3
-            for each in found
-        ):
-            return [node]
-        for each in found:
-            if not (
+        found = self.strays(
+            node,
+            lambda each: (
                 isinstance(each, SKIPPED) or is_trail(each) or is_item(each)
-            ):
-                self.fail(
-                    "expected blocks, buttons, figures, images, repositories"
-                    f" and thumbnails, got {what(each)}"
-                )
+            ),
+            "blocks, buttons, figures, images, repositories and thumbnails",
+        )
+        if found is None:
+            return [node]
         if hollow(
             each
             for each in found
-            if not is_trail(each) and not is_pending(each)
+            if not is_trail(each) and not isinstance(each, nodes.pending)
         ):
             self.fail("expected at least 1 item, got none")
         count = sum(map(is_item, found))

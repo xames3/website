@@ -4,7 +4,7 @@ Walkthrough Tracer
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 12 September 2026
-Last updated on: 16 November 2026
+Last updated on: 03 December 2026
 
 Run a snippet and record what it does, one line at a time. The limits
 of a run are not a sandbox. The snippet runs as the user of the build,
@@ -1012,7 +1012,6 @@ def replay(trace: Trace, wanted: frozenset[str]) -> list[dict[str, t.Any]]:
         steps.append(
             {
                 "line": event["line"],
-                "frame": ident,
                 "vars": [
                     [name, frame["where"][name], row[1], row[2], name in taken]
                     for name, row in rows.items()
@@ -1065,7 +1064,6 @@ def fault(
     cut = shorten(text, 60)
     return {
         "line": error["line"],
-        "frame": ident,
         "vars": [
             [
                 name,

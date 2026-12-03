@@ -4,7 +4,7 @@ Directive Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 28 November 2026
+Last updated on: 03 December 2026
 
 The helpers that the directives of Kaamiki are built from. `NATIVE`
 holds the two options of the directives of docutils, `class` and
@@ -86,18 +86,15 @@ MOTION: t.Final[dict[str, Callable[[str | None], t.Any]]] = {
 }
 
 
-def moving(options: Mapping[str, t.Any], *, timed: bool = True) -> list[str]:
+def moving(options: Mapping[str, t.Any]) -> list[str]:
     """Name the classes of the speed and the stillness of a directive.
 
     :param options: The options of the directive.
-    :param timed: Whether `:speed:` is the speed of the motion. It is
-        not an option of `code-explain` and `code-version`, which
-        scroll by `:pace:`.
     :return: `km-speed--2` for a `:speed:` of 2 (a point is a dash, as
         in `km-speed--0-5`), and `km-motion--off` for `:no-motion:`.
     """
     found: list[str] = []
-    if timed and "speed" in options:
+    if "speed" in options:
         found.append(f"km-speed--{options['speed'].replace('.', '-')}")
     if "no-motion" in options:
         found.append("km-motion--off")
@@ -941,6 +938,32 @@ class KaamikiDirective(SphinxDirective):
         if hollow(_ for _ in node.children if not isinstance(_, besides)):
             self.fail("expected some content, got none")
 
+    def strays(
+        self,
+        node: nodes.Element,
+        kept: Callable[[nodes.Node], bool],
+        kinds: str,
+    ) -> list[nodes.Node] | None:
+        """Read the parsed content and refuse a child it cannot hold.
+
+        :param node: The node that got the content.
+        :param kept: The test that a child it can hold passes.
+        :param kinds: The words in the message, as `tab directives and
+            nothing else`.
+        :return: The children, through each `only`, or `None` when the
+            parser reported an error, which is shown instead.
+        :raises rst.DirectiveError: When a child fails `kept`.
+        """
+        found = list(through(node.children))
+        if any(
+            isinstance(each, nodes.system_message) and each["level"] >= 3
+            for each in found
+        ):
+            return None
+        if stray := next((each for each in found if not kept(each)), None):
+            self.fail(f"expected {kinds}, got {what(stray)}")
+        return found
+
     def add_name(self, node: nodes.Node) -> None:
         """Give the node the name in `name`.
 
@@ -948,3 +971,39 @@ class KaamikiDirective(SphinxDirective):
         :raises rst.DirectiveError: When the page has the name already.
         """
         named(self, node)
+
+
+class Player(KaamikiDirective, abstract=True):
+    """The base of the `video` and `youtube` directives."""
+
+    def refuse_lone_controls(self) -> None:
+        """Refuse `:hide-controls:` without `:autoplay:`.
+
+        :raises rst.DirectiveError: When nothing else plays it.
+        """
+        if "hide-controls" in self.options and "autoplay" not in self.options:
+            self.fail(
+                ":hide-controls: needs :autoplay:, since nothing else plays it"
+            )
+
+    def refuse_muted_autoplay(self) -> None:
+        """Refuse `:muted:` with `:autoplay:`, which is muted already.
+
+        :raises rst.DirectiveError: When both are given.
+        """
+        if "muted" in self.options and "autoplay" in self.options:
+            self.fail(
+                ":muted: not allowed with :autoplay:, which is muted already"
+            )
+
+    def take_caption(self) -> tuple[phrase, list[nodes.system_message]]:
+        """Take the caption out of the options and parse it.
+
+        :return: The parsed caption, and what the parser reported.
+        :raises rst.DirectiveError: When the caption has no words.
+        """
+        text = self.options.pop("caption", "")
+        caption, messages = parse(self, text, "caption")
+        if text:
+            worded(self, caption, "a caption")
+        return caption, messages

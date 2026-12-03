@@ -4,7 +4,7 @@ Release Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 30 September 2026
-Last updated on: 02 December 2026
+Last updated on: 03 December 2026
 
 A `release` directive that writes one entry of a changelog::
 
@@ -61,11 +61,8 @@ from kaamiki.extensions.utils import document
 from kaamiki.extensions.utils import ensure_articles
 from kaamiki.extensions.utils import findall
 from kaamiki.extensions.utils import glyph
-from kaamiki.extensions.utils import hollow
 from kaamiki.extensions.utils import html
 from kaamiki.extensions.utils import on
-from kaamiki.extensions.utils import optional
-from kaamiki.extensions.utils import render
 from kaamiki.extensions.utils import stored
 from kaamiki.extensions.utils import values
 from kaamiki.extensions.utils import worded
@@ -236,9 +233,7 @@ class Release(KaamikiDirective, motion=True):
         self.add_name(section)
         if not named_too:
             self.state.document.note_explicit_target(section, section)
-        self.state.nested_parse(self.content, self.content_offset, body)
-        if hollow(body.children):
-            self.fail("expected some content, got none")
+        self.fill(body)
         more = self.more()
         if more is not None:
             body.insert(1, more)
@@ -465,19 +460,23 @@ class Release(KaamikiDirective, motion=True):
         )
 
 
-@html.opens(Release.Node)
-def visit(self: HTMLTranslator, node: Release.Node) -> None:
-    """Write the date and the version.
+def prepare(
+    self: HTMLTranslator, attributes: dict[str, t.Any]
+) -> dict[str, t.Any]:
+    """Add the date of the release, as the site writes dates.
 
-    :param self: The HTML translator, whose body this appends to.
-    :param node: The `release` node and its attributes.
+    :param self: The HTML translator of the page.
+    :param attributes: A copy of the attributes of the `release` node.
+    :return: The same attributes, with `date`.
     """
-    attributes = dict(node.attributes)
     iso = attributes.get("datetime")
     attributes["date"] = (
         dated(dt.fromisoformat(iso), self.builder.config) if iso else ""
     )
-    self.body.append(render(template, optional=optional(node), **attributes))
+    return attributes
+
+
+html.draws(Release.Node, template, prepare)
 
 
 @html.opens(Release.Tag)

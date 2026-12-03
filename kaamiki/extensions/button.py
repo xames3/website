@@ -4,7 +4,7 @@ Button Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 29 April 2026
-Last updated on: 16 November 2026
+Last updated on: 03 December 2026
 
 A `button` directive that writes a link as a button::
 
@@ -266,13 +266,13 @@ class Button(KaamikiDirective):
                     " nothing, the link does that already"
                 )
             new_tab = "new-tab" in options
-        if "download" in options and (new_tab or "new-tab" in options):
+        if "download" in options and new_tab:
             self.fail(":download: not allowed with a new tab")
         look, style = self.look(
             options.pop("scheme", None), iconic="fa-icon" in options
         )
         chevron = look == "km-button--scheme-chevron"
-        if chevron and ("fa-icon" in options or "icon-position" in options):
+        if chevron and "fa-icon" in options:
             self.fail(
                 "the chevron scheme isn't allowed with :fa-icon: or "
                 ":icon-position:"
