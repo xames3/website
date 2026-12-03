@@ -27,6 +27,15 @@
     const LENT = '::view-transition-old(km-backdrop)';
     const LEFT = '::view-transition-old(root)';
     const CONTENT = '::view-transition-old(km-content)';
+    const LEAVE = 'km-leave';
+    const LEAVING = `::view-transition-old(${LEAVE}-`;
+    const LEAVER = /^km-leave-(\d+|card)$/;
+    const INSET = /^(-?[\d.]+px|-100vmax)( (-?[\d.]+px|-100vmax)){3}$/;
+    const SPLIT = '.km-page, .km-page__fold, .km-page__content, section, '
+        + '.km-feedback-section, .km-related, .km-carousel__track';
+    const CARD = '.km-related__card';
+    let picked = null;
+    let leavers = [];
 
     function save(key, value) {
         try {
@@ -67,6 +76,102 @@
             }),
         };
     }
+    const told = navigated ? take(LEAVE) : null;
+    const leaves = told?.url === location.href && Array.isArray(told.parts)
+        ? told.parts.filter(({ name, at, inset }) => LEAVER.test(name)
+            && Number.isInteger(at) && INSET.test(inset))
+        : [];
+
+    function blocks(node) {
+        return Array.from(node?.children ?? []).flatMap((child) => (
+            child.matches(SPLIT) ? blocks(child) : [child]
+        ));
+    }
+
+    function shown(node, top) {
+        const box = node.getBoundingClientRect();
+        const area = {
+            top,
+            right: window.innerWidth,
+            bottom: window.innerHeight,
+            left: 0,
+        };
+        for (let up = node.parentElement; up; up = up.parentElement) {
+            const { overflowX, overflowY } = getComputedStyle(up);
+            const edge = up.getBoundingClientRect();
+            if (overflowX !== 'visible') {
+                area.left = Math.max(area.left, edge.left);
+                area.right = Math.min(area.right, edge.right);
+            }
+            if (overflowY !== 'visible') {
+                area.top = Math.max(area.top, edge.top);
+                area.bottom = Math.min(area.bottom, edge.bottom);
+            }
+        }
+        if (box.right <= area.left || box.left >= area.right
+            || box.bottom <= area.top || box.top >= area.bottom
+            || getComputedStyle(node).visibility === 'hidden') return null;
+        return {
+            top: box.top,
+            left: box.left,
+            inset: [
+                area.top - box.top,
+                box.right - area.right,
+                box.bottom - area.bottom,
+                area.left - box.left,
+            ].map((cut) => (cut > 0 ? `${cut}px` : '-100vmax')).join(' '),
+        };
+    }
+
+    function leave(card, url) {
+        const top = document.querySelector('.km-header')
+            ?.getBoundingClientRect().bottom ?? 0;
+        const found = [
+            ...blocks(document.querySelector('.km-layout__content')),
+            ...blocks(document.querySelector('.km-related')),
+            document.querySelector('.km-footer'),
+        ].filter((node) => node && node !== card && !node.matches(BACKDROP))
+            .map((node) => ({ node, seen: shown(node, top) }))
+            .filter(({ seen }) => seen)
+            .sort((a, b) => a.seen.top - b.seen.top
+                || a.seen.left - b.seen.left);
+        const parts = found.map(({ node, seen }, at) => ({
+            node,
+            name: `${LEAVE}-${at}`,
+            at,
+            inset: seen.inset,
+        }));
+        const own = shown(card, top);
+        if (own) {
+            parts.push({
+                node: card,
+                name: `${LEAVE}-card`,
+                at: found.length,
+                inset: own.inset,
+            });
+        }
+        parts.forEach(({ node, name }) => {
+            node.style.viewTransitionName = name;
+        });
+        leavers = parts.map(({ node }) => node);
+        save(LEAVE, {
+            url,
+            parts: parts.map(({ name, at, inset }) => ({ name, at, inset })),
+        });
+    }
+
+    function stagger() {
+        if (!leaves.length) return;
+        const sheet = document.createElement('style');
+        sheet.textContent = leaves.map(({ name, at, inset }) => (
+            `::view-transition-group(${name}) { z-index: 1; }\n`
+            + `::view-transition-old(${name}) { animation: km-nav-unfocus `
+            + 'var(--km-motion-unfocus) var(--km-ease-unfocus) '
+            + `calc(var(--km-title-step) * ${at}) both; `
+            + `mix-blend-mode: normal; clip-path: inset(${inset}); }`
+        )).join('\n');
+        document.head.append(sheet);
+    }
 
     function lend(url, named) {
         const box = document.querySelector(BACKDROP);
@@ -94,9 +199,11 @@
     }
 
     function left() {
-        return Promise.allSettled(on(CONTENT).map((animation) => (
-            animation.finished
-        )));
+        const gone = document.getAnimations().filter((animation) => {
+            const pseudo = animation.effect?.pseudoElement ?? '';
+            return pseudo === CONTENT || pseudo.startsWith(LEAVING);
+        });
+        return Promise.allSettled(gone.map((animation) => animation.finished));
     }
 
     function lift() {
@@ -136,6 +243,10 @@
         });
     }
 
+    document.addEventListener('click', (event) => {
+        picked = event.target.closest?.(CARD) ?? null;
+    });
+
     // The old page names its content and an open dropdown so
     // they can be pictured as they were, and gives the names
     // up if it's shown again from the back and forward cache.
@@ -157,6 +268,11 @@
             return;
         }
         lend(to, true);
+        const card = picked;
+        picked = null;
+        if (card?.href === to && !card.closest('.km-motion--off')) {
+            leave(card, to);
+        }
         Array.from(menus()).find((menu) => (
             getComputedStyle(menu).visibility !== 'hidden'
         ))?.style.setProperty(
@@ -190,6 +306,10 @@
         });
         document.querySelector(BACKDROP)
             ?.style.removeProperty('view-transition-name');
+        leavers.forEach((node) => {
+            node.style.removeProperty('view-transition-name');
+        });
+        leavers = [];
     });
 
     // Fires before the first frame, often before deferred
@@ -212,6 +332,7 @@
         }
         revealed = true;
         hold();
+        stagger();
         if (carried) keep(change);
         change.ready.then(lift, () => {});
         change.finished.catch(() => {}).then(release);
