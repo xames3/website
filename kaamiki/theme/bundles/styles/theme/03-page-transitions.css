@@ -25,12 +25,6 @@ its content can be pictured. A page reached from the history
     }
 }
 
-@keyframes km-nav-chrome-out {
-    to {
-        opacity: 0;
-    }
-}
-
 @keyframes km-nav-sink {
     to {
         transform: translateY(var(--km-motion-rise-small));
@@ -72,7 +66,7 @@ its content can be pictured. A page reached from the history
 
     :root:not(.km-document--revealing)::view-transition-old(root) {
         z-index: 1;
-        animation: km-nav-chrome-out var(--km-motion-unfocus) steps(1, end)
+        animation: km-nav-fade var(--km-motion-unfocus) steps(1, end)
             both;
     }
 
@@ -92,31 +86,6 @@ its content can be pictured. A page reached from the history
     .km-document--revealing::view-transition-old(root) {
         z-index: 1;
         opacity: 1;
-        -webkit-mask-image:
-            linear-gradient(#000, #000),
-            radial-gradient(
-            circle closest-side,
-            #000 calc(100% - var(--km-reveal-feather, 400px) * 1.0),
-            rgb(0 0 0 / 0.956)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.9),
-            rgb(0 0 0 / 0.835)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.8),
-            rgb(0 0 0 / 0.667)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.7),
-            rgb(0 0 0 / 0.487)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.6),
-            rgb(0 0 0 / 0.325)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.5),
-            rgb(0 0 0 / 0.198)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.4),
-            rgb(0 0 0 / 0.11)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.3),
-            rgb(0 0 0 / 0.056)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.2),
-            rgb(0 0 0 / 0.026)
-                calc(100% - var(--km-reveal-feather, 400px) * 0.1),
-            transparent 100%
-        );
         mask-image:
             linear-gradient(#000, #000),
             radial-gradient(
@@ -142,13 +111,9 @@ its content can be pictured. A page reached from the history
                 calc(100% - var(--km-reveal-feather, 400px) * 0.1),
             transparent 100%
         );
-        -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
-        -webkit-mask-size: 100% 100%, 0 0;
         mask-size: 100% 100%, 0 0;
-        -webkit-mask-position: 0 0, 0 0;
         mask-position: 0 0, 0 0;
-        -webkit-mask-composite: xor;
         mask-composite: exclude;
     }
 

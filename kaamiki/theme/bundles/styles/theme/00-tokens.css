@@ -82,7 +82,6 @@
     --km-show-more-clamp: max(20rem, calc(100dvh - 18rem));
     --km-show-more-fade: min(11rem, 25svh);
     --km-show-more-dock: 2rem;
-    --km-banner-room: 15.5rem;
     --km-title-step: calc(80ms / var(--km-motion-speed));
     --km-focus-blur: 20px;
     --km-tooltip-hold: 1800ms;

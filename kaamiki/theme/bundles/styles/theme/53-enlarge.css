@@ -105,7 +105,6 @@
     justify-content: center;
     width: 2.5rem;
     height: 2.5rem;
-    padding: 0;
     border: 0;
     border-radius: var(--km-radius-round);
     background-color: hsl(var(--km-colour-button-dark-bg));

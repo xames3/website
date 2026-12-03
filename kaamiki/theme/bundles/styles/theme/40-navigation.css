@@ -15,7 +15,6 @@
             transparent
         );
         backdrop-filter: blur(8px);
-        -webkit-mask-image: linear-gradient(#000, #000, transparent);
         mask-image: linear-gradient(#000, #000, transparent);
     }
 
@@ -527,10 +526,6 @@ html:not(.km-document--scripted) .km-sidebar:target {
     margin-top: 0;
     margin-bottom: var(--km-space-4);
     color: hsl(var(--km-colour-nav-fg));
-
-    & a {
-        gap: var(--km-space-1-5);
-    }
 }
 
 .km-sidebar--primary {
@@ -555,7 +550,6 @@ html:not(.km-document--scripted) .km-sidebar:target {
 }
 
 .km-sidebar__mobile-list {
-    flex-direction: column;
     gap: var(--km-space-1-5);
 }
 

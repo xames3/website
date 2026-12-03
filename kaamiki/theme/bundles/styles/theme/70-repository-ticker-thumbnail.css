@@ -235,7 +235,6 @@
     height: var(--km-roll-edge);
     line-height: var(--km-roll-edge);
     white-space: pre;
-    -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
 }
 

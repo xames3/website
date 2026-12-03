@@ -8,6 +8,7 @@
 :where([class*="km-"], [class*="fa-"], .km-list li)::before,
 :where([class*="km-"], [class*="fa-"], .km-list li)::after {
     scrollbar-width: none;
+    letter-spacing: var(--km-tracking, normal);
 
     &::-webkit-scrollbar {
         width: 0;
@@ -35,12 +36,6 @@ html {
     --km-tracking: var(--km-tracking-body);
     background-color: hsl(var(--km-colour-surface-baseline));
     color: hsl(var(--km-colour-text-baseline));
-}
-
-*,
-:where([class*="km-"], [class*="fa-"], .km-list li)::before,
-:where([class*="km-"], [class*="fa-"], .km-list li)::after {
-    letter-spacing: var(--km-tracking, normal);
 }
 
 .km-body--locked {

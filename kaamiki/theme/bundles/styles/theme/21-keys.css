@@ -33,7 +33,6 @@
 .km-key--space {
     align-items: center;
     flex-direction: row;
-    font-size: 0;
     min-width: 12rem
 }
 

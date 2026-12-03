@@ -110,12 +110,6 @@ table.docutils caption {
         height: auto !important;
     }
 
-    .km-page__content :where(section) > a.image-reference:has(.km-wide)
-        > :is(img, .km-figure__clip)[style] {
-        width: 100% !important;
-        height: auto !important;
-    }
-
     .km-figure__scale > img.km-wide {
         max-width: none;
     }
@@ -124,6 +118,8 @@ table.docutils caption {
         width: min(var(--km-layout-explainer), 100cqw) !important;
     }
 
+    .km-page__content :where(section) > a.image-reference:has(.km-wide)
+        > :is(img, .km-figure__clip)[style],
     .km-page__content :where(section) > figure.km-wide
         :is(img, .km-figure__clip, .km-figure__pixelated-frame)[style],
     .km-page__content :where(section) > .km-figure__clip:has(.km-wide)
