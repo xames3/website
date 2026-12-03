@@ -5,8 +5,18 @@
     const EASE = 'cubic-bezier(0.42, 0, 0.58, 1)';
     const ZOOM = [{ scale: '1' }, { scale: '1.1' }];
 
+    function ms(node, token) {
+        node.style.setProperty(
+            'transition-duration',
+            `var(${token})`,
+            'important',
+        );
+        const found = getComputedStyle(node).transitionDuration;
+        node.style.removeProperty('transition-duration');
+        return parseFloat(found) * 1000;
+    }
+
     function timing(byline) {
-        const { ms } = window.Kaamiki.body;
         const pace = ENTER_MS / (ms(byline, '--km-motion-enter') || ENTER_MS);
         return {
             shown: (Number(byline.dataset.kmInterval) || SHOWN_MS) / pace,
@@ -82,13 +92,6 @@
         else then();
     }
 
-    function edge(box) {
-        const found = document.createElement('div');
-        found.className = 'km-backdrop__edge km-backdrop__edge--sharp';
-        box.append(found);
-        return found;
-    }
-
     function layer(into, url) {
         const found = into.querySelectorAll('.km-backdrop__picture');
         [...found].slice(0, -1).forEach((each) => each.remove());
@@ -111,9 +114,7 @@
     }
 
     function soft(box) {
-        return box.querySelector(
-            '.km-backdrop__edge:not(.km-backdrop__edge--sharp)',
-        );
+        return box.querySelector('.km-backdrop__edge');
     }
 
     window.Kaamiki = {
@@ -125,7 +126,6 @@
             decode,
             layer,
             soft,
-            edge,
             get gone() {
                 return gone;
             },

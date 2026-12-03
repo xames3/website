@@ -8,12 +8,7 @@
         return root.getAttribute('data-km-arrival');
     }
 
-    const morphed = root.hasAttribute('data-km-morph');
-
     function kept(node) {
-        if (morphed && node.matches(`${TITLE_LINE}, ${TITLE_HEADING}`)) {
-            return true;
-        }
         return arrival() === 'link' && node.matches('.km-header, .km-footer');
     }
 

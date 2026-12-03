@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 28 October 2026
-.. Last updated on: 02 December 2026
+.. Last updated on: 03 December 2026
 
 :km-page-title: Advanced Kaamiki
 :km-page-description: What a Sphinx author who wants more control needs to
@@ -157,11 +157,10 @@ with other values. ``color-scheme`` follows ``kaamiki.conf.mode``, so it's
             page with a backdrop, it holds until the new text is in, rests
             300ms and cross-fades into the new backdrop. To a page with none,
             it fades out over 1.2s. A page with a backdrop reached from one
-            with none fades its backdrop in once its text is in. A related card
-            that flies into the page grows its title into the page's title,
-            with the part of the site and the date flying with it. Its picture
-            grows into the page's backdrop, or its swirl shrinks to its
-            top-left corner. ``data-km-arrival`` on the root says how the
+            with none fades its backdrop in once its text is in. After a click
+            on a related card, the old page's parts on screen go out of focus
+            one at a time, top to bottom and ``--km-title-step`` apart, and the
+            card goes last. ``data-km-arrival`` on the root says how the
             reader came: ``link`` from another page of the site keeps the
             header and the footer still, and ``history`` (Back or Forward)
             shows the page as it is.
