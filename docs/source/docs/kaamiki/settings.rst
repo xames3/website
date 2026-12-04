@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 19 October 2026
-.. Last updated on: 02 December 2026
+.. Last updated on: 04 December 2026
 
 :km-page-title: Kaamiki settings
 :km-page-description: Every setting Kaamiki reads, grouped by what you want to
@@ -1009,15 +1009,18 @@ A directive that moves can take a speed of its own, or play nothing, with
           - ``False``
           - Following a link to another page of the site hands over from one
             page to the next, one thing at a time and never two at once. The
-            old content eases out, a little way in the direction the reader's
-            going, and when it has gone the new page plays its own entrance,
-            the one it plays when it loads, from its first frame. The header,
-            the sidebar and the footer stay as they are, and going back slides
-            the old content out the other way. A browser that can't (Firefox,
-            for now) just loads the page, and a reader who asks for less
-            motion gets no hand over at all. :ref:`Page to page
-            <kaamiki-example-motion-page-to-page>` shows it. It's
-            *site-wide*.
+            old content goes out of focus, blurring as it fades, and when it
+            has gone the new page's content comes into focus, top to bottom,
+            as it does when the page loads. The header, the sidebar and the
+            footer stay as they are. After a click on a related card, the
+            parts of the old page on screen, the footer too, go out of focus
+            one at a time, top to bottom, and the card goes last. With the
+            sidebar open, the old page stays whole until the new one takes
+            over. Back and Forward skip the hand over and show the page as it
+            is. A browser that can't (Firefox, for now) just loads the page,
+            and a reader who asks for less motion gets no hand over at all.
+            :ref:`Page to page <kaamiki-example-motion-page-to-page>` shows
+            it. It's *site-wide*.
         * - ``kaamiki.conf.motion.prefetch``
           - ``True``
           - The page a link leads to is fetched as a reader reaches for it,
