@@ -161,7 +161,9 @@
 .highlight .dl,
 .highlight .se,
 .highlight .sh,
-.highlight .sr {
+.highlight .sr,
+.highlight .gh,
+.highlight .gu {
     color: hsl(var(--km-colour-code-object));
     font-weight: 500;
 }
@@ -171,12 +173,6 @@
 .highlight .nf,
 .highlight .fm {
     color: hsl(var(--km-colour-code-function));
-    font-weight: 500;
-}
-
-.highlight .gh,
-.highlight .gu {
-    color: hsl(var(--km-colour-code-object));
     font-weight: 500;
 }
 
@@ -191,7 +187,8 @@
     font-style: italic;
 }
 
-.highlight .gs {
+.highlight .gs,
+.highlight .nn {
     color: hsl(var(--km-colour-text-baseline));
     font-weight: 500;
 }
@@ -220,11 +217,6 @@
 
 .highlight .nt {
     color: hsl(var(--km-colour-code-tag));
-}
-
-.highlight .nn {
-    color: hsl(var(--km-colour-text-baseline));
-    font-weight: 500;
 }
 
 .highlight .w {

@@ -4,7 +4,7 @@ Columns Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 23 October 2026
-Last updated on: 15 November 2026
+Last updated on: 03 December 2026
 
 A `columns` directive that puts `column` directives next to each
 other::
@@ -42,8 +42,6 @@ from kaamiki.extensions.utils import KaamikiDirective
 from kaamiki.extensions.utils import Option
 from kaamiki.extensions.utils import checks
 from kaamiki.extensions.utils import html
-from kaamiki.extensions.utils import through
-from kaamiki.extensions.utils import what
 from kaamiki.extensions.utils.checks import fail
 from kaamiki.extensions.utils.checks import location
 from kaamiki.extensions.utils.settings import GAPS
@@ -161,25 +159,19 @@ class Columns(KaamikiDirective):
         node["column_classes"] = [*self.class_column]
         self.add_name(node)
         self.state.nested_parse(self.content, self.content_offset, node)
-        found = list(through(node.children))
-        if any(
-            isinstance(each, nodes.system_message) and each["level"] >= 3
-            for each in found
-        ):
-            return [node]
         skipped = (
             Column.Node,
             nodes.comment,
             nodes.target,
             nodes.system_message,
         )
-        if stray := next(
-            (each for each in found if not isinstance(each, skipped)), None
-        ):
-            self.fail(
-                "expected column directives and nothing else, got"
-                f" {what(stray)}"
-            )
+        found = self.strays(
+            node,
+            lambda each: isinstance(each, skipped),
+            "column directives and nothing else",
+        )
+        if found is None:
+            return [node]
         reported = (Column.Node, nodes.system_message)
         if not any(isinstance(each, reported) for each in found):
             self.fail("expected at least 1 column, got none")

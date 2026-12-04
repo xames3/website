@@ -32,6 +32,10 @@
             carry = own[own.length - 1];
             return own;
         });
+        const lastOf = (blockIndex) => owned[blockIndex].at(-1);
+        const roomOf = (blockIndex) => (versions
+            ? Math.min(fit.most, fit.heights[steps[lastOf(blockIndex)].version])
+            : fit.most);
         const printed = [];
         let text = '';
         steps.forEach((step) => {
@@ -528,21 +532,13 @@
         }
 
         function fill(batch) {
-            const { most, whole, heights } = fit;
-            const rooms = batch.map(({ blockIndex }) => {
-                const step = steps[
-                    owned[blockIndex][owned[blockIndex].length - 1]
-                ];
-                return versions ? Math.min(most, heights[step.version]) : most;
-            });
-            const totals = batch.map(({ blockIndex }) => {
-                const step = steps[
-                    owned[blockIndex][owned[blockIndex].length - 1]
-                ];
-                return versions ? heights[step.version] : whole;
-            });
+            const { whole, heights } = fit;
+            const rooms = batch.map(({ blockIndex }) => roomOf(blockIndex));
+            const totals = batch.map(({ blockIndex }) => (
+                versions ? heights[steps[lastOf(blockIndex)].version] : whole
+            ));
             batch.forEach(({ view, blockIndex }, n) => {
-                const upto = owned[blockIndex][owned[blockIndex].length - 1];
+                const upto = lastOf(blockIndex);
                 const step = steps[upto];
                 if (versions) {
                     showVersion(view, drafts[step.version]);
@@ -631,16 +627,10 @@
                     .filter((entry) => entry.isIntersecting)
                     .map((entry) => entry.target));
             }, { rootMargin: '150% 0px' });
-            const roomOf = (blockIndex) => {
-                const last = owned[blockIndex][owned[blockIndex].length - 1];
-                return versions
-                    ? Math.min(fit.most, fit.heights[steps[last].version])
-                    : fit.most;
-            };
             const look = first.out ? getComputedStyle(first.out) : null;
             const paneOf = (blockIndex) => {
                 if (!look) return 0;
-                const last = owned[blockIndex][owned[blockIndex].length - 1];
+                const last = lastOf(blockIndex);
                 const said = versions
                     ? steps[last].out || ''
                     : text.slice(0, printed[last]);

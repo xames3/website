@@ -112,20 +112,6 @@
     --km-code-explain-edge-top: 0px;
     --km-code-explain-edge-bottom: 0px;
     --km-code-explain-edge-right: 0px;
-    -webkit-mask-composite: source-in;
-    -webkit-mask-image:
-        linear-gradient(
-            to bottom,
-            transparent,
-            #000 var(--km-code-explain-edge-top),
-            #000 calc(100% - var(--km-code-explain-edge-bottom)),
-            transparent
-        ),
-        linear-gradient(
-            to left,
-            transparent,
-            #000 var(--km-code-explain-edge-right)
-        );
     mask-composite: intersect;
     mask-image:
         linear-gradient(
@@ -297,10 +283,7 @@
 }
 
 .km-code-explain__line[data-km-current] .km-code-explain__annotation {
-    color:
-        hsl(
-            var(--km-colour-code-comment-current, var(--km-colour-code-comment))
-        );
+    color: hsl(var(--km-colour-code-comment-current));
 }
 
 .km-code-explain__line[data-km-current]
@@ -308,8 +291,7 @@
         .km-code-explain__variable[data-km-kind="error"],
         .km-code-explain__variable[data-km-kind="error"] .km-code-explain__value
     ) {
-    color:
-        hsl(var(--km-colour-code-error-current, var(--km-colour-code-error)));
+    color: hsl(var(--km-colour-code-error-current));
 }
 
 .km-code-explain__value[data-km-long] {
@@ -419,8 +401,6 @@
 }
 
 .km-code-explain[data-km-mode="stage"] .km-code-explain__notes {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 3rem,
-            #000 calc(100% - 3rem), transparent);
     height: var(--km-code-explain-notes);
     mask-image: linear-gradient(to bottom, transparent, #000 3rem,
             #000 calc(100% - 3rem), transparent);

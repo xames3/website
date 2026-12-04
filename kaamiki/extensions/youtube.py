@@ -4,7 +4,7 @@ YouTube Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 February 2025
-Last updated on: 19 November 2026
+Last updated on: 03 December 2026
 
 A `youtube` directive that embeds a video in the page::
 
@@ -32,16 +32,14 @@ import urllib.parse as urlparse
 import docutils.nodes as nodes
 import docutils.parsers.rst as rst
 
-from kaamiki.extensions.utils import KaamikiDirective
 from kaamiki.extensions.utils import Option
 from kaamiki.extensions.utils import checks
 from kaamiki.extensions.utils import html
-from kaamiki.extensions.utils import parse
 from kaamiki.extensions.utils import trail
 from kaamiki.extensions.utils import values
-from kaamiki.extensions.utils import worded
 from kaamiki.extensions.utils import youtube_id
 from kaamiki.extensions.utils import youtube_still
+from kaamiki.extensions.utils.directives import Player
 from kaamiki.extensions.utils.icons import Icons
 from kaamiki.extensions.utils.links import youtube_start
 from kaamiki.extensions.utils.settings import BOUNDS
@@ -67,7 +65,7 @@ def language(argument: str | None) -> str:
     return code
 
 
-class Youtube(KaamikiDirective):
+class Youtube(Player):
     """The `youtube` directive.
 
     Options::
@@ -174,10 +172,7 @@ class Youtube(KaamikiDirective):
             options["start"] = found
         if "end" in options and options["end"] <= options.get("start", 0):
             self.fail(f":end: expected after :start:, got {options['end']!r}")
-        if "muted" in options and "autoplay" in options:
-            self.fail(
-                ":muted: not allowed with :autoplay:, which is muted already"
-            )
+        self.refuse_muted_autoplay()
         config = self.config
         private = self.switch(
             "privacy",
@@ -227,29 +222,20 @@ class Youtube(KaamikiDirective):
         url = f"{domain}/embed/{vid}?{urlparse.urlencode(params)}"
         self.options["classes"] = self.options.pop("class", [])
         self.options["url"] = url
-        self.options["src"] = src
         self.options["watch"] = f"https://www.youtube.com/watch?v={vid}"
-        self.options["video_id"] = vid
         self.options["facade"] = facade
-        self.options["private"] = private
         self.options["play"] = Icons.of(config).classes("fa-solid fa-play")
         self.options["still"] = youtube_still(vid)
         self.options["ratio"] = self.options.get("ratio", "").replace(
             ":", " / "
         )
-        if "hide-controls" in options and "autoplay" not in options:
-            self.fail(
-                ":hide-controls: needs :autoplay:, since nothing else plays it"
-            )
+        self.refuse_lone_controls()
         allow = values(config).youtube.allow.split("; ")
         if "autoplay" in options or facade:
             allow = [*dict.fromkeys([*allow, "autoplay"])]
         self.options["allow"] = "; ".join(allow)
         self.options["referrer"] = values(config).youtube.referrer_policy
-        text = self.options.pop("caption", "")
-        caption, messages = parse(self, text.strip(), "caption")
-        if text.strip():
-            worded(self, caption, "a caption")
+        caption, messages = self.take_caption()
         element = self.locate(self.Node("", caption, **self.options))
         self.add_name(element)
         return [element, *trail(self, self.options, ("still",)), *messages]

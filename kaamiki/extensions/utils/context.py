@@ -4,7 +4,7 @@ Context Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 28 November 2026
+Last updated on: 03 December 2026
 
 The utilities that fill the context of a page for the templates. The
 templates read one read-only value, `kaamiki`, with the paths of
@@ -52,12 +52,9 @@ from kaamiki.extensions.utils.links import opens_new_tab
 from kaamiki.extensions.utils.settings import BOUNDS
 from kaamiki.extensions.utils.settings import CARDS
 from kaamiki.extensions.utils.settings import CREDIT
-from kaamiki.extensions.utils.settings import DROPDOWN_ROWS
 from kaamiki.extensions.utils.settings import FA_FREE
 from kaamiki.extensions.utils.settings import FA_FREE_INTEGRITY
 from kaamiki.extensions.utils.settings import HEADER_LEAD_LENGTH
-from kaamiki.extensions.utils.settings import HEADER_NO_SUBHEADER_FIELD
-from kaamiki.extensions.utils.settings import HEADER_SUBHEADER_FIELD
 from kaamiki.extensions.utils.settings import NAME
 from kaamiki.extensions.utils.settings import OG_LOCALE
 from kaamiki.extensions.utils.settings import OG_TYPE
@@ -68,12 +65,14 @@ from kaamiki.extensions.utils.settings import Root
 from kaamiki.extensions.utils.settings import Settings
 from kaamiki.extensions.utils.settings import kept
 from kaamiki.extensions.utils.settings import option
+from kaamiki.extensions.utils.settings import per_page
 from kaamiki.extensions.utils.settings import site_values
 from kaamiki.extensions.utils.settings import stored
 from kaamiki.extensions.utils.settings import validate
 from kaamiki.extensions.utils.settings import values
 from kaamiki.extensions.utils.templates import environment
 from kaamiki.extensions.utils.templates import parts
+from kaamiki.extensions.utils.text import TAG_RE
 from kaamiki.extensions.utils.text import HeaderNav
 from kaamiki.extensions.utils.text import clip
 from kaamiki.extensions.utils.text import levelled
@@ -662,13 +661,7 @@ def ensure_articles(env: BuildEnvironment) -> dict[str, set[str]]:
     return stored(env, "articles", {})
 
 
-def ensure_leads(env: BuildEnvironment) -> dict[str, str]:
-    """Hold the lead of each page that has one.
-
-    :param env: The build environment.
-    :return: The lead of each page, by its document name.
-    """
-    return stored(env, "leads", {})
+ensure_leads: Callable[[BuildEnvironment], dict[str, str]] = per_page("leads")
 
 
 @on("doctree-read")
@@ -681,42 +674,6 @@ def note_lead(app: Sphinx, doctree: nodes.document) -> None:
     lead = standfirst(doctree, HEADER_LEAD_LENGTH)
     if lead:
         ensure_leads(app.env)[app.env.docname] = lead
-
-
-@on("env-purge-doc")
-def forget_lead(app: Sphinx, env: BuildEnvironment, docname: str) -> None:
-    """Forget the lead of a page when it is read again or removed.
-
-    :param app: The Sphinx application instance.
-    :param env: The build environment.
-    :param docname: The page that is read again.
-    """
-    del app
-    ensure_leads(env).pop(docname, None)
-
-
-@on("env-merge-info")
-def merge_leads(
-    app: Sphinx,
-    env: BuildEnvironment,
-    docnames: set[str],
-    other: BuildEnvironment,
-) -> None:
-    """Take the leads that a parallel reader found.
-
-    :param app: The Sphinx application instance.
-    :param env: The build environment.
-    :param docnames: The pages that the reader read.
-    :param other: The build environment of the reader.
-    """
-    del app
-    ensure_leads(env).update(
-        {
-            name: lead
-            for name, lead in ensure_leads(other).items()
-            if name in docnames
-        }
-    )
 
 
 LINK: t.Final[re.Pattern[str]] = re.compile(
@@ -741,10 +698,10 @@ def header_leads(builder: StandaloneHTMLBuilder) -> dict[str, str]:
         found = {}
         for name in env.found_docs:
             fields = env.metadata.get(name, {})
-            words = tidy(fields.get(HEADER_SUBHEADER_FIELD, ""))
+            words = tidy(fields.get("km-header-subheader", ""))
             if not words and not (
-                HEADER_NO_SUBHEADER_FIELD in fields
-                and toggle(fields[HEADER_NO_SUBHEADER_FIELD])
+                "km-header-no-subheader" in fields
+                and toggle(fields["km-header-no-subheader"])
             ):
                 words = clip(
                     ensure_leads(env).get(name)
@@ -831,7 +788,6 @@ def toctrees(
         return HeaderNav(
             levelled(LINK.sub(add, draw(**kwargs))),
             arrow=context[NAME].icons.arrow,
-            rows=DROPDOWN_ROWS,
         ).html
 
     context["toctree"] = sidebar
@@ -1030,7 +986,6 @@ def stamp(app: Sphinx, docname: str) -> dict[str, str]:
 GLYPH: t.Final[re.Pattern[str]] = re.compile(
     r'<span aria-hidden="true" class="([^"]*km-glyph[^"]*)"></span>'
 )
-TAGS: t.Final[re.Pattern[str]] = re.compile(r"</?[A-Za-z][^<>]*>")
 
 
 def title_parts(title: str) -> list[dict[str, str]]:
@@ -1045,7 +1000,7 @@ def title_parts(title: str) -> list[dict[str, str]]:
     here = 0
     for found in [*GLYPH.finditer(title), None]:
         end = found.start() if found else len(title)
-        text = " ".join(unescape(TAGS.sub("", title[here:end])).split("\n"))
+        text = " ".join(unescape(TAG_RE.sub("", title[here:end])).split("\n"))
         text = re.sub(r"\s+", " ", text)
         if text.strip():
             parts.append({"text": text})
@@ -1223,8 +1178,8 @@ def retitled(app: Sphinx, env: BuildEnvironment) -> list[str]:
             *(
                 env.metadata.get(name, {}).get(key)
                 for key in (
-                    HEADER_SUBHEADER_FIELD,
-                    HEADER_NO_SUBHEADER_FIELD,
+                    "km-header-subheader",
+                    "km-header-no-subheader",
                     "km-page-description",
                 )
             ),

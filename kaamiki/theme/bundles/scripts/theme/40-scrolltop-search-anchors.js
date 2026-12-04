@@ -97,10 +97,6 @@
         });
     }
 
-    function scrollToElement(element) {
-        return glideTo(anchorTargetY(element));
-    }
-
     function initAnchorScrolling() {
         document.addEventListener('click', (event) => {
             const link = event.target.closest('a[href^="#"]');
@@ -113,7 +109,7 @@
 
             event.preventDefault();
             attempt(() => history.pushState(history.state, '', `#${id}`));
-            scrollToElement(target).then((arrived) => {
+            glideTo(anchorTargetY(target)).then((arrived) => {
                 if (arrived && !target.contains(link)) focusTarget(target);
             });
         });

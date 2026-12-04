@@ -84,7 +84,8 @@ table caption {
     color: hsl(var(--km-colour-secondary));
 }
 
-table thead {
+table thead,
+table tbody tr {
     border-bottom-width: 1px;
     border-color: hsl(var(--km-colour-border))
 }
@@ -97,11 +98,6 @@ table th {
 
 table th:first-child {
     padding-left: 0
-}
-
-table tbody tr {
-    border-bottom-width: 1px;
-    border-color: hsl(var(--km-colour-border))
 }
 
 table tbody td {
@@ -128,7 +124,9 @@ table tbody td:first-child {
     margin-bottom: var(--km-space-2)
 }
 
-div.versionadded {
+div.versionadded,
+div.versionchanged,
+div.deprecated {
     margin-top: var(--km-space-4);
     font-size: var(--km-font-size-down-1);
     line-height: 1.25rem;
@@ -140,23 +138,9 @@ div.versionadded .versionmodified {
     color: hsl(var(--km-colour-version-added));
 }
 
-div.versionchanged {
-    margin-top: var(--km-space-4);
-    font-size: var(--km-font-size-down-1);
-    line-height: 1.25rem;
-    padding: .25rem 1rem
-}
-
 div.versionchanged .versionmodified {
     font-weight: var(--km-weight-medium);
     color: hsl(var(--km-colour-version-changed));
-}
-
-div.deprecated {
-    margin-top: var(--km-space-4);
-    font-size: var(--km-font-size-down-1);
-    line-height: 1.25rem;
-    padding: .25rem 1rem
 }
 
 div.deprecated .versionmodified {

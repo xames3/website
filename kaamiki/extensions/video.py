@@ -4,7 +4,7 @@ Video Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 February 2025
-Last updated on: 16 November 2026
+Last updated on: 03 December 2026
 
 A `video` directive that embeds a video in the page::
 
@@ -40,16 +40,15 @@ import docutils.nodes as nodes
 import docutils.parsers.rst as rst
 from babel import Locale
 
-from kaamiki.extensions.utils import KaamikiDirective
 from kaamiki.extensions.utils import Option
 from kaamiki.extensions.utils import checks
 from kaamiki.extensions.utils import html
 from kaamiki.extensions.utils import listed
-from kaamiki.extensions.utils import parse
 from kaamiki.extensions.utils import relative_to_page
 from kaamiki.extensions.utils import shipped
 from kaamiki.extensions.utils import trail
-from kaamiki.extensions.utils import worded
+from kaamiki.extensions.utils.directives import Player
+from kaamiki.extensions.youtube import language
 
 if t.TYPE_CHECKING:
     from sphinx.writers.html import HTMLTranslator
@@ -87,7 +86,7 @@ def extension(url: str) -> str:
     return p.splitext(urlsplit(url).path)[1].lower()
 
 
-class Video(KaamikiDirective):
+class Video(Player):
     """The `video` directive.
 
     Options::
@@ -195,40 +194,26 @@ class Video(KaamikiDirective):
             try:
                 checks.link(file, schemes=("http", "https"))
                 shipped(self, file, ":track:")
-                checks.language(code)
-                if not checks.LOCALE.fullmatch(code):
-                    raise ValueError(
-                        f"expected a language code like en or pt-BR, got"
-                        f" {code!r}"
-                    )
+                language(code)
                 locale = code.replace("-", "_")
                 label = Locale.parse(locale).get_display_name(locale) or code
             except ValueError as error:
                 self.fail(f":track: {error}")
             tracks.append({"lang": code, "url": file, "label": label})
-        if "hide-controls" in options and "autoplay" not in options:
-            self.fail(
-                ":hide-controls: needs :autoplay:, since nothing else plays it"
-            )
+        self.refuse_lone_controls()
         if "autoplay" in options and options.get("preload") == "none":
             self.fail(
                 ":preload: expected metadata or auto with :autoplay:,"
                 " got 'none'"
             )
-        if "autoplay" in options and "muted" in options:
-            self.fail(
-                ":muted: not allowed with :autoplay:, which is muted already"
-            )
+        self.refuse_muted_autoplay()
         self.options["classes"] = self.options.pop("class", [])
         self.options["sources"] = sources
         self.options["tracks"] = tracks
         self.options["player"] = self.player()
         if "poster" in options:
             shipped(self, options["poster"], ":poster:")
-        text = self.options.pop("caption", "")
-        caption, messages = parse(self, text.strip(), "caption")
-        if text.strip():
-            worded(self, caption, "a caption")
+        caption, messages = self.take_caption()
         element = self.locate(self.Node("", caption, **self.options))
         self.add_name(element)
         urls = {

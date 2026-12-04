@@ -234,7 +234,6 @@
     isolation: isolate;
     mix-blend-mode: plus-lighter;
     mask-image: var(--km-backdrop-edge);
-    -webkit-mask-image: var(--km-backdrop-edge);
 }
 
 .km-backdrop__picture {

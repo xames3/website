@@ -30,7 +30,6 @@
             hsl(var(--km-colour-white)) 12%
         )
     );
-    -webkit-mask: var(--km-banner-swirl) center / 100% 100% no-repeat;
     mask: var(--km-banner-swirl) center / 100% 100% no-repeat;
 }
 

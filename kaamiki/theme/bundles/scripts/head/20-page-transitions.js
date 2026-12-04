@@ -66,14 +66,16 @@
     let hand = () => {};
     let paused = () => {};
     if (carried) {
-        window.Kaamiki.backdrop.carry = {
-            ...carried,
-            held: new Promise((resolve) => {
-                hand = resolve;
-            }),
-            lent: new Promise((resolve) => {
-                paused = resolve;
-            }),
+        window.Kaamiki.backdrop = {
+            carry: {
+                ...carried,
+                held: new Promise((resolve) => {
+                    hand = resolve;
+                }),
+                lent: new Promise((resolve) => {
+                    paused = resolve;
+                }),
+            },
         };
     }
     const told = navigated ? take(LEAVE) : null;

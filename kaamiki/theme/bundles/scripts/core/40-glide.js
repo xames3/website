@@ -35,21 +35,6 @@
         });
     }
 
-    // Scroll `scroller` along `side` from `start` to `end`, `shareOf(now)`
-    // saying how much of the way it should have gone (0 to 1) at each
-    // frame, until it says 1 or a reader takes over. It's how a glide and
-    // a fold share one motion.
-    function driveScroll(start, end, shareOf, scroller = window, side = 'top') {
-        return everyFrame((now) => {
-            const share = clamp(shareOf(now), 0, 1);
-            scroller.scrollTo({
-                [side]: start + (end - start) * share,
-                behavior: 'instant',
-            });
-            return share === 1;
-        }, scroller);
-    }
-
     // Keeps the point `share` of the way down `anchor` where it is on the
     // screen while something changes size, by scrolling the page as far as
     // it would have moved, until `settled()` says the change is over or a
@@ -84,9 +69,18 @@
         ) / motionSpeed();
         const spring = motionCurve(duration);
         const began = performance.now();
-        return driveScroll(start, end, (now) => (
-            spring(clamp((now - began) / duration, 0, 1))
-        ), scroller, side);
+        return everyFrame((now) => {
+            const share = clamp(
+                spring(clamp((now - began) / duration, 0, 1)),
+                0,
+                1,
+            );
+            scroller.scrollTo({
+                [side]: start + (end - start) * share,
+                behavior: 'instant',
+            });
+            return share === 1;
+        }, scroller);
     }
 
     function glideTo(targetY) {

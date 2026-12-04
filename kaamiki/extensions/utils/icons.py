@@ -4,7 +4,7 @@ Font Awesome Icons
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 27 October 2026
-Last updated on: 23 November 2026
+Last updated on: 03 December 2026
 
 Each icon that Kaamiki draws, as a Pro icon and its Free replacement.
 A site with a Font Awesome kit gets the Pro icons, in its
@@ -448,8 +448,6 @@ class Icons:
             Free icon becomes its solid twin when the style of the site
             is `solid`.
         """
-        if not pair.pro:
-            return ""
         if self.kit:
             return self.classes(pair.pro)
         style, name = pair.free.split()

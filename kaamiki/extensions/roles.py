@@ -4,7 +4,7 @@ Custom Roles
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 21 February 2025
-Last updated on: 02 December 2026
+Last updated on: 03 December 2026
 
 The custom inline roles of Kaamiki.
 """
@@ -368,17 +368,6 @@ def visit_turning(self: HTMLTranslator, node: Turning) -> None:
         self.body.append(self.starttag(node, "span", "", **attributes))
 
 
-@html.closes(Turning)
-def depart_turning(self: HTMLTranslator, node: Turning) -> None:
-    """Close the span, if one is open.
-
-    :param self: The HTML translator, whose body this appends to.
-    :param node: The turning words.
-    """
-    if _moves(node):
-        self.body.append("</span>")
-
-
 @html.opens(glyph)
 def visit_glyph(self: HTMLTranslator, node: glyph) -> None:
     """Open the span with the icon.
@@ -402,6 +391,9 @@ def depart(self: HTMLTranslator, node: Ink) -> None:
     """
     if _moves(node):
         self.body.append("</span>")
+
+
+html.closes(Turning)(depart)
 
 
 def _query(value: str) -> dict[str, str]:
@@ -862,11 +854,17 @@ class Turns(KaamikiRole, abstract=True):
 
     noun: t.ClassVar[str]
     limit: t.ClassVar[int]
+    timed: t.ClassVar[tuple[str, ...]] = ()
 
     @property
     def timing(self) -> dict[str, int]:
         """The times that the role sets, in ms, as data attributes."""
-        return {}
+        given = {name: getattr(self, name) for name in self.timed}
+        return {
+            f"data-km-{name}": round(seconds * 1000)
+            for name, seconds in given.items()
+            if seconds is not None
+        }
 
     def shown(self, words: list[str]) -> str:
         """Say what the page, its search and a still reader get.
@@ -936,23 +934,10 @@ class Roll(Turns):
     base_classes = ("km-roll",)
     noun = "words"
     limit = ROLL_LENGTH
+    timed = ("interval", "duration", "stagger")
     interval = Option(checks.number(*BOUNDS["interval"]))
     duration = Option(functools.partial(_duration, bounds="roll_duration"))
     stagger = Option(functools.partial(_duration, bounds="roll_stagger"))
-
-    @property
-    def timing(self) -> dict[str, int]:
-        """The times that the role sets, in ms, as data attributes."""
-        given = {
-            "interval": self.interval,
-            "duration": self.duration,
-            "stagger": self.stagger,
-        }
-        return {
-            f"data-km-{name}": round(seconds * 1000)
-            for name, seconds in given.items()
-            if seconds is not None
-        }
 
 
 class Typewrite(Turns):
@@ -986,25 +971,11 @@ class Typewrite(Turns):
     base_classes = ("km-typewrite",)
     noun = "words"
     limit = TYPEWRITE_LENGTH
+    timed = ("key", "delete", "interval", "rest")
     key = Option(functools.partial(_duration, bounds="typewrite_key"))
     delete = Option(functools.partial(_duration, bounds="typewrite_delete"))
     interval = Option(checks.number(*BOUNDS["interval"]))
     rest = Option(checks.number(*BOUNDS["typewrite_rest"]))
-
-    @property
-    def timing(self) -> dict[str, int]:
-        """The times that the role sets, in ms, as data attributes."""
-        given = {
-            "key": self.key,
-            "delete": self.delete,
-            "interval": self.interval,
-            "rest": self.rest,
-        }
-        return {
-            f"data-km-{name}": round(seconds * 1000)
-            for name, seconds in given.items()
-            if seconds is not None
-        }
 
     def shown(self, words: list[str]) -> str:
         """Say what the page, its search and a still reader get.

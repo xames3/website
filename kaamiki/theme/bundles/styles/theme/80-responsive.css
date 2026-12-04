@@ -72,11 +72,6 @@
 
     blockquote {
         padding: var(--km-space-8) 0;
-
-        & p:first-child::before,
-        & p:first-child::after {
-            line-height: 0;
-        }
     }
 
     .km-text--subheader,
@@ -199,7 +194,8 @@
         grid-column: -2 / -1;
     }
 
-    :where(.km-layout:not(.km-layout--nav-in-header)) .km-sidebar {
+    :where(.km-layout:not(.km-layout--nav-in-header)) .km-sidebar,
+    html:not(.km-document--scripted) .km-layout--nav-in-header .km-sidebar {
         position: sticky;
         top: calc(var(--km-header-height) + var(--km-layout-anchor-offset));
         right: auto;
@@ -216,12 +212,20 @@
         box-shadow: none;
     }
 
-    :where(.km-layout:not(.km-layout--nav-in-header)) .km-sidebar__content {
+    :where(.km-layout:not(.km-layout--nav-in-header)) .km-sidebar__content,
+    html:not(.km-document--scripted)
+        .km-layout--nav-in-header .km-sidebar__content {
         overflow: visible;
         padding-right: 0;
     }
 
     :where(.km-body:not(.km-body--nav-in-header)) :is(
+        .km-header__menu-toggle,
+        .km-sidebar__close,
+        .km-sidebar__brand,
+        .km-sidebar__backdrop
+    ),
+    html:not(.km-document--scripted) .km-body--nav-in-header :is(
         .km-header__menu-toggle,
         .km-sidebar__close,
         .km-sidebar__brand,
@@ -314,39 +318,6 @@ sidebar is the navigation from 768px and the header holds no list.
             &:has(> .km-sidebar--primary) {
                 grid-template-columns: var(--km-layout-sidebar) minmax(0, 1fr);
             }
-
-            & .km-sidebar {
-                position: sticky;
-                top: calc(
-                    var(--km-header-height) + var(--km-layout-anchor-offset)
-                );
-                right: auto;
-                height:
-                    calc(100dvh - var(--km-header-height) -
-                        var(--km-layout-anchor-offset) - 8rem);
-                width: 100%;
-                max-width: none;
-                padding: 0;
-                gap: var(--km-space-6);
-                visibility: visible;
-                transform: none;
-                background: transparent;
-                box-shadow: none;
-            }
-
-            & .km-sidebar__content {
-                overflow: visible;
-                padding-right: 0;
-            }
-        }
-
-        & .km-body--nav-in-header :is(
-            .km-header__menu-toggle,
-            .km-sidebar__close,
-            .km-sidebar__brand,
-            .km-sidebar__backdrop
-        ) {
-            display: none;
         }
     }
 }

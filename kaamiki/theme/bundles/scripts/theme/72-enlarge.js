@@ -376,7 +376,7 @@
             }
         }
 
-        function again(from, speed = 0) {
+        function again() {
             if (!view || view.state !== 'closing') return;
             view.state = 'opening';
             calm(false);
@@ -388,7 +388,6 @@
                     view.fade + ENLARGE_FADE_SLACK_MS,
                 );
             }
-            else if (from) fly(between(from, at()), settled, speed);
             else {
                 view.move = view.move.retarget(at(), {
                     onDone: settled,
@@ -515,9 +514,7 @@
             }
 
             let decoded = false;
-            const ready = image.decode
-                ? image.decode().then(() => true, () => false)
-                : Promise.resolve(true);
+            const ready = image.decode().then(() => true, () => false);
             ready.then(() => {
                 decoded = true;
                 if (view?.source !== source) return;
@@ -574,12 +571,12 @@
             const down = event.clientY - held.y;
             const { shell, picture, caption, backdrop } = dialog;
             if (!held.live) {
-                if (Math.abs(across) > ENLARGE_DRAG_START_PX
+                if (Math.abs(across) > DRAG_START_PX
                     && Math.abs(across) > Math.abs(down)) {
                     view.drag = null;
                     return;
                 }
-                if (down < ENLARGE_DRAG_START_PX
+                if (down < DRAG_START_PX
                     || down < Math.abs(across) * 1.2) return;
                 held.live = true;
                 view.moved = true;
@@ -587,7 +584,7 @@
                 shell.classList.add('km-enlarge--dragging');
                 backdrop.style.setProperty('backdrop-filter', 'none');
             }
-            held.offset = Math.max(0, down - ENLARGE_DRAG_START_PX);
+            held.offset = Math.max(0, down - DRAG_START_PX);
             const share = clamp(
                 held.offset / (window.innerHeight * ENLARGE_DRAG_FADE_SHARE),
                 0,
@@ -605,7 +602,7 @@
             const now = performance.now();
             held.samples.push([event.clientX, event.clientY, now]);
             while (held.samples.length > 2
-                && now - held.samples[0][2] > ENLARGE_VELOCITY_WINDOW_MS) {
+                && now - held.samples[0][2] > DRAG_VELOCITY_WINDOW_MS) {
                 held.samples.shift();
             }
         };
@@ -623,7 +620,7 @@
             // nowhere, however fast it was going before.
             const now = performance.now();
             const recent = held.samples.filter((sample) => (
-                now - sample[2] <= ENLARGE_VELOCITY_WINDOW_MS
+                now - sample[2] <= DRAG_VELOCITY_WINDOW_MS
             ));
             const first = recent[0];
             const last = recent[recent.length - 1];
@@ -636,11 +633,11 @@
                     y: (last[1] - first[1]) / span,
                 }
                 : { x: 0, y: 0 };
-            const rest = held.offset + velocity.y * ENLARGE_COAST_MS;
+            const rest = held.offset + velocity.y * DRAG_COAST_MS;
             const far = Math.max(view.box.height, ENLARGE_DRAG_FLOOR_PX)
-                * ENLARGE_CLOSE_SHARE;
+                * DRAG_CLOSE_SHARE;
             const shut = event.type !== 'pointercancel'
-                && (rest > far || velocity.y > ENLARGE_FLICK_PX_PER_MS);
+                && (rest > far || velocity.y > DRAG_FLICK_PX_PER_MS);
             const here = live();
             const aim = shut ? target() : null;
             const goal = aim ?? view.box;

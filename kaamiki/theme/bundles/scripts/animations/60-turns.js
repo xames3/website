@@ -64,7 +64,7 @@
             reach -= 0.1;
         }
         return engine.easing(
-            { settleMs: settle, zeta: 1, omega: reach / settle },
+            { settleMs: settle, omega: reach / settle },
         );
     }
 

@@ -20,7 +20,6 @@
 .km-accordion__title {
     display: flex;
     justify-content: space-between;
-    padding: 0;
     color: hsl(var(--km-colour-text-baseline));
     font-weight: var(--km-weight-medium);
     line-height: 1.25rem;

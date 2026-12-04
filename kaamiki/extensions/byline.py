@@ -4,7 +4,7 @@ Byline Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 February 2025
-Last updated on: 28 November 2026
+Last updated on: 03 December 2026
 
 A `byline` directive that draws the byline below the title of a page::
 
@@ -33,15 +33,12 @@ from kaamiki.extensions.utils import Kaamiki
 from kaamiki.extensions.utils import KaamikiDirective
 from kaamiki.extensions.utils import Option
 from kaamiki.extensions.utils import checks
-from kaamiki.extensions.utils import fields
 from kaamiki.extensions.utils import html
 from kaamiki.extensions.utils import on
 from kaamiki.extensions.utils import opens_new_tab
-from kaamiki.extensions.utils import optional
 from kaamiki.extensions.utils import parse
 from kaamiki.extensions.utils import reading_time
 from kaamiki.extensions.utils import relative_to_page
-from kaamiki.extensions.utils import render
 from kaamiki.extensions.utils import trail
 from kaamiki.extensions.utils import unlinked
 from kaamiki.extensions.utils import values
@@ -253,23 +250,23 @@ class Byline(KaamikiDirective, motion=True):
         return [node, *trail(self, options), *messages]
 
 
-@html.opens(Byline.Node)
-def visit(self: HTMLTranslator, node: Byline.Node) -> None:
-    """Write the widget out when the HTML writer reaches the node.
+def prepare(
+    self: HTMLTranslator, attributes: dict[str, t.Any]
+) -> dict[str, t.Any]:
+    """Change the attributes of the byline into what its template gets.
 
-    :param self: The HTML translator, whose body this appends to.
-    :param node: The `byline` node, its attributes and its name.
-    :raises nodes.SkipNode: Always, since the name is written already.
+    :param self: The HTML translator of the page.
+    :param attributes: A copy of the attributes of the `byline` node.
+    :return: The same attributes, with addresses, the reading time,
+        the language and the backdrop.
     """
     config = self.builder.config
     found = Kaamiki.of(self.builder)
-    attributes = dict(node.attributes)
-    attributes.update(fields(self, node))
     project = found.site.project
     target = attributes.get("target") or project["source"]
     attributes["new_tab"] = opens_new_tab(target, config)
     attributes["target"] = relative_to_page(self, target)
-    attributes["minutes"] = max(1, reading_time(node.document, config))
+    attributes["minutes"] = max(1, reading_time(self.document, config))
     attributes["page_source"] = (
         source_url(self) if attributes["page_source"] else ""
     )
@@ -289,8 +286,10 @@ def visit(self: HTMLTranslator, node: Byline.Node) -> None:
         attributes["data"]["data-km-interval"] = round(
             attributes["interval"] * 1000
         )
-    self.body.append(render(template, optional=optional(node), **attributes))
-    raise nodes.SkipNode
+    return attributes
+
+
+html.draws(Byline.Node, template, prepare)
 
 
 @on("html-page-context")

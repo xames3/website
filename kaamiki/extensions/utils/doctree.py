@@ -4,7 +4,7 @@ Doctree Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 15 November 2026
+Last updated on: 03 December 2026
 
 The helpers that walk a doctree and take prose from it.
 """
@@ -29,6 +29,7 @@ from kaamiki.extensions.utils.text import clip
 from kaamiki.extensions.utils.text import tidy
 
 if t.TYPE_CHECKING:
+    from collections.abc import Callable
     from collections.abc import Iterator
 
     from sphinx.application import Sphinx
@@ -191,17 +192,9 @@ def standfirst(doctree: nodes.document | None, limit: int) -> str:
     :param limit: The maximum length of the result.
     :return: The lead, or an empty string when the page has none.
     """
-    if doctree is None:
-        return ""
-    for paragraph in findall(doctree, nodes.paragraph):
-        if "km-text--lead" not in (paragraph.get("classes") or []):
-            continue
-        if buried(paragraph):
-            continue
-        text = tidy(paragraph.astext())
-        if text:
-            return clip(text, limit)
-    return ""
+    return first(
+        doctree, limit, lambda _: "km-text--lead" in (_.get("classes") or [])
+    )
 
 
 def summarise(doctree: nodes.document | None, limit: int) -> str:
@@ -213,13 +206,31 @@ def summarise(doctree: nodes.document | None, limit: int) -> str:
     :return: A summary on one line, or an empty string when the page
         has no usable prose.
     """
+    return first(doctree, limit, lambda _: True, least=40)
+
+
+def first(
+    doctree: nodes.document | None,
+    limit: int,
+    kept: Callable[[nodes.paragraph], bool],
+    least: int = 1,
+) -> str:
+    """Find the first paragraph of a page that a test keeps.
+
+    :param doctree: The resolved doctree, or `None` for a generated
+        page.
+    :param limit: The maximum length of the result.
+    :param kept: The test that the paragraph passes.
+    :param least: The least number of characters it has.
+    :return: Its text on one line, or an empty string for none.
+    """
     if doctree is None:
         return ""
     for paragraph in findall(doctree, nodes.paragraph):
-        if buried(paragraph):
+        if not kept(paragraph) or buried(paragraph):
             continue
         text = tidy(paragraph.astext())
-        if len(text) >= 40:
+        if len(text) >= least:
             return clip(text, limit)
     return ""
 

@@ -4,7 +4,7 @@ Date Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 16 November 2026
+Last updated on: 03 December 2026
 
 The helpers that give a page its dates, from its comments or from git.
 """
@@ -34,7 +34,6 @@ from kaamiki.extensions.utils.checks import fail
 from kaamiki.extensions.utils.hooks import on
 from kaamiki.extensions.utils.settings import NAME
 from kaamiki.extensions.utils.settings import date_format
-from kaamiki.extensions.utils.settings import values
 
 if t.TYPE_CHECKING:
     from docutils import nodes
@@ -211,11 +210,7 @@ def dated(when: dt, config: Config) -> str:
         comments, else it is `04 May 2026`. `written` keeps the form of
         the header comments, because Kaamiki reads that again.
     """
-    form = (
-        values(config).site.last_updated_fmt
-        or config.html_last_updated_fmt
-        or str(_("%d %B %Y"))
-    )
+    form = date_format(config, str(_("%d %B %Y")))
     return format_date(form, date=when, language=config.language or "en")
 
 

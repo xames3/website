@@ -4,7 +4,7 @@ Directive Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 28 November 2026
+Last updated on: 03 December 2026
 
 The helpers that the directives of Kaamiki are built from. `NATIVE`
 holds the two options of the directives of docutils, `class` and
@@ -77,27 +77,21 @@ SPEEDS: t.Final[tuple[str, ...]] = (
     "3",
     "4",
 )
-NO_MOTION: t.Final[dict[str, Callable[[str | None], t.Any]]] = {
-    "no-motion": rst.directives.flag,
-}
 MOTION: t.Final[dict[str, Callable[[str | None], t.Any]]] = {
     "speed": checks.word(*SPEEDS),
-    **NO_MOTION,
+    "no-motion": rst.directives.flag,
 }
 
 
-def moving(options: Mapping[str, t.Any], *, timed: bool = True) -> list[str]:
+def moving(options: Mapping[str, t.Any]) -> list[str]:
     """Name the classes of the speed and the stillness of a directive.
 
     :param options: The options of the directive.
-    :param timed: Whether `:speed:` is the speed of the motion. It is
-        not an option of `code-explain` and `code-version`, which
-        scroll by `:pace:`.
     :return: `km-speed--2` for a `:speed:` of 2 (a point is a dash, as
         in `km-speed--0-5`), and `km-motion--off` for `:no-motion:`.
     """
     found: list[str] = []
-    if timed and "speed" in options:
+    if "speed" in options:
         found.append(f"km-speed--{options['speed'].replace('.', '-')}")
     if "no-motion" in options:
         found.append("km-motion--off")
@@ -184,20 +178,6 @@ def worded(
         )
 
 
-def titled(directive: Directive, argument: str) -> str:
-    """Read the title that a directive gets as its argument.
-
-    :param directive: The directive that has the title.
-    :param argument: The title as written.
-    :return: The title, trimmed.
-    :raises rst.DirectiveError: When it is blank or too long.
-    """
-    try:
-        return checks.text(argument)
-    except ValueError as error:
-        raise directive.error(f"{directive.name}: title {error}") from error
-
-
 def document(directive: Directive, name: str, option: str) -> str:
     """Find the document that an option names, as `:doc:` writes it.
 
@@ -265,24 +245,6 @@ def shipped(directive: Directive, value: str, where: str) -> str:
         f"{directive.name}: {where} expected a file in html_static_path or"
         f" html_extra_path, got {value!r}"
     )
-
-
-def named(directive: Directive, node: nodes.Node) -> None:
-    """Give a node the name its `:name:` option asks for, once.
-
-    :param directive: The directive that has the option.
-    :param node: The node to name.
-    :raises rst.DirectiveError: When the page already has the name.
-    """
-    if "name" not in directive.options:
-        return
-    page = directive.state.document
-    name = nodes.fully_normalize_name(directive.options["name"])
-    if name in page.nameids:
-        raise directive.error(
-            f"{directive.name}: :name: {name!r} is on the page already"
-        )
-    rst.Directive.add_name(directive, node)
 
 
 def depart(self: HTMLTranslator, node: nodes.Element) -> None:
@@ -862,8 +824,14 @@ class KaamikiDirective(SphinxDirective):
 
     @property
     def title(self) -> str:
-        """The title, which is the argument, trimmed."""
-        return titled(self, self.arguments[0])
+        """The title, which is the argument, trimmed.
+
+        :raises rst.DirectiveError: When it is blank or too long.
+        """
+        try:
+            return checks.text(self.arguments[0])
+        except ValueError as error:
+            raise self.error(f"{self.name}: title {error}") from error
 
     @property
     def classes(self) -> list[str]:
@@ -941,10 +909,79 @@ class KaamikiDirective(SphinxDirective):
         if hollow(_ for _ in node.children if not isinstance(_, besides)):
             self.fail("expected some content, got none")
 
+    def strays(
+        self,
+        node: nodes.Element,
+        kept: Callable[[nodes.Node], bool],
+        kinds: str,
+    ) -> list[nodes.Node] | None:
+        """Read the parsed content and refuse a child it cannot hold.
+
+        :param node: The node that got the content.
+        :param kept: The test that a child it can hold passes.
+        :param kinds: The words in the message, as `tab directives and
+            nothing else`.
+        :return: The children, through each `only`, or `None` when the
+            parser reported an error, which is shown instead.
+        :raises rst.DirectiveError: When a child fails `kept`.
+        """
+        found = list(through(node.children))
+        if any(
+            isinstance(each, nodes.system_message) and each["level"] >= 3
+            for each in found
+        ):
+            return None
+        if stray := next((each for each in found if not kept(each)), None):
+            self.fail(f"expected {kinds}, got {what(stray)}")
+        return found
+
     def add_name(self, node: nodes.Node) -> None:
         """Give the node the name in `name`.
 
         :param node: The node to name.
         :raises rst.DirectiveError: When the page has the name already.
         """
-        named(self, node)
+        if "name" not in self.options:
+            return
+        name = nodes.fully_normalize_name(self.options["name"])
+        if name in self.state.document.nameids:
+            raise self.error(
+                f"{self.name}: :name: {name!r} is on the page already"
+            )
+        rst.Directive.add_name(self, node)
+
+
+class Player(KaamikiDirective, abstract=True):
+    """The base of the `video` and `youtube` directives."""
+
+    def refuse_lone_controls(self) -> None:
+        """Refuse `:hide-controls:` without `:autoplay:`.
+
+        :raises rst.DirectiveError: When nothing else plays it.
+        """
+        if "hide-controls" in self.options and "autoplay" not in self.options:
+            self.fail(
+                ":hide-controls: needs :autoplay:, since nothing else plays it"
+            )
+
+    def refuse_muted_autoplay(self) -> None:
+        """Refuse `:muted:` with `:autoplay:`, which is muted already.
+
+        :raises rst.DirectiveError: When both are given.
+        """
+        if "muted" in self.options and "autoplay" in self.options:
+            self.fail(
+                ":muted: not allowed with :autoplay:, which is muted already"
+            )
+
+    def take_caption(self) -> tuple[phrase, list[nodes.system_message]]:
+        """Take the caption out of the options and parse it.
+
+        :return: The parsed caption, and what the parser reported.
+        :raises rst.DirectiveError: When the caption has no words.
+        """
+        text = self.options.pop("caption", "")
+        caption, messages = parse(self, text, "caption")
+        if text:
+            worded(self, caption, "a caption")
+        return caption, messages

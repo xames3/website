@@ -20,8 +20,8 @@
     const MOTION_PX_STEADY = 0.5;
     const motionOriginal = new Map();
 
-    function motionCurve(settleMs, zeta = 1) {
-        const spring = makeSpring(Math.max(1, settleMs), zeta);
+    function motionCurve(settleMs) {
+        const spring = makeSpring(Math.max(1, settleMs));
         const settled = springProgressAt(spring, spring.settleMs);
         return (share) => {
             if (share <= 0) return 0;
@@ -30,21 +30,15 @@
         };
     }
 
-    function motionEasing(settleMs, zeta = 1, until = 1) {
+    function motionEasing(settleMs, until = 1) {
         if (!CSS.supports('animation-timing-function', 'linear(0, 1)')) {
             return getCssVar('--km-ease-smooth');
         }
-        return springEasing(
-            makeSpring(Math.max(1, settleMs), zeta),
-            0,
-            0,
-            SPRING_POINTS,
-            until,
-        );
+        return springEasing(makeSpring(Math.max(1, settleMs)), 0, 0, until);
     }
 
-    function motionWhen(settleMs, progress, zeta = 1) {
-        const curve = motionCurve(settleMs, zeta);
+    function motionWhen(settleMs, progress) {
+        const curve = motionCurve(settleMs);
         let low = 0;
         let high = 1;
         for (let i = 0; i < 40; i += 1) {
@@ -110,7 +104,6 @@
         const motion = {
             animation,
             frames,
-            spring,
             finished: animation.finished.catch(() => {}),
             value: () => state(
                 clamp(animation.currentTime ?? 0, 0, spring.settleMs),
@@ -164,7 +157,7 @@
         const settle = prefersReducedMotion()
             ? 1
             : options.duration ?? motionMs(options.role || 'content');
-        const spring = makeSpring(Math.max(1, settle), options.zeta ?? 1);
+        const spring = makeSpring(Math.max(1, settle));
         const closing = (rate, start, end) => (
             Math.abs(end - start) < MOTION_PX_STEADY ? 0 : rate / (end - start)
         );
@@ -178,8 +171,6 @@
             );
             const length = {
                 ...base,
-                from: start,
-                to: end,
                 now: () => start + (end - start) * base.value().value,
                 rate: () => (end - start) * base.value().rate,
                 retarget: (next, more = {}) => {
@@ -192,14 +183,14 @@
             length.reverse = (more) => length.retarget(start, more);
             return length;
         };
-        return run(from, to, options.rate ?? 0, options);
+        return run(from, to, 0, options);
     }
 
     function animateMotion(element, frames, options = {}) {
         const settle = prefersReducedMotion()
             ? 1
             : options.duration ?? motionMs(options.role || 'content');
-        const spring = makeSpring(Math.max(1, settle), options.zeta ?? 1);
+        const spring = makeSpring(Math.max(1, settle));
         return startMotion(element, frames, spring, 0, options);
     }
 
