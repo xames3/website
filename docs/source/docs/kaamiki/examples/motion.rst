@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 11 November 2026
-.. Last updated on: 30 November 2026
+.. Last updated on: 04 December 2026
 
 :km-page-title: How Kaamiki moves
 :km-page-description: Every animation in Kaamiki, shown working in one
@@ -460,22 +460,23 @@ Page to page.
 -------------------------------------------------------------------------------
 
 Following a link can hand over from one page to the next, one thing at a time
-and never two at once. The old content eases out first, a little way in the
-direction you're going. Nothing of the new page shows until it has gone, and
-then the new page plays its entrance, the one it plays when it loads, from its
-first frame. The header, the sidebar and the footer stay as they are, since
-they're the same on both pages. It's ``kaamiki.conf.motion.page_transitions``,
-which is off here, so the buttons below hand over only on a site that has
-switched it on:
+and never two at once. The old content goes out of focus first, blurring as it
+fades. Nothing of the new page shows until it has gone, and then the new page's
+content comes into focus, top to bottom, as it does when the page loads. The
+header, the sidebar and the footer stay as they are, since they're the same on
+both pages. A click on a related card takes the parts of the old page on
+screen, the footer too, out of focus one at a time, top to bottom, and the card
+goes last. It's ``kaamiki.conf.motion.page_transitions``, which is off here,
+so the buttons below hand over only on a site that has switched it on:
 
 .. tabs::
 
     .. tab:: In order
 
-        #. The old content fades out and drifts up, or down when you go back.
+        #. The old content blurs as it fades out.
         #. The header, the sidebar and the footer carry on as they were.
-        #. The new page's byline, title and sections come in, as they do when
-           you reload it.
+        #. The new page's title, byline and sections come into focus, top to
+           bottom, as they do when you reload it.
 
     .. tab:: Switch it on
 
@@ -515,8 +516,9 @@ switched it on:
 
             Back to this page
 
-Going back slides the old content out the other way, and a link that was
-fetched ahead hands over just as smoothly, since the page is there already.
+Your browser's Back and Forward skip the hand over and show the page as it is,
+and a link that was fetched ahead hands over just as smoothly, since the page
+is there already.
 :doc:`The settings page <../settings>` has the setting and
 :doc:`the advanced page <../advanced>` the custom properties behind it.
 
