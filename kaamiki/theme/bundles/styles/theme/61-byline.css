@@ -149,6 +149,12 @@
     isolation: isolate;
 }
 
+@media (width >= 768px) and (height > 520px) {
+    .km-document--scripted .km-layout__content--backdrop {
+        --km-content-room: calc(var(--km-space-4) * 19.5);
+    }
+}
+
 .km-backdrop {
     --km-backdrop-edge: radial-gradient(
         var(--km-backdrop-reach) at 50% 50%,
@@ -206,7 +212,7 @@
     --km-backdrop-width: 81rem;
     --km-backdrop-gap: 0px;
     position: absolute;
-    top: calc(var(--km-backdrop-gap) - var(--km-content-drop));
+    top: calc(var(--km-backdrop-gap) - var(--km-content-room));
     left: 50%;
     z-index: -1;
     width: var(--km-backdrop-width);
@@ -223,6 +229,7 @@
         --km-backdrop-reach: 65% 56.5%;
         --km-backdrop-width: 100vw;
         --km-backdrop-gap: var(--km-space-4);
+        top: calc(var(--km-backdrop-gap) - var(--km-content-drop));
         height: 13.6875rem;
         aspect-ratio: auto;
     }
