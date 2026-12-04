@@ -149,12 +149,6 @@
     isolation: isolate;
 }
 
-@media (width >= 768px) and (height > 520px) {
-    .km-document--scripted .km-layout__content--backdrop {
-        --km-content-room: calc(var(--km-space-4) * 19.5);
-    }
-}
-
 .km-backdrop {
     --km-backdrop-edge: radial-gradient(
         var(--km-backdrop-reach) at 50% 50%,
