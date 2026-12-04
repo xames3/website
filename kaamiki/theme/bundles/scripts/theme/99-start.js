@@ -9,6 +9,7 @@
         initEpigraphs,
         initPageReveal,
         initBylineBackdrop,
+        initNotFound,
     } = window.Kaamiki;
     Object.freeze(window.Kaamiki);
     const start = (inits) => {
@@ -61,6 +62,7 @@
         initEpigraphs,
         initSearchHighlights,
         initBylineBackdrop,
+        initNotFound,
     ]);
     engine.calm(() => start([initScrollable]));
     start([initPageReveal]);

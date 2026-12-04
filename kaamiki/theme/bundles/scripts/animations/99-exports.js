@@ -19,5 +19,6 @@
         initEpigraphs,
         initPageReveal,
         initBylineBackdrop,
+        initNotFound,
     });
 })();

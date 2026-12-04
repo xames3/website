@@ -33,6 +33,16 @@
     stroke-dasharray: 4.5 3;
 }
 
+@media screen and (prefers-reduced-motion: no-preference) {
+    .km-document--scripted .km-notfound__digits--solid {
+        opacity: 1;
+    }
+
+    .km-document--scripted .km-notfound__digits--dashed {
+        opacity: 0;
+    }
+}
+
 .km-page__actions {
     display: flex;
     flex-wrap: wrap;
