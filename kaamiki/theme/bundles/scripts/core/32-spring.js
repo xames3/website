@@ -11,6 +11,10 @@
     // whole pixels shows that as a shimmer.
     const SPRING_SETTLED = 0.01;
     const SPRING_POINTS = 48;
+    const SPRING_LINEAR = CSS.supports(
+        'animation-timing-function',
+        'linear(0, 1)',
+    );
 
     // The `omega` times the settle time at which a critically damped spring,
     // `1 - (1 + x) e^-x`, gets that near, found once by halving.
@@ -55,6 +59,7 @@
     // (fractions of the whole way per ms): it is 0 where the motion starts
     // and 1 where it ends, so it fits any pair of keyframes.
     function springEasing(spring, from = 0, speed = 0, until = 1) {
+        if (!SPRING_LINEAR) return getCssVar('--km-ease-smooth');
         const total = 1 - from;
         if (total < 1e-6) return 'linear(0, 1)';
         const at = (time) => (

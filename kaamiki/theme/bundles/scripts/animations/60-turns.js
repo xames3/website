@@ -52,9 +52,6 @@
     // pixel a frame, which a screen that places text on whole pixels shows
     // as shimmer.
     function glideEasing(distance, settle) {
-        if (!CSS.supports('animation-timing-function', 'linear(0, 1)')) {
-            return engine.ease(settle);
-        }
         let reach = engine.spring(settle).omega * settle;
         const speed = (x) => (
             (Math.abs(distance) * x * x * Math.exp(-x))

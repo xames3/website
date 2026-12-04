@@ -31,9 +31,6 @@
     }
 
     function motionEasing(settleMs, until = 1) {
-        if (!CSS.supports('animation-timing-function', 'linear(0, 1)')) {
-            return getCssVar('--km-ease-smooth');
-        }
         return springEasing(makeSpring(Math.max(1, settleMs)), 0, 0, until);
     }
 
