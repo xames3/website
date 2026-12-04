@@ -1,30 +1,39 @@
+.km-layout__content--notfound {
+    isolation: isolate;
+}
+
 .km-notfound {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--km-space-3);
-    min-height: max(24rem, calc(100dvh - 22rem));
-    justify-content: center;
-    margin-block-end: var(--km-space-12);
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
 }
 
-.km-notfound__code {
-    font-size: clamp(4rem, 18vw, 7rem);
+.km-notfound__digits {
+    grid-area: 1 / 1;
+    width: 85%;
+    height: auto;
+    max-height: 85%;
+    overflow: visible;
+    font-family: var(--km-font-sans);
+    font-size: 100px;
     font-weight: var(--km-weight-h1);
-    line-height: 1;
-    color: hsl(var(--km-colour-text-down-2) / 0.3);
-    --km-tracking: var(--km-tracking-h1);
+    fill: hsl(var(--km-colour-text-down-2) / 0.3);
+    stroke: hsl(var(--km-colour-text-down-2) / 0.3);
+    stroke-width: 0;
 }
 
-.km-notfound__title {
-    margin: var(--km-space-8) 0 0 0;
+.km-notfound__digits--solid {
+    opacity: 0;
 }
 
-.km-notfound__message {
-    color: hsl(var(--km-colour-secondary));
+.km-notfound__digits--dashed {
+    fill: none;
+    stroke-width: 0.8;
+    stroke-dasharray: 4.5 3;
 }
 
-.km-notfound__actions {
+.km-page__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -32,3 +41,8 @@
     margin: var(--km-space-3) 0 0;
 }
 
+@media (width < 768px), (height <= 520px) {
+    .km-notfound {
+        padding-inline: var(--km-space-6);
+    }
+}

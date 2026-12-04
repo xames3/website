@@ -170,11 +170,6 @@
         white-space: nowrap;
         overflow-wrap: normal;
     }
-
-    .km-notfound__title {
-        text-align: left;
-        margin: var(--km-space-4) 0 0 0;
-    }
 }
 
 @media (width >= 768px) {
