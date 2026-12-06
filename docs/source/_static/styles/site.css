@@ -118,7 +118,6 @@
 .am-notfound__image {
     display: block;
     width: 100%;
-    max-width: 40rem;
     height: auto;
     aspect-ratio: 16 / 9;
     margin: var(--km-space-8) auto 0;

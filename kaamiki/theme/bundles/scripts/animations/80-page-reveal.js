@@ -151,7 +151,7 @@
         return {
             live: all.filter((animation) => animation.playState !== 'idle'
                 && !waiting.has(animation)),
-            backdrop: enterBackdrop(),
+            backdrop: [...enterBackdrop(), ...enterNotFound()],
             delays,
             later,
         };

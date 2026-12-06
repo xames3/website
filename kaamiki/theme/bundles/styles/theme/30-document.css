@@ -13,6 +13,7 @@
 
 @media screen and (prefers-reduced-motion: no-preference) {
     .km-document--loading :is(.km-breadcrumbs,
+        .km-notfound,
         .km-page__stamp,
         .km-page__content,
         .km-feedback-section,
@@ -65,7 +66,7 @@
 }
 
 .km-layout__content {
-    --km-content-room: calc(var(--km-space-32) * 1.5);
+    --km-content-room: calc(var(--km-space-4) * 19.5);
     --km-content-drop: clamp(
         var(--km-space-20),
         calc(var(--km-space-20) + (100svh - 20rem) * 0.46),

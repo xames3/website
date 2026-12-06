@@ -149,12 +149,6 @@
     isolation: isolate;
 }
 
-@media (width >= 768px) and (height > 520px) {
-    .km-document--scripted .km-layout__content--backdrop {
-        --km-content-room: calc(var(--km-space-4) * 19.5);
-    }
-}
-
 .km-backdrop {
     --km-backdrop-edge: radial-gradient(
         var(--km-backdrop-reach) at 50% 50%,
@@ -209,6 +203,13 @@
         rgb(0 0 0 / 0.0000) 100.00%
     );
     --km-backdrop-reach: 48% 47%;
+    overflow: clip;
+    opacity: 0.35;
+    filter: grayscale(1);
+}
+
+.km-backdrop,
+.km-notfound {
     --km-backdrop-width: 81rem;
     --km-backdrop-gap: 0px;
     position: absolute;
@@ -219,14 +220,15 @@
     aspect-ratio: 21 / 9;
     margin-left: calc(var(--km-backdrop-width) / -2);
     pointer-events: none;
-    overflow: clip;
-    opacity: 0.35;
-    filter: grayscale(1);
 }
 
 @media (width < 768px), (height <= 520px) {
     .km-backdrop {
         --km-backdrop-reach: 65% 56.5%;
+    }
+
+    .km-backdrop,
+    .km-notfound {
         --km-backdrop-width: 100vw;
         --km-backdrop-gap: var(--km-space-4);
         top: calc(var(--km-backdrop-gap) - var(--km-content-drop));

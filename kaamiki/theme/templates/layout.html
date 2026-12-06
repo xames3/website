@@ -4,7 +4,7 @@ Base Layout Template
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 21 February 2025
-Last updated on: 03 December 2026
+Last updated on: 04 December 2026
 #}
 {%- from "components/helpers.html.jinja" import km_glyph, km_tab with context %}
 {%- from "components/logo.html.jinja" import km_logo, km_title with context -%}
@@ -478,7 +478,7 @@ Last updated on: 03 December 2026
                         {%- endfor %}
                     {%- endblock km_sidebar %}
                     {%- block km_main %}
-                        <div class="km-layout__content{{ ' km-layout__content--backdrop' if kaamiki.page.backdrop }}">
+                        <div class="km-layout__content{{ ' km-layout__content--backdrop' if kaamiki.page.backdrop }}{% block km_content_modifier %}{% endblock km_content_modifier %}">
                             {%- block body %}
                             {%- endblock body %}
                         </div>

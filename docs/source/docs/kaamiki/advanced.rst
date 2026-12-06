@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 28 October 2026
-.. Last updated on: 03 December 2026
+.. Last updated on: 04 December 2026
 
 :km-page-title: Advanced Kaamiki
 :km-page-description: What a Sphinx author who wants more control needs to
@@ -250,11 +250,17 @@ does what it says in a build of its own.
           - The header's right side, the phone's menu button and the buttons.
         * - ``km_sidebar``, ``km_main``, ``km_aside``
           - The sidebar, the content column and a column beside it.
+        * - ``km_content_modifier``
+          - More classes on the content column, each after a space. The 404
+            adds ``km-layout__content--notfound`` here.
         * - ``km_footer_before``, ``km_footer_after``
           - Before and after the footer.
         * - ``km_body_before``, ``km_body_after``, ``km_feedback``
           - In ``page.html``: above and below a page's content, and the
             feedback box.
+        * - ``km_notfound_title``, ``km_notfound_after``
+          - In ``404.html``: the title and lead, and what comes under the
+            page's text.
         * - ``km_social``, ``km_thirdparty``, ``km_icons``
           - In the ``<head>``: the link-preview tags, the Font Awesome
             connection hint and its stylesheet.
@@ -340,9 +346,13 @@ leave it out:
         ``robots.txt`` of yours in ``html_extra_path`` is kept.
         ``kaamiki.conf.show.sitemap`` turns both off.
     * - ``404.html`` at the top of the output
-      - ``kaamiki.conf.show.not_found`` turns it off. A ``404.html`` in your
-        ``templates_path`` replaces it, and a page of your own called ``404``
-        is kept, so Kaamiki's isn't written.
+      - A large grey 404 stands where a byline picture would, under the
+        title and lead, and turns into a dashed 404 once the page is in.
+        ``kaamiki.conf.show.not_found`` turns it off. A ``404.html`` in your
+        ``templates_path`` replaces it. To keep the page and change only its
+        words, extend ``!404.html`` and fill ``km_notfound_title`` and
+        ``km_notfound_after``. A page of your own called ``404`` is kept, so
+        Kaamiki's isn't written.
     * - Canonical links
       - Come from ``html_baseurl``.
     * - The browser tab's title
