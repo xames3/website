@@ -4,10 +4,6 @@
     color: hsl(var(--km-colour-yellow));
 }
 
-.am-badge--beta {
-    color: hsl(var(--km-colour-red));
-}
-
 .km-release__body li .am-badge {
     display: inline;
 }
@@ -37,36 +33,9 @@
     opacity: 0;
 }
 
-.km-columns__column.am-align-right {
-    text-align: right;
-}
-
 .am-strikethrough {
     text-decoration: line-through;
     text-decoration-thickness: 1px;
-}
-
-@keyframes am-blink-latest {
-    50% {
-        opacity: 0;
-    }
-}
-
-.am-recent-post {
-    display: inline-flex;
-    width: 0.75rem;
-    height: 0.75rem;
-    margin-left: 0.25rem;
-    border-radius: var(--km-radius-round);
-    background-color: hsl(142 76% 36%);
-    animation: am-blink-latest 2s infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .am-recent-post {
-        animation: none;
-    }
 }
 
 .admonition.am-unusual-one {

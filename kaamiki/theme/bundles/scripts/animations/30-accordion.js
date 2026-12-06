@@ -127,7 +127,6 @@
             button.className = 'km-accordion__more-button';
             button.setAttribute('aria-controls', body.id);
             label = document.createElement('span');
-            label.className = 'km-accordion__more-label';
             const icon = document.createElement('i');
             icon.className = `${root.dataset.kmMoreIcon} `
                 + 'km-accordion__more-icon';
