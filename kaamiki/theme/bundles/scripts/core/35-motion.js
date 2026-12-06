@@ -1,24 +1,5 @@
-    const MOTION_TOKENS = [
-        '--km-motion-speed',
-        '--km-motion-press',
-        '--km-motion-surface',
-        '--km-motion-state',
-        '--km-motion-content',
-        '--km-motion-fade',
-        '--km-motion-enter',
-        '--km-motion-focus',
-        '--km-motion-page',
-        '--km-motion-stagger',
-        '--km-motion-roll',
-        '--km-motion-roll-step',
-        '--km-motion-roll-gap',
-        '--km-motion-ambient',
-        '--km-motion-rise',
-        '--km-motion-rise-small',
-    ];
     const MOTION_STEADY = 1e-3;
     const MOTION_PX_STEADY = 0.5;
-    const motionOriginal = new Map();
 
     function motionCurve(settleMs) {
         const spring = makeSpring(Math.max(1, settleMs));
@@ -64,10 +45,6 @@
 
     function pacedMs(ms, scope) {
         return ms / motionSpeed() / scopeSpeed(scope);
-    }
-
-    function resetMotion() {
-        durationCache.clear();
     }
 
     function motionKeyframes(frames, side) {
@@ -222,51 +199,9 @@
         entrance.done.then(() => whenIdle(task, timeout));
     }
 
-    const motionLab = {
-        tokens: () => [...MOTION_TOKENS],
-        get: (name) => getCssVar(name),
-        set: (name, value) => {
-            if (!motionOriginal.has(name)) {
-                motionOriginal.set(name, root.style.getPropertyValue(name));
-            }
-            root.style.setProperty(name, String(value));
-            resetMotion();
-            root.dispatchEvent(
-                new CustomEvent('km:motion', { detail: { name, value } }),
-            );
-        },
-        reset: (name) => {
-            const original = motionOriginal.get(name) || '';
-            motionOriginal.delete(name);
-            if (original) root.style.setProperty(name, original);
-            else root.style.removeProperty(name);
-            resetMotion();
-            root.dispatchEvent(
-                new CustomEvent('km:motion', { detail: { name, value: null } }),
-            );
-        },
-        speed: (factor) => motionLab.set('--km-motion-speed', factor),
-        slow: (factor) => motionLab.speed(1 / factor),
-        replay: (scope = document) => scope.getAnimations({ subtree: true })
-            .forEach((animation) => {
-                animation.cancel();
-                animation.play();
-            }),
-        pause: () => document.getAnimations().forEach((a) => a.pause()),
-        play: () => document.getAnimations().forEach((a) => a.play()),
-        scrub: (share) => document.getAnimations().forEach((a) => {
-            const total = a.effect?.getComputedTiming().endTime;
-            if (Number.isFinite(total)) {
-                a.pause();
-                a.currentTime = total * clamp(share, 0, 1);
-            }
-        }),
-    };
-
     const motion = {
         ms: motionMs,
         paced: pacedMs,
-        speed: motionSpeed,
         animate: animateMotion,
         length: animateLength,
         intent: onIntent,
@@ -277,6 +212,5 @@
         curve: motionCurve,
         ease: motionEasing,
         when: motionWhen,
-        lab: motionLab,
     };
 

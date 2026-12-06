@@ -2,9 +2,7 @@
 Motion. The speed and the curves every animation takes from, so a site, a
 reader and a test can change them in one place. A time is a `calc()` of
 `--km-motion-speed`, which is 1 and calm, so 2 is twice as quick and 0.5 half
-as quick. The ambient one is how long a loop that never ends takes for a round.
-Reduced motion leaves it alone, since a loop of no time would be a strobe. The
-spring curves are written by archive/tmp/2026-11-10-motion/
+as quick. The spring curves are written by archive/tmp/2026-11-10-motion/
 make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
 */
 :root {
@@ -18,12 +16,10 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-motion-enter: calc(700ms / var(--km-motion-speed));
     --km-motion-focus: calc(800ms / var(--km-motion-speed));
     --km-motion-unfocus: calc(450ms / var(--km-motion-speed));
-    --km-motion-page: calc(500ms / var(--km-motion-speed));
     --km-motion-stagger: calc(60ms / var(--km-motion-speed));
     --km-motion-roll: calc(500ms / var(--km-motion-speed));
     --km-motion-roll-step: calc(100ms / var(--km-motion-speed));
     --km-motion-roll-gap: calc(200ms / var(--km-motion-speed));
-    --km-motion-ambient: calc(1600ms / var(--km-motion-speed));
     --km-motion-swap: calc(600ms / var(--km-motion-speed));
     --km-motion-sweep: calc(1900ms / var(--km-motion-speed));
     --km-motion-ticker: calc(2000ms / var(--km-motion-speed));
@@ -33,7 +29,6 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
     --km-motion-menu: calc(150ms / var(--km-motion-speed));
     --km-motion-drop: -0.5rem;
     --km-motion-shrink: 0.95;
-    --km-motion-rise: 0.75rem;
     --km-motion-rise-small: 0.375rem;
     --km-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --km-ease-unfocus: cubic-bezier(0.38, 0, 0.78, 0.58);
@@ -62,7 +57,6 @@ make_motion_css.mjs from core/32-spring.js; change the maths there, not here.
         --km-motion-enter: 0.01ms;
         --km-motion-focus: 0.01ms;
         --km-motion-unfocus: 0.01ms;
-        --km-motion-page: 0.01ms;
         --km-motion-stagger: 0.01ms;
         --km-motion-swap: 0.01ms;
         --km-motion-drop: 0px;
@@ -120,12 +114,10 @@ speed, so none of it applies to them.
         --km-motion-enter: calc(700ms / var(--km-motion-speed));
         --km-motion-focus: calc(800ms / var(--km-motion-speed));
         --km-motion-unfocus: calc(450ms / var(--km-motion-speed));
-        --km-motion-page: calc(500ms / var(--km-motion-speed));
         --km-motion-stagger: calc(60ms / var(--km-motion-speed));
         --km-motion-roll: calc(500ms / var(--km-motion-speed));
         --km-motion-roll-step: calc(100ms / var(--km-motion-speed));
         --km-motion-roll-gap: calc(200ms / var(--km-motion-speed));
-        --km-motion-ambient: calc(1600ms / var(--km-motion-speed));
         --km-motion-swap: calc(600ms / var(--km-motion-speed));
         --km-motion-sweep: calc(1900ms / var(--km-motion-speed));
         --km-motion-ticker: calc(2000ms / var(--km-motion-speed));
