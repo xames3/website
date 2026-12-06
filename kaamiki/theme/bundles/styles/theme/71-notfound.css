@@ -11,16 +11,17 @@
 
 .km-notfound__digits {
     grid-area: 1 / 1;
-    width: 85%;
+    width: 70%;
     height: auto;
     max-height: 85%;
     overflow: visible;
     font-family: var(--km-font-sans);
     font-size: 100px;
     font-weight: var(--km-weight-h1);
-    fill: hsl(var(--km-colour-text-down-2) / 0.3);
+    fill: hsl(var(--km-colour-text-down-2) / 0.1);
     stroke: hsl(var(--km-colour-text-down-2) / 0.3);
     stroke-width: 0;
+    margin-inline: auto;
 }
 
 .km-notfound__digits--solid {
@@ -29,8 +30,8 @@
 
 .km-notfound__digits--dashed {
     fill: none;
-    stroke-width: 0.8;
-    stroke-dasharray: 4.5 3;
+    stroke-width: 0.5px;
+    stroke-dasharray: 10 8;
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -54,5 +55,14 @@
 @media (width < 768px), (height <= 520px) {
     .km-notfound {
         padding-inline: var(--km-space-6);
+    }
+
+    .km-notfound__digits {
+        width: 100%;
+    }
+
+    .km-notfound__digits--dashed {
+        stroke-width: 1px;
+        stroke-dasharray: 25 15;
     }
 }
