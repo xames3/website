@@ -4,7 +4,7 @@ Akshay Mestry Configuration
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 February 2025
-Last updated on: 22 November 2026
+Last updated on: 06 December 2026
 
 The Sphinx configuration for my website. Sphinx is a documentation
 generator; I use it as a teaching and learning platform instead.
@@ -117,7 +117,6 @@ kaamiki.conf.site.sidebar_buttons = {
 }
 html_static_path: list[str] = ["_static"]
 html_css_files: list[str] = ["styles/site.css"]
-html_use_index: bool = False
 
 inventories: t.Final[dict[str, str]] = {
     "numpy": "https://numpy.org/doc/stable/",

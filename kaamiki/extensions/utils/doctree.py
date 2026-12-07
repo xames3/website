@@ -4,7 +4,7 @@ Doctree Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 03 December 2026
+Last updated on: 06 December 2026
 
 The helpers that walk a doctree and take prose from it.
 """
@@ -13,13 +13,11 @@ from __future__ import annotations
 
 import re
 import typing as t
-from uuid import uuid4
 
 from docutils import nodes
 from pygments.lexers import get_lexer_for_filename
 from pygments.util import ClassNotFound
 from sphinx import addnodes
-from sphinx.builders.gettext import MessageCatalogBuilder
 
 from kaamiki.extensions.utils.hooks import on
 from kaamiki.extensions.utils.icons import FILE_ICON
@@ -92,18 +90,6 @@ PAGE: t.Final[tuple[type, ...]] = (
     nodes.document,
     nodes.section,
     addnodes.only,
-)
-TRANSLATED: t.Final[frozenset[str]] = frozenset(
-    {
-        "km-feedback-button",
-        "km-feedback-description",
-        "km-feedback-title",
-        "km-page-description",
-        "km-header-subheader",
-        "km-page-image-alt",
-        "km-page-title",
-        "km-related-header",
-    }
 )
 
 
@@ -233,33 +219,6 @@ def first(
         if len(text) >= least:
             return clip(text, limit)
     return ""
-
-
-@on("doctree-read", priority=400)
-def offer(app: Sphinx, doctree: nodes.document) -> None:
-    """Give the words in the fields of a page to `gettext`.
-
-    :param app: The Sphinx application instance.
-    :param doctree: The page, just read. Sphinx removes these fields
-        before `gettext` sees them, so a copy of each goes in a
-        container that only a `gettext` build gets. This runs before
-        the metadata collector of Sphinx.
-    """
-    if not isinstance(app.builder, MessageCatalogBuilder):
-        return
-    info = next(findall(doctree, nodes.docinfo), None)
-    if info is None:
-        return
-    box = nodes.container()
-    for field in findall(info, nodes.field):
-        if field[0].astext() not in TRANSLATED:
-            continue
-        for paragraph in findall(field[1], nodes.paragraph):
-            copy = paragraph.deepcopy()
-            copy.uid = uuid4().hex  # type: ignore[attr-defined]
-            box += copy
-    if len(box):
-        doctree += box
 
 
 def is_key(node: nodes.Node) -> t.TypeGuard[nodes.literal]:

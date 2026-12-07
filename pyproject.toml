@@ -178,7 +178,6 @@ ignore = [
     "COM812",
     "D205",
     "D415",
-    "DTZ005",
     "EM101",
     "EM102",
     "FBT003",
@@ -187,7 +186,6 @@ ignore = [
     "S311",
     "SLF001",
     "TRY003",
-    "TRY301",
 ]
 unfixable = ["F401", "F841"]
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
@@ -294,7 +292,6 @@ commands = [
         "djlint",
         "kaamiki/theme/templates",
         "docs/source/_templates",
-        "docs/source/_static/",
         "docs/source/assets/html",
         "-e",
         "html",
@@ -303,7 +300,6 @@ commands = [
     [
         "djlint",
         "kaamiki/theme/templates",
-        "docs/source/_static/",
         "-e",
         "html.jinja",
         "--check",
@@ -559,7 +555,6 @@ commands = [
         "djlint",
         "kaamiki/theme/templates",
         "docs/source/_templates",
-        "docs/source/_static/",
         "docs/source/assets/html",
         "-e",
         "html",
@@ -568,7 +563,6 @@ commands = [
     [
         "djlint",
         "kaamiki/theme/templates",
-        "docs/source/_static/",
         "-e",
         "html.jinja",
         "--reformat",

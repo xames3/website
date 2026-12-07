@@ -1,6 +1,6 @@
 .. Author: Akshay Mestry <xa@mes3.dev>
 .. Created on: 22 February 2025
-.. Last updated on: 01 December 2026
+.. Last updated on: 06 December 2026
 
 :km-page-title: Akshay Mestry
 :km-page-description: Stories from what I build, explainers and notes from
@@ -169,11 +169,6 @@ can read the long versions in future blogs.
     :maxdepth: 1
 
     journal/rebuilding-xsnumpy
-
-.. toctree::
-    :caption: Explained
-    :hidden:
-    :maxdepth: 1
 
 .. toctree::
     :caption: Docs

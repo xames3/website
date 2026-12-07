@@ -4,7 +4,7 @@ Base Layout Template
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 21 February 2025
-Last updated on: 04 December 2026
+Last updated on: 06 December 2026
 #}
 {%- from "components/helpers.html.jinja" import km_glyph, km_tab with context %}
 {%- from "components/logo.html.jinja" import km_logo, km_title with context -%}
@@ -49,20 +49,18 @@ Last updated on: 04 December 2026
     <nav class="km-header__icon-list"
          aria-label="{{ _('External links') }}">
         {%- for text, button in kaamiki.site.header_buttons.items() %}
-            {%- if button is mapping %}
-                <a href="{{ button.url|e }}"
-                   title="{{ text|e }}"
-                   aria-label="{{ text|e }}"
-                   {{ km_tab(button.new_tab) }}
-                   class="km-header__icon-link"
-                   {{ button.extras or '' }}>
-                    {%- if button.icon %}
-                        {{ km_glyph(button.icon) }}
-                    {%- else %}
-                        <span>{{ text|e }}</span>
-                    {%- endif %}
-                </a>
-            {%- endif %}
+            <a href="{{ button.url|e }}"
+               title="{{ text|e }}"
+               aria-label="{{ text|e }}"
+               {{ km_tab(button.new_tab) }}
+               class="km-header__icon-link"
+               {{ button.extras or '' }}>
+                {%- if button.icon %}
+                    {{ km_glyph(button.icon) }}
+                {%- else %}
+                    <span>{{ text|e }}</span>
+                {%- endif %}
+            </a>
         {%- endfor %}
     </nav>
 {%- endmacro -%}

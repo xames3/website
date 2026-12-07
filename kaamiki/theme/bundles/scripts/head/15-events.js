@@ -1,24 +1,33 @@
 (function() {
-    const TYPES = [
-        'pointerdown',
-        'pointerover',
-        'pointerout',
-        'pointermove',
-        'pointerup',
-        'pointercancel',
-        'touchstart',
-        'touchmove',
-        'touchend',
-        'touchcancel',
-        'wheel',
-    ];
+    const SLOTS = new Map([
+        [document, [
+            'pointerdown true',
+            'pointerdown false',
+            'pointerover false',
+            'pointerout false',
+            'pointermove false',
+            'pointerup false',
+            'pointercancel false',
+            'touchstart false',
+        ]],
+        [window, [
+            'wheel false',
+            'touchstart false',
+            'touchmove false',
+            'touchend false',
+            'touchcancel false',
+        ]],
+    ]);
     const PASSIVE = /^(touch|wheel)/;
-    const handlers = new Map([[document, new Map()], [window, new Map()]]);
+    const handlers = new Map();
 
-    handlers.forEach((types, target) => {
-        TYPES.forEach((type) => [true, false].forEach((capture) => {
+    SLOTS.forEach((slots, target) => {
+        const types = new Map();
+        handlers.set(target, types);
+        slots.forEach((slot) => {
+            const [type, phase] = slot.split(' ');
             const set = new Set();
-            types.set(`${type} ${capture}`, set);
+            types.set(slot, set);
             target.addEventListener(type, (event) => {
                 Array.from(set).forEach((fn) => {
                     if (!set.has(fn)) return;
@@ -28,12 +37,14 @@
                         reportError(error);
                     }
                 });
-            }, { capture, passive: PASSIVE.test(type) });
-        }));
+            }, { capture: phase === 'true', passive: PASSIVE.test(type) });
+        });
     });
 
     function onPage(target, type, fn, capture = false) {
-        const set = handlers.get(target).get(`${type} ${capture}`);
+        const slot = `${type} ${capture}`;
+        const set = handlers.get(target)?.get(slot);
+        if (!set) throw new Error(`Kaamiki: no page slot for "${slot}"`);
         set.add(fn);
         return () => set.delete(fn);
     }
