@@ -4,7 +4,7 @@ Block Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 23 October 2026
-Last updated on: 15 November 2026
+Last updated on: 06 December 2026
 
 A `block` directive that frames a title and some content, which can
 link to a different page::
@@ -185,7 +185,6 @@ class Block(KaamikiDirective):
             and previous["last"] == node["size"]
         ):
             previous += node
-            previous["last"] = node["size"]
             return [*messages]
         shelf = Shelf("", last=node["size"])
         shelf += node
