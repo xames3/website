@@ -176,7 +176,7 @@ html: ## Build HTML files from the source directory.
 	$(call spin,[  BUILD],Building HTML pages,\
 		$(if $(PANEL),KAAMIKI_DEVTOOLS=0 python3 $(PANEL),\
 			rm -rf $(OUTPUT_DIR)/_static/devtools; $(SPHINX_BUILD)) \
-		$(SPHINX_BUILD_FLAGS) $(if $(LOCAL),--tag local) \
+		$(SPHINX_BUILD_FLAGS) \
 		$(SOURCE_DIR) $(OUTPUT_DIR))
 
 inventories: ## Fetch the intersphinx inventories the build falls back on.

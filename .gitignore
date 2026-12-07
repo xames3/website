@@ -92,8 +92,6 @@ db.sqlite3-journal
 develop-eggs/
 dist/
 dmypy.json
-docs/_build/
-docs/source/_build/
 downloads/
 eggs/
 htmlcov/
