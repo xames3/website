@@ -4,7 +4,7 @@ Template Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 18 November 2026
+Last updated on: 08 December 2026
 
 The Jinja environment of Kaamiki and the helpers that read its
 templates and the parts of its bundles.
@@ -58,9 +58,9 @@ def parts(bundle: str) -> dict[str, str]:
     stem, suffix = p.splitext(bundle)
     folder = p.join(BUNDLES, stem)
     names = sorted(
-        _
-        for _ in (os.listdir(folder) if p.isdir(folder) else ())
-        if _.endswith(suffix) and not _.startswith(".")
+        name
+        for name in (os.listdir(folder) if p.isdir(folder) else ())
+        if name.endswith(suffix) and not name.startswith(".")
     )
     if not names:
         checks.fail(

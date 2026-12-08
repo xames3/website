@@ -4,7 +4,7 @@ Code Explain Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 12 September 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 A `code-explain` directive that walks a reader through a snippet, one
 line at a time, with the values that it held at each line::
@@ -202,7 +202,7 @@ def comment_marks(argument: str | None) -> str:
     :raises ValueError: For more than two or for marks that are text.
     """
     found = checks.text(argument, 12).split()
-    if len(found) > 2 or any(_.isalnum() for _ in found):
+    if len(found) > 2 or any(mark.isalnum() for mark in found):
         raise ValueError(
             f"expected a comment mark like # or (* *), got {argument!r}"
         )
@@ -382,7 +382,7 @@ class CodeExplain(CodeWalk, name="code-explain"):
             self.fail("expected a `.. lines::` block per note, got none")
         start = self.lineno_start
         total = len(code.splitlines())
-        ranges = [self.span(_.argument, start, total) for _ in notes]
+        ranges = [self.span(note.argument, start, total) for note in notes]
         traced = language.lower() in PYTHON
         if traced:
             steps = self.trace(code, setup, stdin, notes, ranges, start)
@@ -393,7 +393,7 @@ class CodeExplain(CodeWalk, name="code-explain"):
         attributes["position"] = self.code_position
         lines = tokens(code, language)
         attributes["payload"] = {
-            "steps": [compact(_) for _ in steps],
+            "steps": [compact(step) for step in steps],
             "pace": self.options.get("pace", pace(language)),
             "code": code,
             "comment": self.marker(language, steps),
@@ -453,7 +453,9 @@ class CodeExplain(CodeWalk, name="code-explain"):
         try:
             found = split(self.content, self.content_offset, BLOCKS, OPTIONS)
         except OptionError as exc:
-            takes = ", ".join(f":{_}:" for _ in sorted(OPTIONS[exc.block]))
+            takes = ", ".join(
+                f":{option}:" for option in sorted(OPTIONS[exc.block])
+            )
             self.fail(
                 f"`.. {exc.block}::` on line {exc.line} expected"
                 f" one of {takes}, each once, got :{exc.key}:"
@@ -465,18 +467,22 @@ class CodeExplain(CodeWalk, name="code-explain"):
                 f" {exc.text!r} on line {exc.line}"
             )
         for block in ("code", "setup", "stdin"):
-            if sum(_.name == block for _ in found) > 1:
+            if sum(part.name == block for part in found) > 1:
                 self.fail(
                     f"expected one `.. {block}::` block, got more than one"
                 )
-        code = next((_ for _ in found if _.name == "code"), None)
+        code = next((part for part in found if part.name == "code"), None)
         if code is None:
             self.fail("expected one `.. code::` block, got none")
         if not code.text().strip():
             self.fail("expected some code in the `.. code::`, got none")
-        setup = next((_.text() for _ in found if _.name == "setup"), "")
-        stdin = next((_.text() for _ in found if _.name == "stdin"), "")
-        notes = [_ for _ in found if _.name == "lines"]
+        setup = next(
+            (part.text() for part in found if part.name == "setup"), ""
+        )
+        stdin = next(
+            (part.text() for part in found if part.name == "stdin"), ""
+        )
+        notes = [part for part in found if part.name == "lines"]
         return code.text(), setup, stdin, notes
 
     def trace(
@@ -513,7 +519,9 @@ class CodeExplain(CodeWalk, name="code-explain"):
             )
         for block, (low, high) in zip(notes, ranges, strict=True):
             if block.options:
-                given = ", ".join(f":{_}:" for _ in sorted(block.options))
+                given = ", ".join(
+                    f":{option}:" for option in sorted(block.options)
+                )
                 self.fail(
                     f"expected no {given} in a python"
                     f" walkthrough, got them in the note for"
@@ -534,12 +542,12 @@ class CodeExplain(CodeWalk, name="code-explain"):
         watch = list(dict.fromkeys(listed(self.options.get("watch", ""))))
         here = p.dirname(str(self.state.document.current_source))
         paths = [
-            _ if p.isabs(_) else p.abspath(p.join(env.srcdir, _))
-            for _ in values(config).code_explain.pythonpath
+            path if p.isabs(path) else p.abspath(p.join(env.srcdir, path))
+            for path in values(config).code_explain.pythonpath
         ]
         paths += [
-            _ if p.isabs(_) else p.abspath(p.join(here, _))
-            for _ in listed(self.options.get("pythonpath", ""))
+            path if p.isabs(path) else p.abspath(p.join(here, path))
+            for path in listed(self.options.get("pythonpath", ""))
         ]
         for path in paths:
             if not p.isdir(path):
@@ -566,7 +574,7 @@ class CodeExplain(CodeWalk, name="code-explain"):
         error = traced["error"]
         if error is not None and error.get("line") is None:
             self.fail(f"expected a snippet that runs, got {error['text']}")
-        steps = [_ for _ in replay(traced, events) if _["line"] >= 1]
+        steps = [step for step in replay(traced, events) if step["line"] >= 1]
         for step in steps:
             line = step["line"] + start - 1
             step["note"] = next(
@@ -617,10 +625,10 @@ class CodeExplain(CodeWalk, name="code-explain"):
         :param total: The number of lines of the snippet.
         :return: One step for each note, in the sequence written.
         """
-        unused = [f":{_}:" for _ in TRACED if _ in self.options]
+        unused = [f":{option}:" for option in TRACED if option in self.options]
         unused += [
-            f"`.. {_}::`"
-            for _, text in (("setup", setup), ("stdin", stdin))
+            f"`.. {block}::`"
+            for block, text in (("setup", setup), ("stdin", stdin))
             if text
         ]
         if unused:
@@ -704,7 +712,7 @@ class CodeExplain(CodeWalk, name="code-explain"):
         known = comment(language)
         if known is not None:
             return known
-        if any(_.get("vars") for _ in steps):
+        if any(step.get("vars") for step in steps):
             self.fail(
                 f"expected a comment mark for {language}, got"
                 " none; set :comment: so the values read as one"
@@ -753,10 +761,12 @@ class CodeExplain(CodeWalk, name="code-explain"):
             self.fail(
                 ":raises: expected a snippet that raises, got a run to the end"
             )
-        unseen = ", ".join(_ for _ in watch if _ not in traced["seen"])
+        unseen = ", ".join(
+            name for name in watch if name not in traced["seen"]
+        )
         if unseen:
             self.fail(f":watch: expected names the snippet sets, got {unseen}")
-        shown = {_["note"] for _ in steps}
+        shown = {step["note"] for step in steps}
         for index, (low, high) in enumerate(ranges):
             if index not in shown:
                 self.fail(
@@ -798,7 +808,9 @@ def inherit(steps: list[dict[str, t.Any]]) -> None:
     :param steps: The steps, changed in place. The steps before the
         first note take the first note.
     """
-    last = next((_["note"] for _ in steps if _["note"] is not None), None)
+    last = next(
+        (step["note"] for step in steps if step["note"] is not None), None
+    )
     for step in steps:
         if step["note"] is None:
             step["note"] = last
@@ -857,7 +869,9 @@ def visit(self: HTMLTranslator, node: CodeExplain.Node) -> None:
     )
     anchor = f' id="{self.attval(ids[0])}"' if ids else ""
     self.body.append(f'<div{anchor} class="{classes}" data-km-code-explain>')
-    self.body.extend(f'<span id="{self.attval(_)}"></span>' for _ in ids[1:])
+    self.body.extend(
+        f'<span id="{self.attval(name)}"></span>' for name in ids[1:]
+    )
     self.body.append(
         '<script type="application/json" data-km-payload>'
         + json.dumps(node["payload"]).replace("<", "\\u003c")
@@ -955,7 +969,7 @@ def html_page_context(
     if doctree is not None and next(findall(doctree, CodeExplain.Node), None):
         return
     context["script_files"] = [
-        _
-        for _ in context["script_files"]
-        if str(getattr(_, "filename", _)) != f"_static/{SCRIPT}"
+        script
+        for script in context["script_files"]
+        if str(getattr(script, "filename", script)) != f"_static/{SCRIPT}"
     ]

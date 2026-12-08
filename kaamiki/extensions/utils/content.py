@@ -4,7 +4,7 @@ Content Rules
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 15 November 2026
-Last updated on: 15 November 2026
+Last updated on: 08 December 2026
 
 The one pass that checks each page against the content rules of the
 settings. A setting declares its rule with `Value(content=...)`, and
@@ -49,7 +49,8 @@ def place(node: nodes.Element) -> str:
             lines = f.read().splitlines()
         said = f".. {node.astext()}"
         line = next(
-            (n for n, _ in enumerate(lines, 1) if _.strip() == said), line
+            (n for n, text in enumerate(lines, 1) if text.strip() == said),
+            line,
         )
     return f"{source}:{line}" if line else source
 

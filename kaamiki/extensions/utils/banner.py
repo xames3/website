@@ -4,7 +4,7 @@ Banner
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 November 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 The banner of a page: a picture, or a grey swirl with the icon of the
 page. The byline sets it, and the cards of the related pages
@@ -76,9 +76,11 @@ class Banner(t.NamedTuple):
             or (each != "km-glyph" and not checks.MODIFIERS.fullmatch(each))
         ]
         if style and "fa-brands" not in icon:
-            families = [_ for _ in icon if _ in checks.FAMILIES]
+            families = [part for part in icon if part in checks.FAMILIES]
             rest = [
-                _ for _ in icon if _ not in checks.FAMILIES | checks.STYLES
+                part
+                for part in icon
+                if part not in checks.FAMILIES | checks.STYLES
             ]
             family, _, weight = style.rpartition(" ")
             if weight == "duotone":

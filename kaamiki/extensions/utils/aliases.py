@@ -4,7 +4,7 @@ Class Aliases
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 27 October 2026
-Last updated on: 15 November 2026
+Last updated on: 08 December 2026
 
 The classes that an author writes in rST, and the BEM classes that
 they become.
@@ -53,4 +53,4 @@ def spell(app: Sphinx, doctree: nodes.document) -> None:
     for element in findall(doctree, nodes.Element):
         classes = element.get("classes")
         if classes:
-            element["classes"] = [ALIASES.get(_, _) for _ in classes]
+            element["classes"] = [ALIASES.get(name, name) for name in classes]

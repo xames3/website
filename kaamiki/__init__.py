@@ -4,7 +4,7 @@ Kaamiki Sphinx Theme
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 21 February 2025
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 The entry point of Kaamiki. Sphinx adds the stylesheets by priority, so
 `font.css` loads first, and `theme.css` loads last and has priority.
@@ -62,7 +62,9 @@ bundles: Sequence[str] = (
     "scripts/theme.js",
     "scripts/explainer.js",
 )
-scripts: Sequence[str] = tuple(_ for _ in bundles if _.startswith("scripts/"))
+scripts: Sequence[str] = tuple(
+    bundle for bundle in bundles if bundle.startswith("scripts/")
+)
 browsers: Sequence[str] = (
     "chrome >= 120",
     "edge >= 120",
@@ -189,9 +191,9 @@ def flatten(app: Sphinx, exc: Exception | None) -> None:
             )
             continue
         notices = "".join(
-            f"{_}\n"
-            for _ in re.findall(r"/\*!.*?\*/", text, re.DOTALL)
-            if _ not in css
+            f"{comment}\n"
+            for comment in re.findall(r"/\*!.*?\*/", text, re.DOTALL)
+            if comment not in css
         )
         os.chmod(target, 0o644)
         with open(target, "w", encoding="utf-8") as f:

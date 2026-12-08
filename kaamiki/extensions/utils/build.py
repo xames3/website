@@ -4,7 +4,7 @@ Build Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 16 November 2026
+Last updated on: 08 December 2026
 
 The utilities that write the 404 page and the sitemap after a build,
 the link checker that names a missing video and the one check of the
@@ -162,7 +162,7 @@ def is_noindex(robots: str) -> bool:
     :return: `True` for `noindex` or `none`, which is `noindex` and
         `nofollow` together.
     """
-    rules = {_.strip().lower() for _ in robots.split(",")}
+    rules = {rule.strip().lower() for rule in robots.split(",")}
     return bool(rules & {"noindex", "none"})
 
 
@@ -202,11 +202,11 @@ def sitemap(app: Sphinx) -> bool:
     )
     with open(p.join(app.outdir, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(text)
-    extra = [p.join(app.confdir, _) for _ in app.config.html_extra_path]
+    extra = [p.join(app.confdir, path) for path in app.config.html_extra_path]
     if any(
-        (p.basename(_) == "robots.txt" and p.isfile(_))
-        or p.isfile(p.join(_, "robots.txt"))
-        for _ in extra
+        (p.basename(path) == "robots.txt" and p.isfile(path))
+        or p.isfile(p.join(path, "robots.txt"))
+        for path in extra
     ):
         return True
     with open(p.join(app.outdir, "robots.txt"), "w", encoding="utf-8") as f:

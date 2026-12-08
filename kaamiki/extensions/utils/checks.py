@@ -4,7 +4,7 @@ Input Checks
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 23 October 2026
-Last updated on: 19 November 2026
+Last updated on: 08 December 2026
 
 Kaamiki takes a correct value or stops the build. It does not change,
 guess or ignore a value. A check in this file reads each option, role,
@@ -78,9 +78,9 @@ DATE_PARTS: t.Final[dict[str, tuple[str, str]]] = {
     "Y": ("(?P<Y>[0-9]{4})", "2026"),
     "j": ("(?P<j>[0-9]{3})", "319"),
     "B": (f"(?P<B>{'|'.join(MONTHS)})", "November"),
-    "b": (f"(?P<b>{'|'.join(_[:3] for _ in MONTHS)})", "Nov"),
+    "b": (f"(?P<b>{'|'.join(name[:3] for name in MONTHS)})", "Nov"),
     "A": (f"(?:{'|'.join(WEEKDAYS)})", "Sunday"),
-    "a": (f"(?:{'|'.join(_[:3] for _ in WEEKDAYS)})", "Sun"),
+    "a": (f"(?:{'|'.join(name[:3] for name in WEEKDAYS)})", "Sun"),
     "H": ("[0-9]{2}", "00"),
     "I": ("[0-9]{2}", "12"),
     "M": ("[0-9]{2}", "00"),
@@ -251,7 +251,10 @@ def text(argument: str | None, maximum: int = TEXT_LENGTH) -> str:
         raise ValueError(
             f"expected at most {maximum} characters, got {len(value)}"
         )
-    if any(_ != "\n" and (ord(_) < 32 or 127 <= ord(_) <= 159) for _ in value):
+    if any(
+        char != "\n" and (ord(char) < 32 or 127 <= ord(char) <= 159)
+        for char in value
+    ):
         raise ValueError(
             f"expected text without control characters, got {argument!r}"
         )
@@ -293,7 +296,9 @@ def reference_name(argument: str | None) -> str:
     value = " ".join(argument.split())
     if not value:
         raise ValueError("expected a name, got none")
-    if any(ord(_) < 32 or ord(_) == 127 for _ in argument if _ != "\n"):
+    if any(
+        ord(char) < 32 or ord(char) == 127 for char in argument if char != "\n"
+    ):
         raise ValueError(
             f"expected a name without control characters, got {argument!r}"
         )
@@ -301,7 +306,7 @@ def reference_name(argument: str | None) -> str:
         raise ValueError(
             f"expected a name up to {NAME_LENGTH} long, got {len(value)}"
         )
-    if not any(_.isalpha() for _ in value):
+    if not any(char.isalpha() for char in value):
         raise ValueError(
             f"expected a name with a letter in it, got {argument!r}"
         )
@@ -433,7 +438,7 @@ def calendar_day(part: dict[str, str | t.Any]) -> dt.date:
     elif part.get("B"):
         month = MONTHS.index(part["B"]) + 1
     else:
-        month = [_[:3] for _ in MONTHS].index(part["b"]) + 1
+        month = [name[:3] for name in MONTHS].index(part["b"]) + 1
     return dt.date(year, month, int(part["d"]))
 
 
@@ -458,16 +463,16 @@ def date_in(form: str) -> Callable[[str | None], str]:
             f" {form!r}"
         )
     pieces = [
-        DATE_PARTS[_] if n % 2 else (re.escape(_), _)
-        for n, _ in enumerate(parts)
+        DATE_PARTS[part] if n % 2 else (re.escape(part), part)
+        for n, part in enumerate(parts)
     ]
     try:
-        pattern = re.compile("".join(_[0] for _ in pieces))
+        pattern = re.compile("".join(piece[0] for piece in pieces))
     except re.error:
         raise ValueError(
             f"expected a date format with each directive once, got {form!r}"
         ) from None
-    sample = "".join(_[1] for _ in pieces)
+    sample = "".join(piece[1] for piece in pieces)
 
     def read(argument: str | None) -> str:
         """Read the date.
@@ -571,9 +576,11 @@ def spacing(
         if value in presets:
             return value
         words = value.split(" ")
-        if len(words) <= 2 and all(LENGTH.fullmatch(_) for _ in words):
-            if all(float(_.removesuffix("rem")) <= high for _ in words):
-                return " ".join("0rem" if _ == "0" else _ for _ in words)
+        if len(words) <= 2 and all(LENGTH.fullmatch(word) for word in words):
+            if all(float(word.removesuffix("rem")) <= high for word in words):
+                return " ".join(
+                    "0rem" if word == "0" else word for word in words
+                )
             raise ValueError(
                 f"expected lengths up to {high:g}rem, got {value!r}"
             )
@@ -605,7 +612,9 @@ def paired(family: str, style: str) -> None:
     :raises ValueError: When the family does not have the style.
     """
     name, fixed = FAMILY_NAMES[family]
-    allowed = [f"fa-{_}" for _ in ([fixed] if fixed else FAMILY_STYLES[name])]
+    allowed = [
+        f"fa-{style}" for style in ([fixed] if fixed else FAMILY_STYLES[name])
+    ]
     if f"fa-{STYLE_NAMES[style]}" not in allowed:
         *rest, last = allowed
         listed = f"{', '.join(rest)} or {last}" if rest else last
@@ -641,7 +650,9 @@ def icon(argument: str | None) -> str:
         rest = parts[1:]
         style = STYLE_NAMES.get(parts[0], "brands")
         if style != "brands" and style not in FAMILY_STYLES["classic"]:
-            owner = next(_ for _, s in FAMILY_STYLES.items() if style in s)
+            owner = next(
+                family for family, s in FAMILY_STYLES.items() if style in s
+            )
             raise ValueError(
                 f"expected a family with {parts[0]} before it, as"
                 f" fa-{owner}, got {argument!r}"
@@ -719,7 +730,7 @@ def link(
     parts = urlsplit(value)
     if parts.scheme:
         if parts.scheme not in schemes:
-            starts = ", ".join(f"{_}:" for _ in schemes)
+            starts = ", ".join(f"{scheme}:" for scheme in schemes)
             raise ValueError(
                 f"expected an address starting {starts} or a path,"
                 f" got {argument!r}"
@@ -838,7 +849,7 @@ def colour(argument: str | None, names: Collection[str] = ()) -> str:
         and float(found[3]) <= 100
     ):
         return value
-    known = "".join(f"{_}, " for _ in sorted(names))
+    known = "".join(f"{name}, " for name in sorted(names))
     raise ValueError(
         f"expected {known}a hex colour like #7c3aed or hsl numbers like"
         f" 262 83% 58%, got {argument!r}"

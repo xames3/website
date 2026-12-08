@@ -4,7 +4,7 @@ Directive Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 The helpers that the directives of Kaamiki are built from. `NATIVE`
 holds the two options of the directives of docutils, `class` and
@@ -121,7 +121,7 @@ def hollow(found: Iterable[nodes.Node]) -> bool:
     :return: `True` when all there is are comments and link targets.
     """
     skipped = (nodes.comment, nodes.target)
-    return all(isinstance(_, skipped) for _ in found)
+    return all(isinstance(node, skipped) for node in found)
 
 
 def through(found: Iterable[nodes.Node]) -> Iterator[nodes.Node]:
@@ -150,7 +150,7 @@ def unlinked(
     :raises rst.DirectiveError: When the text has a link.
     """
     for each in [found] if isinstance(found, nodes.Node) else found:
-        if any(isinstance(_, LINKS) for _ in each.findall()):
+        if any(isinstance(node, LINKS) for node in each.findall()):
             raise directive.error(
                 f"{directive.name}: expected {part} without a link, got one"
             )
@@ -171,7 +171,7 @@ def worded(
         and a reader without icons get the meaning.
     """
     each = [found] if isinstance(found, nodes.Node) else found
-    if not "".join(_.astext() for _ in each).strip():
+    if not "".join(node.astext() for node in each).strip():
         raise directive.error(
             f"{directive.name}: expected {part} with words, got only an"
             " icon or nothing"
@@ -231,7 +231,7 @@ def shipped(directive: Directive, value: str, where: str) -> str:
         roots = config.html_static_path
     else:
         roots = config.html_extra_path
-    for root in (p.normpath(p.join(confdir(env), _)) for _ in roots):
+    for root in (p.normpath(p.join(confdir(env), folder)) for folder in roots):
         if p.isfile(root) and p.basename(root) == name:
             found = root
         else:
@@ -517,14 +517,18 @@ def paragraph(
         directive.content, directive.content_offset, holder
     )
     found = [
-        _ for _ in holder.children if not isinstance(_, nodes.system_message)
+        child
+        for child in holder.children
+        if not isinstance(child, nodes.system_message)
     ]
     messages = [
-        _ for _ in holder.children if isinstance(_, nodes.system_message)
+        child
+        for child in holder.children
+        if isinstance(child, nodes.system_message)
     ]
     if len(found) != 1 or type(found[0]) is not nodes.paragraph:
         what = "more than one block"
-        if found and all(type(_) is nodes.paragraph for _ in found):
+        if found and all(type(child) is nodes.paragraph for child in found):
             what = "more than one paragraph"
         if len(found) == 1:
             what = next(
@@ -604,7 +608,9 @@ def optional(node: nodes.Element) -> frozenset[str]:
     """
     for each in KaamikiDirective.registry.values():
         if each.made(node):
-            return frozenset(_.replace("-", "_") for _ in Option.of(each))
+            return frozenset(
+                name.replace("-", "_") for name in Option.of(each)
+            )
     return frozenset()
 
 
@@ -625,7 +631,7 @@ def listed(value: str) -> list[str]:
     :param value: The value of the option.
     :return: The parts, in the sequence written.
     """
-    return [_.strip() for _ in value.split(",") if _.strip()]
+    return [part.strip() for part in value.split(",") if part.strip()]
 
 
 class Option:
@@ -906,7 +912,9 @@ class KaamikiDirective(SphinxDirective):
         :raises rst.DirectiveError: When the content is empty.
         """
         self.state.nested_parse(self.content, self.content_offset, node)
-        if hollow(_ for _ in node.children if not isinstance(_, besides)):
+        if hollow(
+            child for child in node.children if not isinstance(child, besides)
+        ):
             self.fail("expected some content, got none")
 
     def strays(

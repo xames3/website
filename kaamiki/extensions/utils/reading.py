@@ -4,7 +4,7 @@ Reading Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 15 November 2026
+Last updated on: 08 December 2026
 
 The helpers that find how long a page takes to read.
 """
@@ -52,7 +52,7 @@ def words(node: nodes.Node) -> int:
         return len(node.astext().split())
     if not isinstance(node, nodes.Element):
         return 0
-    counts = [words(_) for _ in node.children]
+    counts = [words(child) for child in node.children]
     return (
         max(counts, default=0)
         if isinstance(node, alternatives)

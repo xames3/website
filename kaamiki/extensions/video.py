@@ -4,7 +4,7 @@ Video Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 February 2025
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 A `video` directive that embeds a video in the page::
 
@@ -159,7 +159,7 @@ class Video(Player):
             )
         files = [url, *more]
         if len(set(files)) != len(files):
-            repeated = next(_ for _ in files if files.count(_) > 1)
+            repeated = next(file for file in files if files.count(file) > 1)
             self.fail(
                 f":sources: expected each file once, got {repeated!r}"
                 " more than once"
@@ -181,7 +181,9 @@ class Video(Player):
             )
         seen: dict[tuple[str, str], str] = {}
         for entry in entries:
-            code, equals, file = (_.strip() for _ in entry.partition("="))
+            code, equals, file = (
+                part.strip() for part in entry.partition("=")
+            )
             if not equals or not CAPTIONS.fullmatch(file):
                 self.fail(f":track: expected language=file.vtt, got {entry!r}")
             for what, value in (("language", code), ("file", file)):
@@ -219,8 +221,8 @@ class Video(Player):
         urls = {
             "urls": " ".join(
                 [
-                    *(_["url"] for _ in sources),
-                    *(_["url"] for _ in tracks),
+                    *(source["url"] for source in sources),
+                    *(track["url"] for track in tracks),
                     self.options.get("poster", ""),
                 ]
             )
@@ -285,12 +287,12 @@ def prepare(
     """
     found = dict(attributes)
     found["sources"] = [
-        {**_, "url": relative_to_page(self, _["url"])}
-        for _ in attributes["sources"]
+        {**source, "url": relative_to_page(self, source["url"])}
+        for source in attributes["sources"]
     ]
     found["tracks"] = [
-        {**_, "url": relative_to_page(self, _["url"])}
-        for _ in attributes["tracks"]
+        {**track, "url": relative_to_page(self, track["url"])}
+        for track in attributes["tracks"]
     ]
     if attributes.get("poster"):
         found["poster"] = relative_to_page(self, attributes["poster"])

@@ -4,7 +4,7 @@ Nesting Checks
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 30 October 2026
-Last updated on: 16 November 2026
+Last updated on: 08 December 2026
 
 Stop a page that puts a directive where it cannot work, or a class
 that works only on the page itself.
@@ -130,7 +130,7 @@ def is_wrapper(node: nodes.Node) -> bool:
         return True
     if isinstance(node, nodes.reference):
         return bool(node.children) and all(
-            isinstance(_, nodes.image) for _ in node.children
+            isinstance(child, nodes.image) for child in node.children
         )
     return type(node) is nodes.container and bool(node.get("literal_block"))
 
@@ -218,7 +218,11 @@ def holder(node: nodes.Node) -> nodes.Node | None:
     :return: The nearest node above it that is not an `only`.
     """
     return next(
-        (_ for _ in ancestors(node) if not isinstance(_, addnodes.only)),
+        (
+            ancestor
+            for ancestor in ancestors(node)
+            if not isinstance(ancestor, addnodes.only)
+        ),
         None,
     )
 
@@ -253,21 +257,21 @@ class Rule(t.NamedTuple):
 
 
 RULES: t.Final[tuple[Rule, ...]] = (
-    Rule(HEAVY, "a code-explain", lambda _: kind(_) == "code-explain"),
-    Rule(HEAVY, "a code-version", lambda _: kind(_) == "code-version"),
-    Rule(("block",), "a block", lambda _: kind(_) == "block"),
+    Rule(HEAVY, "a code-explain", lambda node: kind(node) == "code-explain"),
+    Rule(HEAVY, "a code-version", lambda node: kind(node) == "code-version"),
+    Rule(("block",), "a block", lambda node: kind(node) == "block"),
     Rule(
         CLICKABLE,
         "a block that links",
-        lambda _: isinstance(_, block.Block.Node) and bool(_["link"]),
+        lambda node: isinstance(node, block.Block.Node) and bool(node["link"]),
     ),
     Rule(
         ("carousel",),
         "a column",
-        lambda _: isinstance(_, columns.Column.Node),
+        lambda node: isinstance(node, columns.Column.Node),
     ),
-    Rule(("tabs",), "a tab", lambda _: isinstance(_, tabs.Tab.Node)),
-    Rule(CELLS, "a table", lambda _: isinstance(_, nodes.entry)),
+    Rule(("tabs",), "a tab", lambda node: isinstance(node, tabs.Tab.Node)),
+    Rule(CELLS, "a table", lambda node: isinstance(node, nodes.entry)),
     Rule(("columns",), "a narrow column or block", narrow),
 )
 
@@ -279,7 +283,7 @@ def refused(name: str, host: nodes.Node) -> bool:
     :param host: One of the nodes above it.
     :return: `True` when it cannot be there.
     """
-    return any(name in _.names and _.holds(host) for _ in RULES)
+    return any(name in rule.names and rule.holds(host) for rule in RULES)
 
 
 def places(name: str) -> str:
@@ -288,7 +292,7 @@ def places(name: str) -> str:
     :param name: The name of the directive.
     :return: The places, as `a column and a table`.
     """
-    *first, last = [_.place for _ in RULES if name in _.names]
+    *first, last = [rule.place for rule in RULES if name in rule.names]
     return f"{', '.join(first)} and {last}" if first else last
 
 
@@ -302,10 +306,14 @@ def unplaced(node: nodes.Node) -> nodes.Element | None:
     """
     return next(
         (
-            _
-            for _ in ancestors(node)
-            if isinstance(_, nodes.Element)
-            and not (open_to_page(_) or is_part(_) or is_wrapper(_))
+            ancestor
+            for ancestor in ancestors(node)
+            if isinstance(ancestor, nodes.Element)
+            and not (
+                open_to_page(ancestor)
+                or is_part(ancestor)
+                or is_wrapper(ancestor)
+            )
         ),
         None,
     )
@@ -357,9 +365,9 @@ def nested(app: Sphinx, doctree: nodes.document) -> None:
         if name in PAGE:
             host = next(
                 (
-                    _
-                    for _ in ancestors(node)
-                    if not open_to_page(_) and not is_part(_)
+                    ancestor
+                    for ancestor in ancestors(node)
+                    if not open_to_page(ancestor) and not is_part(ancestor)
                 ),
                 None,
             )
