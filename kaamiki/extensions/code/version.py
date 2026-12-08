@@ -4,7 +4,7 @@ Code Version Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 28 September 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 A `code-version` directive that walks a reader through the versions of
 a piece of code, until its current version::
@@ -122,7 +122,9 @@ class CodeVersion(explain.CodeWalk, name="code-version"):
         if not any(notes for _, _, notes in drafts):
             self.fail("expected a note, in prose or `.. lines::`, got none")
         codes = [code.text() for code, _, _ in drafts]
-        digits = len(str(start + max(len(_.splitlines()) for _ in codes) - 1))
+        digits = len(
+            str(start + max(len(code.splitlines()) for code in codes) - 1)
+        )
         base = self.options.get("pace", explain.pace(language))
         attributes: dict[str, t.Any] = {}
         attributes["classes"] = ["km-code-version", *self.classes]
@@ -184,18 +186,18 @@ class CodeVersion(explain.CodeWalk, name="code-version"):
         """
         found = split(block.body, block.offset, PARTS, {}, loose=True)
         for kind in ("code", "output"):
-            if sum(_.name == kind for _ in found) > 1:
+            if sum(part.name == kind for part in found) > 1:
                 self.fail(
                     f"attempt {at} expected one {kind}, got more than one"
                 )
-        code = next((_ for _ in found if _.name == "code"), None)
+        code = next((part for part in found if part.name == "code"), None)
         if code is None:
             self.fail(f"attempt {at} expected one `.. code::` block, got none")
         if not code.body:
             self.fail(
                 f"attempt {at} expected some code in the `.. code::`, got none"
             )
-        printed = next((_ for _ in found if _.name == "output"), None)
+        printed = next((part for part in found if part.name == "output"), None)
         if printed is not None and printed.argument not in VERDICTS | {""}:
             self.fail(
                 f"the output of attempt {at} expected broke or"

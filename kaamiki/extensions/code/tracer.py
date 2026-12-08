@@ -4,7 +4,7 @@ Walkthrough Tracer
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 12 September 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 Run a snippet and record what it does, one line at a time. The limits
 of a run are not a sandbox. The snippet runs as the user of the build,
@@ -47,13 +47,13 @@ POSIX: t.Final[bool] = (
 )
 PR_SET_CHILD_SUBREAPER: t.Final[int] = 36
 EXHAUSTED: t.Final[frozenset[int]] = frozenset(
-    -getattr(signal, _) for _ in ("SIGXCPU",) if hasattr(signal, _)
+    -getattr(signal, name) for name in ("SIGXCPU",) if hasattr(signal, name)
 )
 KILLED: t.Final[frozenset[int]] = frozenset(
-    -getattr(signal, _) for _ in ("SIGKILL",) if hasattr(signal, _)
+    -getattr(signal, name) for name in ("SIGKILL",) if hasattr(signal, name)
 )
 OVERSIZED: t.Final[frozenset[int]] = frozenset(
-    -getattr(signal, _) for _ in ("SIGXFSZ",) if hasattr(signal, _)
+    -getattr(signal, name) for name in ("SIGXFSZ",) if hasattr(signal, name)
 )
 
 
@@ -162,7 +162,7 @@ def abridge(value, text):
             ]
         else:
             items = list(value) if kind in (set, frozenset) else value
-            ends = [clip(flat(repr(_)), 12) for _ in (items[0], items[-1])]
+            ends = [clip(flat(repr(end)), 12) for end in (items[0], items[-1])]
         return SHELLS[kind] % (ends[0] + ", ..., " + ends[1])
     return clip(text, SHORT)
 
@@ -239,7 +239,7 @@ def imported():
         if not path or not os.path.isfile(path):
             continue
         path = os.path.realpath(path)
-        if not any(path.startswith(_) for _ in skip):
+        if not any(path.startswith(prefix) for prefix in skip):
             found.add(path)
     return sorted(found)
 
@@ -830,7 +830,9 @@ def resident(pids: set[int]) -> int:
             "can't read the memory a process holds, expected /proc or ps,"
             " got neither"
         )
-    return sum(int(_) for _ in asked[1].split() if _.isdigit()) * 1024
+    return (
+        sum(int(field) for field in asked[1].split() if field.isdigit()) * 1024
+    )
 
 
 def children(table: dict[int, int], parents: set[int]) -> set[int]:
@@ -1092,9 +1094,9 @@ def collapse(steps: list[dict[str, t.Any]]) -> list[dict[str, t.Any]]:
     for step in steps:
         if kept:
             last = kept[-1]
-            before = [_[:4] for _ in last["vars"]]
+            before = [var[:4] for var in last["vars"]]
             if (
-                [_[:4] for _ in step["vars"]] == before
+                [var[:4] for var in step["vars"]] == before
                 and step["note"] in (None, last["note"])
                 and not step["out"]
                 and step["ret"] is None

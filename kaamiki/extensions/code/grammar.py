@@ -4,7 +4,7 @@ Walkthrough Block Grammar
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 12 September 2026
-Last updated on: 15 November 2026
+Last updated on: 08 December 2026
 
 The grammar of the blocks in the body of a walkthrough, and the
 readers for the options of the blocks.
@@ -99,7 +99,7 @@ def indentation(lines: list[str]) -> int:
     :return: The smallest indent of the lines with text, or zero when
         no line has text.
     """
-    widths = [len(_) - len(_.lstrip()) for _ in lines if _.strip()]
+    widths = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
     return min(widths) if widths else 0
 
 
@@ -197,7 +197,7 @@ def read_options(
                 break
             value.append(raw[cursor].strip())
             cursor += 1
-        options[key] = "\n".join(_ for _ in value if _)
+        options[key] = "\n".join(line for line in value if line)
     return options, cursor
 
 
@@ -219,7 +219,7 @@ def read_block(
     """
     start = index + 1
     end = extent(content, index)
-    raw = [content[_] for _ in range(start, end)]
+    raw = [content[position] for position in range(start, end)]
     options, cursor = read_options(
         raw, allowed, offset + start, match.group(1)
     )
