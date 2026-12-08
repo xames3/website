@@ -4,7 +4,7 @@ HTML Writer
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 27 September 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 What Kaamiki changes in the HTML that Sphinx writes, while it writes
 it.
@@ -320,7 +320,7 @@ class translator(base):
         """
         start = len(self.body)
         super().visit_title(node)
-        self.body[start:] = [levelled(_) for _ in self.body[start:]]
+        self.body[start:] = [levelled(chunk) for chunk in self.body[start:]]
 
     @t.override
     def depart_title(self, node: nodes.title) -> None:
@@ -453,7 +453,7 @@ class translator(base):
         if "loading" not in node and default == "link":
             node["loading"] = "lazy"
         node["classes"].append("km-image")
-        sized = any(_ in node for _ in ("width", "height", "scale"))
+        sized = any(key in node for key in ("width", "height", "scale"))
         if sized:
             node["classes"].append("km-image--sized")
         source = str(node["uri"])
@@ -534,7 +534,11 @@ class translator(base):
         if not parent.get("literal_block"):
             return
         block = next(
-            (_ for _ in parent.children if isinstance(_, nodes.literal_block)),
+            (
+                child
+                for child in parent.children
+                if isinstance(child, nodes.literal_block)
+            ),
             None,
         )
         if block is None:

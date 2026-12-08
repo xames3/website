@@ -4,7 +4,7 @@ Context Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 The utilities that fill the context of a page for the templates. The
 templates read one read-only value, `kaamiki`, with the paths of
@@ -277,7 +277,7 @@ SWITCHES: t.Final[frozenset[str]] = frozenset(
         "km-feedback-split",
         "km-header-no-subheader",
         "km-related-skip-page",
-        *("km-" + _.replace("_", "-") for _ in PAGE_SWITCHES),
+        *("km-" + switch.replace("_", "-") for switch in PAGE_SWITCHES),
     }
 )
 ROBOTS: t.Final[frozenset[str]] = frozenset(
@@ -304,7 +304,7 @@ def pages(argument: str) -> list[str]:
         more than `RELATED_MOST` pages. `page_fields` refuses a page
         named two times, after it resolves the names.
     """
-    names = [_.strip() for _ in argument.split(",")]
+    names = [name.strip() for name in argument.split(",")]
     if not argument.strip() or "" in names:
         raise ValueError(f"expected pages split by commas, got {argument!r}")
     if len(names) > RELATED_MOST:
@@ -331,8 +331,8 @@ FIELDS: t.Final[dict[str, Callable[[str], t.Any]]] = {
     "km-page-locale": OG_LOCALE,
     "km-page-next": checks.text,
     "km-page-prev": checks.text,
-    "km-page-robots": lambda _: [
-        checks.word(*ROBOTS)(each.strip()) for each in _.split(",")
+    "km-page-robots": lambda value: [
+        checks.word(*ROBOTS)(each.strip()) for each in value.split(",")
     ],
     "km-page-title": functools.partial(checks.text, maximum=120),
     "km-page-type": OG_TYPE,
@@ -385,7 +385,12 @@ def page_title(app: Sphinx, doctree: nodes.document) -> None:
     """
     where = str(app.env.doc2path(app.env.docname))
     section = next(
-        (_ for _ in doctree.children if isinstance(_, nodes.section)), None
+        (
+            child
+            for child in doctree.children
+            if isinstance(child, nodes.section)
+        ),
+        None,
     )
     heading = section[0] if section is not None else None
     if not isinstance(heading, nodes.title):
@@ -847,7 +852,7 @@ def related_docs(docname: str, meta: dict[str, str]) -> list[str]:
         names = pages(meta.get("km-related-docs") or "")
     except ValueError:
         return []
-    return [docname_join(docname, _) for _ in names]
+    return [docname_join(docname, name) for name in names]
 
 
 def skipped(env: BuildEnvironment, docname: str) -> bool:
@@ -921,7 +926,9 @@ def reading_order(env: BuildEnvironment, docname: str) -> list[str]:
         return found
 
     ahead = walk("next")
-    return (ahead + [_ for _ in walk("prev") if _ not in ahead])[:most]
+    return (
+        ahead + [docname for docname in walk("prev") if docname not in ahead]
+    )[:most]
 
 
 def captions(app: Sphinx) -> dict[str, str]:
@@ -1197,7 +1204,9 @@ def retitled(app: Sphinx, env: BuildEnvironment) -> list[str]:
     if earlier not in (None, navigation):
         return sorted(env.found_docs)
     moved = {
-        _ for _, part in parts.items() if before_parts.get(_, part) != part
+        docname
+        for docname, part in parts.items()
+        if before_parts.get(docname, part) != part
     }
     return sorted(
         {
@@ -1205,7 +1214,11 @@ def retitled(app: Sphinx, env: BuildEnvironment) -> list[str]:
             for docname, links in seen.items()
             if before_now.get(docname, links) != links
         }
-        | {_ for _ in before_now if _ not in seen and _ in env.found_docs}
+        | {
+            docname
+            for docname in before_now
+            if docname not in seen and docname in env.found_docs
+        }
         | {
             docname
             for docname, meta in env.metadata.items()

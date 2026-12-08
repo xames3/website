@@ -4,7 +4,7 @@ Theme Settings
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 The settings of Kaamiki: their schema, their checks, and how a site
 sets them on `kaamiki.conf` or with a `-D`. `WORDS_PER_MINUTE` is 238,
@@ -711,7 +711,9 @@ class Settings:
 
         :return: The settings, in the sequence of the class.
         """
-        return [_ for _ in vars(cls).values() if isinstance(_, Value)]
+        return [
+            value for value in vars(cls).values() if isinstance(value, Value)
+        ]
 
     @classmethod
     def path(cls, attr: str = "") -> str:
@@ -1119,7 +1121,13 @@ def per_page[V](key: str) -> Callable[[BuildEnvironment], dict[str, V]]:
     ) -> None:
         del app
         found = held(other)
-        held(env).update({_: found[_] for _ in found if _ in docnames})
+        held(env).update(
+            {
+                docname: found[docname]
+                for docname in found
+                if docname in docnames
+            }
+        )
 
     return held
 
@@ -1366,7 +1374,7 @@ def frozen(value: t.Any) -> t.Any:
     if isinstance(value, dict):
         return MappingProxyType({k: frozen(v) for k, v in value.items()})
     if isinstance(value, list | tuple):
-        return tuple(frozen(_) for _ in value)
+        return tuple(frozen(item) for item in value)
     return value
 
 

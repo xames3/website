@@ -4,7 +4,7 @@ Link Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 16 November 2026
+Last updated on: 08 December 2026
 
 The helpers that find where a link goes. `REL` is the `rel` of each
 link that opens in a new tab. `noopener` stops the new tab from
@@ -62,7 +62,7 @@ def youtube_id(url: str) -> str | None:
     if parts.scheme not in ("", "http", "https"):
         return None
     host = (parts.hostname or "").removeprefix("www.").removeprefix("m.")
-    segments = [_ for _ in parts.path.split("/") if _]
+    segments = [segment for segment in parts.path.split("/") if segment]
     found = ""
     if (not host and len(segments) == 1) or (host == "youtu.be" and segments):
         found = segments[0]
@@ -97,7 +97,9 @@ def youtube_start(url: str) -> int | None:
     for key in ("t", "start"):
         found = YOUTUBE_START.fullmatch(query.get(key, [""])[0])
         if found and any(found.groups()):
-            hours, minutes, seconds = (int(_ or 0) for _ in found.groups())
+            hours, minutes, seconds = (
+                int(group or 0) for group in found.groups()
+            )
             return hours * 3600 + minutes * 60 + seconds
     return None
 

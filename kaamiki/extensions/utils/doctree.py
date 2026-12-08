@@ -4,7 +4,7 @@ Doctree Utilities
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 08 October 2026
-Last updated on: 06 December 2026
+Last updated on: 08 December 2026
 
 The helpers that walk a doctree and take prose from it.
 """
@@ -179,7 +179,9 @@ def standfirst(doctree: nodes.document | None, limit: int) -> str:
     :return: The lead, or an empty string when the page has none.
     """
     return first(
-        doctree, limit, lambda _: "km-text--lead" in (_.get("classes") or [])
+        doctree,
+        limit,
+        lambda node: "km-text--lead" in (node.get("classes") or []),
     )
 
 
@@ -262,7 +264,7 @@ def dress(key: nodes.literal, *, icons: Icons) -> None:
     elif name == "super" and pc:
         logo = "ubuntu" if "km-key--linux" in classes else "microsoft"
         icon = icons.pair(KEY_ICONS[logo])
-    classes[:] = [_ for _ in classes if _ not in SYSTEM_KEYS]
+    classes[:] = [name for name in classes if name not in SYSTEM_KEYS]
     if icon:
         key += glyph("", "", classes=[*icon.split(), "km-key__icon"])
 
@@ -345,13 +347,13 @@ def _spaced(line: nodes.Element, icons: set[int]) -> None:
     :param icons: The `id` of each icon in it that needs spacing.
     """
     order = [
-        _
-        for _ in line.findall()
-        if isinstance(_, nodes.Text) or id(_) in icons
+        node
+        for node in line.findall()
+        if isinstance(node, nodes.Text) or id(node) in icons
     ]
     present = [
-        isinstance(_, nodes.Text) and WORD.search(_.astext()) is not None
-        for _ in order
+        isinstance(node, nodes.Text) and WORD.search(node.astext()) is not None
+        for node in order
     ]
     behind, seen = [], False
     for found in present:
@@ -402,15 +404,15 @@ def _spaced(line: nodes.Element, icons: set[int]) -> None:
             trimming = False
     touched = kept.keys() | dropped
     parents = {
-        id(_.parent): _.parent
-        for _ in order
-        if isinstance(_, nodes.Text) and id(_) in touched
+        id(text.parent): text.parent
+        for text in order
+        if isinstance(text, nodes.Text) and id(text) in touched
     }
     for parent in parents.values():
         parent[:] = [
-            nodes.Text(kept[id(_)]) if id(_) in kept else _
-            for _ in parent.children
-            if id(_) not in dropped
+            nodes.Text(kept[id(child)]) if id(child) in kept else child
+            for child in parent.children
+            if id(child) not in dropped
         ]
 
 
