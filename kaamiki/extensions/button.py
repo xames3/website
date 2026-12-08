@@ -4,7 +4,7 @@ Button Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 29 April 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 A `button` directive that writes a link as a button::
 
@@ -116,8 +116,10 @@ def hsl(value: str) -> str:
         return " ".join(value.split())
     digits = value.removeprefix("#")
     if len(digits) == 3:
-        digits = "".join(_ * 2 for _ in digits)
-    red, green, blue = (int(digits[_ : _ + 2], 16) / 255 for _ in (0, 2, 4))
+        digits = "".join(digit * 2 for digit in digits)
+    red, green, blue = (
+        int(digits[start : start + 2], 16) / 255 for start in (0, 2, 4)
+    )
     hue, light, sat = colorsys.rgb_to_hls(red, green, blue)
     return f"{hue * 360:.0f} {sat * 100:.0f}% {light * 100:.0f}%"
 
@@ -130,7 +132,7 @@ def rel(argument: str | None) -> str:
     :raises ValueError: For a word that is not a link type.
     """
     found = (argument or "").split()
-    if not found or any(_ not in RELS for _ in found):
+    if not found or any(rel not in RELS for rel in found):
         raise ValueError(
             f"expected some of {', '.join(sorted(RELS))}, got {argument!r}"
         )
@@ -226,10 +228,12 @@ class Button(KaamikiDirective):
         if "new-tab" in options and "same-tab" in options:
             self.fail(":new-tab: not allowed with :same-tab:")
         argument = self.arguments.pop() if self.arguments else ""
-        kind = next((_ for _ in ("doc", "ref") if _ in options), "")
+        kind = next(
+            (option for option in ("doc", "ref") if option in options), ""
+        )
         names = [
             *(["the address"] if argument else []),
-            *(f":{_}:" for _ in ("doc", "ref") if _ in options),
+            *(f":{option}:" for option in ("doc", "ref") if option in options),
         ]
         if not names:
             self.fail("expected an address, :doc: or :ref:, got none")
@@ -297,7 +301,7 @@ class Button(KaamikiDirective):
         attributes["align"] = options.pop("align", "left")
         attributes["look"] = look
         attributes["extra"] = " ".join(
-            ALIASES.get(_, _) for _ in options.pop("class", [])
+            ALIASES.get(name, name) for name in options.pop("class", [])
         )
         said = options.pop("rel", None)
         attributes["anchor"] = {

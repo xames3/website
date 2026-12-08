@@ -4,7 +4,7 @@ Custom Roles
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 21 February 2025
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 The custom inline roles of Kaamiki.
 """
@@ -228,7 +228,7 @@ class KaamikiRole(SphinxRole):
         except OSError, ValueError:
             return self.lineno
         first = (self.rawtext.splitlines() or [""])[0]
-        found = (n for n, _ in enumerate(lines) if first in _)
+        found = (n for n, line in enumerate(lines) if first in line)
         return self.lineno + next(found, 0)
 
     def run(self) -> Reply:
@@ -552,7 +552,11 @@ def _style(argument: str | None) -> str:
         declaration that does not style text.
     """
     style = (argument or "").strip()
-    found = [_.strip() for _ in style.split(";") if _.strip()]
+    found = [
+        declaration.strip()
+        for declaration in style.split(";")
+        if declaration.strip()
+    ]
     if not found or len(style) > 200:
         raise ValueError(
             f"expected a style up to 200 characters, got {argument!r}"
@@ -597,7 +601,11 @@ class Stylise(KaamikiRole):
             self.fail(
                 f"expected text like `words <color: red;>`, got {self.said!r}"
             )
-        found = [_.strip() for _ in style.split(";") if _.strip()]
+        found = [
+            declaration.strip()
+            for declaration in style.split(";")
+            if declaration.strip()
+        ]
         if not element or not found or len(style) > 200:
             self.fail(
                 "expected text like `words <color: red;>` and a style up to"
@@ -762,8 +770,8 @@ class Underline(KaamikiRole):
         seen[self.rawtext] = seen.get(self.rawtext, 0) + 1
         seed = f"{self.env.docname}:{self.rawtext}:{seen[self.rawtext]}"
         ltr, rtl = (
-            quote(_, safe="/:=,.' <>-")
-            for _ in _underline_svg(colour, seed, width, wobble)
+            quote(svg, safe="/:=,.' <>-")
+            for svg in _underline_svg(colour, seed, width, wobble)
         )
         style = (
             f'--km-underline-forward: url("data:image/svg+xml,{ltr}");'
@@ -882,13 +890,13 @@ class Turns(KaamikiRole, abstract=True):
             part is empty, longer than `limit` code points or has a
             `|`.
         """
-        words = [tidy(unescape(_)) for _ in BAR.split(self.text)]
+        words = [tidy(unescape(word)) for word in BAR.split(self.text)]
         if len(words) < 2 or not all(words):
             self.fail(
                 f"expected two or more {self.noun} split by |, got"
                 f" {self.said!r}"
             )
-        barred = next((_ for _ in words if "|" in _), None)
+        barred = next((word for word in words if "|" in word), None)
         if barred is not None:
             self.fail(f"expected {self.noun} without |, got {barred!r}")
         longest = max(words, key=len)
@@ -1120,8 +1128,8 @@ class CustomRole(misc.Role):
         """
         found = super().run()
         if any(
-            isinstance(_, nodes.system_message) and _["level"] >= 3
-            for _ in found
+            isinstance(message, nodes.system_message) and message["level"] >= 3
+            for message in found
         ):
             return found
         match = self.argument_pattern.match(self.content[0])

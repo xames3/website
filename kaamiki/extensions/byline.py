@@ -4,7 +4,7 @@ Byline Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 22 February 2025
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 A `byline` directive that draws the byline below the title of a page::
 
@@ -70,7 +70,7 @@ def backdrops(argument: str | None) -> str:
     :raises ValueError: For a value that is not an address, an address
         two times, or more than `BACKDROPS` addresses.
     """
-    found = [_.strip() for _ in (argument or "").split(",")]
+    found = [address.strip() for address in (argument or "").split(",")]
     if not all(found) or len(found) > BACKDROPS:
         raise ValueError(
             f"expected one to {BACKDROPS} addresses split by commas, got"
@@ -197,7 +197,9 @@ class Byline(KaamikiDirective, motion=True):
         ):
             self.fail(":avatar-size: needs an avatar")
         given = [
-            _ for _ in ("banner", "swirl", "fa-icon") if _ in self.options
+            option
+            for option in ("banner", "swirl", "fa-icon")
+            if option in self.options
         ]
         if self.banner and len(given) > 1:
             self.fail(f":{given[1]}: not allowed with :banner:")
@@ -280,7 +282,7 @@ def prepare(
     avatar = attributes.get("avatar") or project["avatar"]
     attributes["avatar"] = relative_to_page(self, avatar)
     backdrop = attributes.get("backdrop", "").split()
-    pictures = [relative_to_page(self, _) for _ in backdrop]
+    pictures = [relative_to_page(self, picture) for picture in backdrop]
     attributes["data"] = {"data-km-backdrop": " ".join(pictures) or None}
     if pictures and "interval" in attributes:
         attributes["data"]["data-km-interval"] = round(

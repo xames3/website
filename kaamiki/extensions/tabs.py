@@ -4,7 +4,7 @@ Tabs Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 23 October 2026
-Last updated on: 03 December 2026
+Last updated on: 08 December 2026
 
 A `tabs` directive that holds `tab` directives and shows one of them at
 a time::
@@ -303,7 +303,9 @@ def depart_label(self: HTMLTranslator, node: TabLabel) -> None:
     classes = tabs.panel(more=[*panel["classes"], *panel["body"]])
     ids = panel["ids"]
     anchor = f' id="{self.attval(ids[0])}"' if ids else ""
-    spans = "".join(f'<span id="{self.attval(_)}"></span>' for _ in ids[1:])
+    spans = "".join(
+        f'<span id="{self.attval(name)}"></span>' for name in ids[1:]
+    )
     text = self.attval(node.astext().strip() or panel["key"])
     self.body.append(
         f'</label><div class="{self.attval(classes)}"{anchor}'

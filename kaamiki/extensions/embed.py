@@ -4,7 +4,7 @@ Embed Directive
 
 Author: Akshay Mestry <xa@mes3.dev>
 Created on: 11 August 2026
-Last updated on: 15 November 2026
+Last updated on: 08 December 2026
 
 An `embed` directive that puts a block of HTML in the page::
 
@@ -111,7 +111,8 @@ def encode(value: str, kind: str) -> str:
         return encoded
     if kind == "style":
         return "".join(
-            f"\\{ord(_):x} " if _ in STYLE_ESCAPES else _ for _ in value
+            f"\\{ord(char):x} " if char in STYLE_ESCAPES else char
+            for char in value
         )
     return escape(value, quote=True)
 
@@ -153,7 +154,7 @@ class Fragment(HTMLParser):
             first tag of a name has priority.
         """
         super().__init__()
-        self.lines = [0] + [_.end() for _ in re.finditer("\n", source)]
+        self.lines = [0] + [match.end() for match in re.finditer("\n", source)]
         self.blocks: list[tuple[int, int, str]] = []
         self.tags: list[tuple[str, dict[str, str | None]]] = []
         self.feed(source)
@@ -368,7 +369,8 @@ class Embed(KaamikiDirective, spec=placeholders):
         env = self.env
         options = self.options
         statics = [
-            p.join(confdir(env), _) for _ in env.config.html_static_path
+            p.join(confdir(env), folder)
+            for folder in env.config.html_static_path
         ]
         for option, suffix in (("css", ".css"), ("js", ".js")):
             for file_name in listed(options.get(option, "")):
@@ -381,9 +383,9 @@ class Embed(KaamikiDirective, spec=placeholders):
                     )
                 path = next(
                     (
-                        p.join(_, file_name)
-                        for _ in statics
-                        if p.isfile(p.join(_, file_name))
+                        p.join(folder, file_name)
+                        for folder in statics
+                        if p.isfile(p.join(folder, file_name))
                     ),
                     None,
                 )
@@ -403,15 +405,18 @@ class Embed(KaamikiDirective, spec=placeholders):
             uses, or a placeholder that no option fills.
         """
         wanted = {
-            _.lower().replace("_", "-") for _ in PLACEHOLDER.findall(source)
+            name.lower().replace("_", "-")
+            for name in PLACEHOLDER.findall(source)
         }
-        unused = sorted(_ for _ in values if _.replace("_", "-") not in wanted)
+        unused = sorted(
+            name for name in values if name.replace("_", "-") not in wanted
+        )
         if unused:
             self.fail(
-                f"{', '.join(f':{_}:' for _ in unused)} expected a"
+                f"{', '.join(f':{name}:' for name in unused)} expected a"
                 " placeholder in the fragment, got none"
             )
-        given = {_.replace("_", "-") for _ in values}
+        given = {name.replace("_", "-") for name in values}
         for key in sorted(wanted - given):
             self.fail(
                 f"{{{{ {key} }}}} expected an option to fill it, got none"
@@ -488,7 +493,7 @@ class Embed(KaamikiDirective, spec=placeholders):
             return False
         host = parts.hostname or ""
         return not parts.netloc or any(
-            host == _ or host.endswith(f".{_}") for _ in allowed
+            host == domain or host.endswith(f".{domain}") for domain in allowed
         )
 
     def read(self, file: str) -> str:
@@ -504,7 +509,7 @@ class Embed(KaamikiDirective, spec=placeholders):
                 f" path to a fragment file with no content below it, got"
                 f" {file!r}"
             )
-        if any(ord(_) < 32 for _ in file):
+        if any(ord(char) < 32 for char in file):
             self.fail(
                 "expected a file name without control characters, got"
                 f" {file!r}"
@@ -553,7 +558,7 @@ def html_page_context(
     context[NAME]["embed.js"] = []
     if doctree is None:
         return
-    embeds = [_ for _ in findall(doctree, nodes.raw) if "css" in _]
+    embeds = [node for node in findall(doctree, nodes.raw) if "css" in node]
     if not embeds:
         return
     css = dict.fromkeys(values(app.config).embed.css)
