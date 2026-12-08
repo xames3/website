@@ -82,12 +82,12 @@ typecheck = [
     "sphinx",
 ]
 djlint = ["djlint==1.54.2"]
-translations = ["babel==2.18.0", "jinja2==3.1.6"]
+translations = ["babel==2.19.0", "jinja2==3.1.6"]
 package = [
     "build[uv]==1.6.1",
     "check-wheel-contents==0.6.3",
     "twine==7.0.0",
-    "uv==0.13.9",
+    "uv==0.13.10",
     "validate-pyproject==0.27",
 ]
 
