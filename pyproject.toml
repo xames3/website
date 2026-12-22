@@ -68,10 +68,10 @@ kaamiki = "kaamiki"
 [dependency-groups]
 dev = [{ include-group = "sphinxlint" }, "tox>=4.65.4"]
 sphinxlint = ["sphinx-lint==1.1.0"]
-ruff = ["ruff==0.17.6"]
+ruff = ["ruff==0.17.7"]
 typecheck = [
     "mypy==2.4.1",
-    "types-docutils==0.23.0.20261122",
+    "types-docutils==0.23.1.20261212",
     "types-Pygments==2.21.0.20261122",
     "babel",
     "beautifulsoup4",
@@ -81,7 +81,7 @@ typecheck = [
     "pygments",
     "sphinx",
 ]
-djlint = ["djlint==1.54.2"]
+djlint = ["djlint==1.54.8"]
 translations = ["babel==2.19.0", "jinja2==3.1.6"]
 package = [
     "build[uv]==1.6.1",
