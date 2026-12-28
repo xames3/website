@@ -70,7 +70,7 @@ dev = [{ include-group = "sphinxlint" }, "tox>=4.65.4"]
 sphinxlint = ["sphinx-lint==1.0.2"]
 ruff = ["ruff==0.17.7"]
 typecheck = [
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "types-docutils==0.23.1.20261212",
     "types-Pygments==2.21.0.20261122",
     "babel",
